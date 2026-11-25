@@ -1,0 +1,23 @@
+import { products } from './catalogue.ts';
+import { variantKey } from './types.ts';
+import type { CartLine, Totals } from './types.ts';
+
+export const SHIPPING = 495;
+export const FREE_SHIPPING_FROM = 5000;
+export const MAX_QUANTITY = 99;
+export const DISCOUNT_CODE = 'WELKOM10';
+
+export function priceBasket(lines: CartLine[], code: string | undefined, codeUsed: boolean): Totals {
+  const priced = lines.map((l) => {
+    const unitPrice = products.find((p) => p.id === l.productId)?.price ?? 0;
+    return { key: variantKey(l.productId, l.size), unitPrice, quantity: l.quantity, lineTotal: unitPrice * l.quantity };
+  });
+  const subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0);
+  const units = priced.reduce((sum, l) => sum + l.quantity, 0);
+  const discount = code === DISCOUNT_CODE && !codeUsed ? Math.floor((subtotal * 10 + 50) / 100) : 0;
+  const goodsTotal = subtotal - discount;
+  const shipping = goodsTotal === 0 || goodsTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING;
+  const total = goodsTotal + shipping;
+  const vat = Math.round((total * 21) / 121);
+  return { lines: priced, subtotal, discount, goodsTotal, shipping, total, vat, units };
+}
