@@ -37,7 +37,7 @@ describe('api', () => {
     const started = await api.startCheckout(details());
     if (!started.ok) throw new Error('checkout refused');
     const [a, b] = await Promise.all([api.pay(started.orderId, 'gelukt'), api.pay(started.orderId, 'gelukt')]);
-    expect(a.order.id).toBe(b.order.id);
+    expect(a).toBe(b);
     expect(a.outcome).toBe('gelukt');
     expect(b.outcome).toBe('gelukt');
     const paid = listOrders().filter((o) => o.status === 'betaald');
@@ -49,8 +49,13 @@ describe('api', () => {
   });
 
   it('clears the in-flight guard once a payment settles', async () => {
-    await expect(api.pay('KK-000000', 'gelukt')).rejects.toThrow();
-    await expect(api.pay('KK-000000', 'gelukt')).rejects.toThrow('Unknown order');
+    await api.add('mok-kampvuur');
+    const started = await api.startCheckout(details());
+    if (!started.ok) throw new Error('checkout refused');
+    const first = await api.pay(started.orderId, 'gelukt');
+    const second = await api.pay(started.orderId, 'mislukt');
+    expect(second).not.toBe(first);
+    expect(second.outcome).toBe('gelukt');
   });
 
   it('lists orders with a status label', async () => {
