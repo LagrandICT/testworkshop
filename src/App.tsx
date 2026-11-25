@@ -13,9 +13,9 @@ function Layout() {
   const { recovered } = useBasket();
   return (
     <>
-      <a className="skip-link" href="#main">
+      <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         {copy.skipToContent}
-      </a>
+      </button>
       <Header />
       <main id="main" tabIndex={-1}>
         {recovered && <Notice>{copy.recovered}</Notice>}

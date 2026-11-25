@@ -5,15 +5,14 @@ import { useBasket } from '../basket-context.tsx';
 import { copy } from '../copy.ts';
 
 export function Footer() {
-  const { refresh } = useBasket();
+  const { run } = useBasket();
   const navigate = useNavigate();
 
   async function reset(event: MouseEvent): Promise<void> {
     event.preventDefault();
     if (!window.confirm(copy.resetConfirm)) return;
-    await api.reset();
+    await run(() => api.reset());
     navigate('/');
-    await refresh();
   }
 
   return (

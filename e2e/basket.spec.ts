@@ -58,6 +58,32 @@ test('a valid quantity updates the totals on blur', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Winkelmandje.*3/ })).toBeVisible();
 });
 
+test('quick quantity changes end on the last value with consistent totals', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  for (const value of ['2', '7', '4', '9', '5']) {
+    await input.fill(value);
+    await input.press('Enter');
+  }
+  await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(5 * 1999));
+  await expect(page.getByTestId('line-total')).toHaveText(formatEuro(5 * 1999));
+  await expect(page.getByRole('link', { name: /Winkelmandje.*5/ })).toBeVisible();
+  await expect(input).toHaveValue('5');
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(5 * 1999));
+  await expect(page.getByRole('link', { name: /Winkelmandje.*5/ })).toBeVisible();
+});
+
+test('typing a quantity and then removing the line ends with an empty basket', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
+  await page.getByRole('textbox', { name: /Aantal/ }).fill('4');
+  await page.getByRole('button', { name: /Verwijder/ }).click();
+  await expect(page.getByText('Je winkelmandje is leeg')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Je winkelmandje is leeg')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Winkelmandje.*0/ })).toBeVisible();
+});
+
 test('removing the last line shows the empty basket without checkout', async ({ page }) => {
   await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
   await expect(page.getByRole('link', { name: 'Afrekenen' })).toHaveAttribute('href', '#/bezorging');

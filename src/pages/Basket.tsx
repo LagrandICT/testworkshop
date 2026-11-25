@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
@@ -6,9 +6,7 @@ import { QuantityInput } from '../components/QuantityInput.tsx';
 import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
 import { variantKey } from '../server/types.ts';
-import type { CartLine, Product, Totals } from '../server/types.ts';
-
-interface Cart { lines: CartLine[]; code?: string; totals: Totals }
+import type { Product } from '../server/types.ts';
 
 function SummaryRow({ id, label, value, strong }: { id: string; label: string; value: string; strong?: boolean }) {
   return (
@@ -20,44 +18,25 @@ function SummaryRow({ id, label, value, strong }: { id: string; label: string; v
 }
 
 export function Basket() {
-  const { refresh } = useBasket();
-  const [cart, setCart] = useState<Cart>();
+  const { cart, refresh, run } = useBasket();
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
 
-  const load = useCallback(async () => {
-    setCart(await api.cart());
-    await refresh();
-  }, [refresh]);
-
   useEffect(() => {
     void api.products().then(setCatalogue);
-    void load();
-  }, [load]);
+    void refresh();
+  }, [refresh]);
 
-  async function changeQuantity(key: string, input: string) {
-    const result = await api.setQuantity(key, input);
-    await load();
-    return result;
-  }
-
-  async function removeLine(key: string): Promise<void> {
-    await api.remove(key);
-    await load();
-  }
+  const changeQuantity = (key: string, input: string) => run(() => api.setQuantity(key, input));
+  const removeLine = (key: string) => run(() => api.remove(key));
+  const removeCode = () => run(() => api.removeCode());
 
   async function applyCode(event: FormEvent): Promise<void> {
     event.preventDefault();
-    const result = await api.applyCode(codeInput);
+    const result = await run(() => api.applyCode(codeInput));
     setCodeMessage(result.ok ? undefined : result.message);
     if (result.ok) setCodeInput('');
-    await load();
-  }
-
-  async function removeCode(): Promise<void> {
-    await api.removeCode();
-    await load();
   }
 
   if (!cart) return <p>{copy.loading}</p>;

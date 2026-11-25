@@ -1,3 +1,5 @@
+import type { Category } from './server/types.ts';
+
 export const copy = {
   quantityInvalid: 'Kies een heel aantal vanaf 1',
   quantityMax: 'Je kunt maximaal 99 stuks bestellen',
@@ -34,6 +36,7 @@ export const copy = {
   catalogueTitle: 'Alle producten',
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',
+  categories: ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'] as Category[],
   noProducts: 'Er zijn geen producten gevonden',
   backToCatalogue: 'Verder winkelen',
 

@@ -1,25 +1,55 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from './api/index.ts';
 
-interface BasketContextValue { units: number; recovered: boolean; refresh: () => Promise<void> }
+type Cart = Awaited<ReturnType<typeof api.cart>>;
 
-const BasketContext = createContext<BasketContextValue>({ units: 0, recovered: false, refresh: () => Promise.resolve() });
+interface BasketContextValue {
+  cart?: Cart;
+  units: number;
+  recovered: boolean;
+  refresh: () => Promise<void>;
+  run: <T>(action: () => Promise<T>) => Promise<T>;
+}
+
+const BasketContext = createContext<BasketContextValue>({
+  units: 0,
+  recovered: false,
+  refresh: () => Promise.resolve(),
+  run: (action) => action(),
+});
 
 export function BasketProvider({ children }: { children: ReactNode }) {
-  const [units, setUnits] = useState(0);
-  const [recovered, setRecovered] = useState(false);
+  const [cart, setCart] = useState<Cart>();
+  const latest = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const refresh = useCallback(async () => {
-    const cart = await api.cart();
-    setUnits(cart.totals.units);
-    setRecovered(cart.recovered);
+    const ticket = ++latest.current;
+    const next = await api.cart();
+    if (ticket === latest.current) setCart(next);
   }, []);
+
+  const run = useCallback(
+    <T,>(action: () => Promise<T>): Promise<T> => {
+      const result = queue.current.then(async () => {
+        const value = await action();
+        await refresh();
+        return value;
+      });
+      queue.current = result.catch(() => undefined);
+      return result;
+    },
+    [refresh],
+  );
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const value = useMemo(() => ({ units, recovered, refresh }), [units, recovered, refresh]);
+  const value = useMemo(
+    () => ({ cart, units: cart?.totals.units ?? 0, recovered: cart?.recovered ?? false, refresh, run }),
+    [cart, refresh, run],
+  );
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }
 

@@ -5,7 +5,7 @@ import { ProductCard } from '../components/ProductCard.tsx';
 import { copy } from '../copy.ts';
 import type { Category, Product } from '../server/types.ts';
 
-const categories: Category[] = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
+const { categories } = copy;
 
 export function Catalogue() {
   const [params, setParams] = useSearchParams();

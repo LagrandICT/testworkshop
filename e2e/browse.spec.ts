@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { buildId } from './helpers.ts';
+import { expect, test, type Page } from '@playwright/test';
+import { buildId, seedBasket } from './helpers.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
@@ -50,12 +50,43 @@ test('junk server state shows the recovery notice', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'hersteld' })).toBeVisible();
 });
 
+const sideways = (page: Page): Promise<number> =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
 test('the page does not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const route of ['/', '/#/product/jas-fjord', '/#/mandje']) {
+  const longTerm = 'x'.repeat(40);
+  const routes: [string, string][] = [
+    ['/', 'Alle producten'],
+    ['/#/product/jas-fjord', 'Jas Fjord'],
+    [`/#/zoeken?q=${longTerm}`, `Zoekresultaten voor "${longTerm}"`],
+    ['/#/zoeken?q=jas', 'Zoekresultaten voor "jas"'],
+  ];
+  for (const [route, heading] of routes) {
     await page.goto(route);
-    await expect(page.getByRole('contentinfo')).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    expect(await sideways(page), route).toBeLessThanOrEqual(0);
   }
+  await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toHaveCount(0);
+  await page.goto(`/#/zoeken?q=${longTerm}`);
+  await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('the basket does not scroll sideways at 320 px with a sized item and a code', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await seedBasket(page, [{ productId: 'jas-fjord', size: 'XXL', quantity: 12 }], 'WELKOM10');
+  await expect(page.getByTestId('summary-discount')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('the skip link moves focus to the content and keeps the page', async ({ page }) => {
+  await page.goto('/#/product/jas-fjord');
+  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Naar de inhoud' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page).toHaveURL(/#\/product\/jas-fjord$/);
+  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
 });

@@ -21,6 +21,7 @@ body {
   line-height: 1.5;
 }
 
+h1, h2, p { overflow-wrap: anywhere; }
 h1 { font-size: 1.6rem; margin: 0 0 1rem; }
 h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
 a { color: var(--forest-dark); }
@@ -38,6 +39,7 @@ img, svg { max-width: 100%; height: auto; }
   padding: 0.5rem 1rem; z-index: 10;
 }
 .skip-link:focus { top: 0.5rem; }
+.skip-link { border: 1px solid var(--forest); }
 
 .site-header { background: var(--forest); color: #fff; }
 .header-inner {

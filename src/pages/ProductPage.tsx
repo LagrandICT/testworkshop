@@ -11,7 +11,7 @@ type Feedback = { kind: 'added' } | { kind: 'refused'; message: string };
 
 export function ProductPage() {
   const { id = '' } = useParams();
-  const { refresh } = useBasket();
+  const { run } = useBasket();
   const [product, setProduct] = useState<Product | null>();
   const [size, setSize] = useState<Size>();
   const [feedback, setFeedback] = useState<Feedback>();
@@ -31,9 +31,8 @@ export function ProductPage() {
 
   async function add(): Promise<void> {
     if (!product) return;
-    const result = await api.add(product.id, size);
+    const result = await run(() => api.add(product.id, size));
     setFeedback(result.ok ? { kind: 'added' } : { kind: 'refused', message: result.message });
-    await refresh();
   }
 
   if (product === undefined) return <p>{copy.loading}</p>;

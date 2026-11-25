@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Result } from '../server/types.ts';
 
 interface Props { label: string; value: number; onCommit: (input: string) => Promise<Result> }
@@ -7,9 +7,10 @@ export function QuantityInput({ label, value, onCommit }: Props) {
   const id = useId();
   const [draft, setDraft] = useState(String(value));
   const [message, setMessage] = useState<string>();
+  const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDraft(String(value));
+    if (document.activeElement !== field.current) setDraft(String(value));
   }, [value]);
 
   async function commit(): Promise<void> {
@@ -26,6 +27,7 @@ export function QuantityInput({ label, value, onCommit }: Props) {
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
+        ref={field}
         type="text"
         inputMode="numeric"
         autoComplete="off"
