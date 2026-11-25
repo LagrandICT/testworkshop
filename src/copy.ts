@@ -10,6 +10,7 @@ export const copy = {
   codeInvalid: 'Deze kortingscode is niet geldig',
   codeUsed: 'Deze kortingscode heb je al gebruikt',
   basketEmpty: 'Je winkelmandje is leeg',
+  totalTooLow: 'Je bestelling moet meer dan € 0,00 kosten',
   fieldRequired: 'Vul dit veld in',
   postcodeInvalid: 'Vul een geldige postcode in, bijvoorbeeld 1234 AB',
   emailInvalid: 'Vul een geldig e-mailadres in',

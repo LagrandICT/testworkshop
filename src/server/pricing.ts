@@ -12,11 +12,16 @@ export function priceBasket(lines: CartLine[], code: string | undefined, codeUse
     const unitPrice = products.find((p) => p.id === l.productId)?.price ?? 0;
     return { key: variantKey(l.productId, l.size), unitPrice, quantity: l.quantity, lineTotal: unitPrice * l.quantity };
   });
-  const subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0);
+  let subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0);
   const units = priced.reduce((sum, l) => sum + l.quantity, 0);
-  const discount = code === DISCOUNT_CODE && !codeUsed ? Math.floor((subtotal * 10 + 50) / 100) : 0;
+  if (__BUG_D1__) {
+    const bought = priced.filter((l) => l.quantity > 0);
+    if (bought.reduce((sum, l) => sum + l.quantity, 0) >= 4) subtotal -= Math.min(...bought.map((l) => l.unitPrice));
+  }
+  const discount = code === DISCOUNT_CODE && !codeUsed && subtotal > 0 ? Math.floor((subtotal * 10 + 50) / 100) : 0;
   const goodsTotal = subtotal - discount;
-  const shipping = goodsTotal === 0 || goodsTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING;
+  const shippingBasis = __BUG_M3__ ? subtotal : goodsTotal;
+  const shipping = goodsTotal === 0 || shippingBasis >= FREE_SHIPPING_FROM ? 0 : SHIPPING;
   const total = goodsTotal + shipping;
   const vat = Math.round((total * 21) / 121);
   return { lines: priced, subtotal, discount, goodsTotal, shipping, total, vat, units };

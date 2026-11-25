@@ -33,9 +33,10 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
 }
 
 export function setQuantity(key: string, input: string): Result {
-  if (!/^\d+$/.test(input)) return refuse(copy.quantityInvalid);
+  const whole = __BUG_D2__ ? /^-?\d+$/ : /^\d+$/;
+  if (!whole.test(input)) return refuse(copy.quantityInvalid);
   const quantity = Number(input);
-  if (quantity < 1) return refuse(copy.quantityInvalid);
+  if (quantity < (__BUG_D2__ ? -MAX_QUANTITY : 1)) return refuse(copy.quantityInvalid);
   const { state } = readState();
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
   if (!line) return refuse(copy.unknownProduct);

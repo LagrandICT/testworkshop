@@ -35,11 +35,22 @@ describe('answer key', () => {
   });
 
   it('marks empty registry fields visibly', async () => {
-    const key = await generateKey({ ...fixture, active: ['M3'] }, artefacts);
-    expect(key).toContain('### M3');
+    const blank = { id: 'S1' as const, set: 'start' as const, title: '', category: 'functioneel' as const, severity: 'laag' as const, focus: '', repro: [], expected: '', actual: '' };
+    const key = await generateKey({ ...fixture, active: ['S1'] }, artefacts, [blank]);
+    expect(key).toContain('### S1');
     expect(key).toContain('(nog in te vullen)');
   });
 
-  it.todo('M3 differs only for "Verzending na korting": correct total 5443, build 4948');
-  it.todo('D1 and M3 together: "D1 en M3 samen" shows correct 5836, build 4940');
+  it('M3 differs only for "Verzending na korting": correct total 5443, build 4948', async () => {
+    const rows = await basketRows(['M3']);
+    const differing = rows.filter((r) => r.build.total !== r.juist.total).map((r) => r.name);
+    expect(differing).toEqual(['Verzending na korting']);
+    const r = rows.find((x) => x.name === 'Verzending na korting')!;
+    expect([r.juist.total, r.build.total]).toEqual([5443, 4948]);
+  });
+
+  it('D1 and M3 together: "D1 en M3 samen" shows correct 5836, build 4940', async () => {
+    const r = (await basketRows(['D1', 'M3'])).find((x) => x.name === 'D1 en M3 samen')!;
+    expect([r.juist.total, r.build.total]).toEqual([5836, 4940]);
+  });
 });

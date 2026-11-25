@@ -73,7 +73,7 @@ test('a valid quantity updates the totals on blur', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Winkelmandje.*3/ })).toBeVisible();
 });
 
-test('quick quantity changes end on the last value with consistent totals', async ({ page }) => {
+test('quick quantity changes end on the last value with consistent totals @D1', async ({ page }) => {
   await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
   const input = page.getByRole('textbox', { name: /Aantal/ });
   for (const value of ['2', '7', '4', '9', '5']) {
@@ -143,7 +143,7 @@ for (const product of products) {
   });
 }
 
-test('@M2 a quantity of 99 is accepted and 100 is refused', async ({ page }) => {
+test('@M2 @D1 a quantity of 99 is accepted and 100 is refused', async ({ page }) => {
   await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
   const input = page.getByRole('textbox', { name: /Aantal/ });
   await input.fill('99');

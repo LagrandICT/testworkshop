@@ -43,6 +43,7 @@ type Checked = { ok: true; postcode: string } | { ok: false; errors: FieldErrors
 function check(d: DeliveryDetails, nowMs: number): Checked {
   const { state } = readState();
   if (state.cart.lines.length === 0) return { ok: false, errors: {}, message: copy.basketEmpty };
+  if (priceBasket(state.cart.lines, state.cart.code, state.codeUsed).total <= 0) return { ok: false, errors: {}, message: copy.totalTooLow };
   const { errors, postcode } = validate(d, nowMs);
   if (Object.keys(errors).length > 0 || postcode === null) return { ok: false, errors };
   return { ok: true, postcode };

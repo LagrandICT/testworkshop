@@ -2,7 +2,7 @@
 - id: S1
   set: start
   title: Technical error on failed payment
-  category: 'niet-functioneel'
+  category: niet-functioneel
   severity: ''
   focus: ''
   poWish: ''
@@ -12,7 +12,7 @@
 - id: S2
   set: start
   title: Checkout button off-screen on narrow screens
-  category: 'niet-functioneel'
+  category: niet-functioneel
   severity: ''
   focus: ''
   poWish: ''
@@ -41,18 +41,22 @@
   actual: ''
 - id: M3
   set: start
-  title: Free shipping on the amount before discount
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Gratis verzending op het bedrag vóór korting
+  category: functioneel
+  severity: middel
+  focus: Winkelmandje en prijzen
+  poWish: Verzending is gratis vanaf € 50,00, na aftrek van korting.
+  repro:
+    - Open de startpagina en zet een Muts IJs (€ 19,99) in het winkelmandje.
+    - Zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
+    - Open het winkelmandje en vul de kortingscode WELKOM10 in.
+    - Lees de verzendkosten en het totaal af.
+  expected: Na korting is het bedrag € 49,48, onder de € 50,00. Verzendkosten € 4,95, totaal € 54,43.
+  actual: Verzendkosten staan op Gratis en het totaal is € 49,48.
 - id: M4
   set: start
   title: Pay button not operable by keyboard
-  category: 'niet-functioneel'
+  category: niet-functioneel
   severity: ''
   focus: ''
   poWish: ''
@@ -61,24 +65,31 @@
   actual: ''
 - id: D1
   set: start
-  title: From 4 units, the cheapest unit is free
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Vanaf vier stuks wordt het goedkoopste stuk niet gerekend
+  category: functioneel
+  severity: hoog
+  focus: Winkelmandje en prijzen
+  poWish: WELKOM10 is de enige promotie.
+  repro:
+    - Open de startpagina en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
+    - Zet een Sokken Pad (€ 12,50), een Shirt Duin maat S (€ 24,95) en een Muts IJs (€ 19,99) in het winkelmandje.
+    - 'Open het winkelmandje en tel de regeltotalen op: samen € 67,39.'
+    - Vergelijk die som met het subtotaal.
+  expected: Het subtotaal is € 67,39, gelijk aan de som van de regeltotalen.
+  actual: Het subtotaal is € 57,44, € 9,95 lager dan de som van de regeltotalen. Zonder label of kortingsregel.
 - id: D2
   set: start
-  title: Negative quantities
-  category: 'niet-functioneel'
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Het aantal in het winkelmandje mag negatief zijn
+  category: niet-functioneel
+  severity: hoog
+  focus: Winkelmandje en prijzen
+  repro:
+    - Open de startpagina en zet een Tent Horizon (€ 249,00) in het winkelmandje.
+    - Zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
+    - Open het winkelmandje, vul bij Slaapzak Noorderlicht als aantal -1 in en druk op Enter.
+    - Lees het subtotaal en het totaal af.
+  expected: Het aantal -1 wordt geweigerd met de melding dat je een heel aantal vanaf 1 moet kiezen.
+  actual: Het aantal -1 wordt geaccepteerd. De regel krijgt een negatief bedrag van -€ 89,00 en het subtotaal wordt € 160,00 in plaats van € 338,00.
 - id: D3
   set: start
   title: Cancelled payment becomes paid
@@ -142,7 +153,7 @@
 - id: B6
   set: reserve
   title: Slow search
-  category: 'niet-functioneel'
+  category: niet-functioneel
   severity: ''
   focus: ''
   poWish: ''
@@ -152,7 +163,7 @@
 - id: B7
   set: reserve
   title: Price taken from the client
-  category: 'niet-functioneel'
+  category: niet-functioneel
   severity: ''
   focus: ''
   poWish: ''

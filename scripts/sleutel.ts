@@ -46,8 +46,8 @@ export async function basketRows(active: BugId[]) {
   }));
 }
 
-export async function generateKey(info: BuildInfo, artefacts: string): Promise<string> {
-  const active = loadRegistry().filter((b) => info.active.includes(b.id));
+export async function generateKey(info: BuildInfo, artefacts: string, registry: BugEntry[] = loadRegistry()): Promise<string> {
+  const active = registry.filter((b) => info.active.includes(b.id));
   const rows = await basketRows(info.active);
   const tables = rows.map((r) => {
     const line = (label: string, t: Totals) => `| ${label} | ${amounts(t).join(' | ')} |`;
