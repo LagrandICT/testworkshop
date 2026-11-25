@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { api } from '../api/index.ts';
+import { useBasket } from '../basket-context.tsx';
+import { readCheckout } from '../checkout-store.ts';
+import { EmptyBasket } from '../components/EmptyBasket.tsx';
+import { SummaryRows } from '../components/SummaryRows.tsx';
+import { copy } from '../copy.ts';
+import { formatDay } from '../dates.ts';
+import { formatEuro } from '../money.ts';
+import { variantKey } from '../server/types.ts';
+import type { Product } from '../server/types.ts';
+
+export function Review() {
+  const { cart } = useBasket();
+  const navigate = useNavigate();
+  const [catalogue, setCatalogue] = useState<Product[]>([]);
+  const [busy, setBusy] = useState(false);
+  const checkout = readCheckout();
+
+  useEffect(() => {
+    void api.products().then(setCatalogue);
+  }, []);
+
+  if (!cart) return <p>{copy.loading}</p>;
+  if (cart.lines.length === 0) return <EmptyBasket />;
+  if (!checkout) return <Navigate to="/bezorging" replace />;
+
+  const { details, orderId } = checkout;
+  function pay(): void {
+    if (busy) return;
+    setBusy(true);
+    navigate(`/bank/${orderId}`);
+  }
+
+  return (
+    <section>
+      <h1>{copy.reviewTitle}</h1>
+      <div className="basket-layout">
+        <div>
+          <ul className="lines">
+            {cart.lines.map((line) => {
+              const key = variantKey(line.productId, line.size);
+              const priced = cart.totals.lines.find((l) => l.key === key);
+              const name = catalogue.find((p) => p.id === line.productId)?.name ?? line.productId;
+              return (
+                <li key={key} className="review-line">
+                  <span>
+                    {line.quantity} x {name}
+                    {line.size && <span className="muted"> {copy.sizeValue(line.size)}</span>}
+                  </span>
+                  <span>{priced && formatEuro(priced.lineTotal)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <h2>{copy.deliveryTo}</h2>
+          <address className="address">
+            {details.name}
+            <br />
+            {details.street}
+            <br />
+            {details.postcode} {details.city}
+            <br />
+            {details.email}
+          </address>
+          <p>
+            {copy.deliveryOn}: {formatDay(details.deliveryDate)}
+          </p>
+          <p>
+            <Link to="/bezorging">{copy.change}</Link>
+          </p>
+        </div>
+        <aside className="summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">{copy.summaryTitle}</h2>
+          <SummaryRows totals={cart.totals} />
+          <button type="button" className="primary pay" disabled={busy} onClick={pay}>
+            {copy.pay}
+          </button>
+        </aside>
+      </div>
+    </section>
+  );
+}

@@ -58,7 +58,7 @@ img, svg { max-width: 100%; height: auto; }
 main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; min-height: 60vh; }
 main:focus { outline: none; }
 
-input[type='text'], input[type='search'] {
+input[type='text'], input[type='search'], input[type='email'], input[type='date'] {
   font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--muted);
   border-radius: var(--radius); background: #fff; color: var(--ink); min-height: 2.5rem;
 }
@@ -128,3 +128,31 @@ button[aria-pressed='true'] { background: var(--forest); color: #fff; }
 .site-footer { background: var(--sand); padding: 1.25rem 1rem; text-align: center; }
 .site-footer p { margin: 0.25rem 0; }
 .version { color: var(--muted); font-size: 0.85rem; }
+
+.form { display: grid; gap: 1rem; max-width: 30rem; }
+.field label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.field input { width: 100%; }
+.field .muted { margin: 0.25rem 0 0; }
+.field input[aria-invalid='true'] { border-color: var(--danger); }
+.review-line { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.address { font-style: normal; margin-bottom: 0.75rem; overflow-wrap: anywhere; }
+.summary .pay { width: 100%; }
+.confirmation-summary { max-width: 26rem; margin-bottom: 1rem; }
+
+.bank { max-width: 30rem; margin: 0 auto; padding: 1.25rem; background: #e8edf3; border: 2px solid #5b6b80; border-radius: 4px; font-family: Georgia, 'Times New Roman', serif; color: #1d2733; }
+.bank-title { font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.08em; color: #2c3e57; border-bottom: 2px solid #5b6b80; padding-bottom: 0.5rem; }
+.bank-details { margin: 1rem 0; }
+.bank-details div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+.bank-details dt, .bank-details dd { margin: 0; }
+.bank-details dd { font-weight: 700; overflow-wrap: anywhere; }
+.bank-actions { display: grid; gap: 0.5rem; }
+.bank button { background: #fff; border-color: #5b6b80; color: #1d2733; border-radius: 4px; }
+.bank button:hover:not(:disabled) { background: #d5dde8; }
+.bank button:disabled { opacity: 0.6; cursor: default; }
+
+.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.order { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.order-id { margin: 0 0 0.25rem; font-weight: 700; }
+.order dl { margin: 0; }
+.order dl div { display: flex; justify-content: space-between; gap: 1rem; }
+.order dt, .order dd { margin: 0; }

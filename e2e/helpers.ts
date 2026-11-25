@@ -14,3 +14,33 @@ export async function seedBasket(page: Page, lines: CartLine[], code?: string): 
   await page.goto('/#/mandje');
   await page.reload();
 }
+
+export async function addJasFjord(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Jas Fjord/ }).click();
+  await page.getByRole('radio', { name: 'M', exact: true }).check();
+  await page.getByRole('button', { name: 'In winkelmandje' }).click();
+  await page.getByRole('link', { name: 'Bekijk winkelmandje' }).click();
+}
+
+export async function fillDelivery(page: Page): Promise<void> {
+  await page.getByLabel('Naam').fill('Anna de Vries');
+  await page.getByLabel('Straat en huisnummer').fill('Dorpsstraat 12');
+  await page.getByLabel('Postcode').fill('1234 AB');
+  await page.getByLabel('Plaats').fill('Utrecht');
+  await page.getByLabel('E-mailadres').fill('anna@example.nl');
+}
+
+export async function toReview(page: Page): Promise<void> {
+  await addJasFjord(page);
+  await page.getByRole('link', { name: 'Afrekenen' }).click();
+  await fillDelivery(page);
+  await page.getByRole('button', { name: 'Verder naar betalen' }).click();
+  await page.getByRole('heading', { name: 'Overzicht en betalen' }).waitFor();
+}
+
+export async function toBank(page: Page): Promise<void> {
+  await toReview(page);
+  await page.getByRole('button', { name: 'Betalen', exact: true }).click();
+  await page.getByRole('heading', { name: 'Oefenbank' }).waitFor();
+}
