@@ -21,6 +21,8 @@
 - No bug id, flag name, registry text or answer-key text in `src/` output; active bugs are written as ordinary-looking mistakes (no bare telltale literal such as `67`, no readable stack trace string, no check on one product id).
 - Code comments are single-line. Docs in British English, no em-dashes.
 - Own repo: commit after each task; never add a remote (ask Martijn first).
+- Windows with PowerShell: no inline `VAR=x cmd` in npm scripts or docs. Scripts set env via `cross-env` (dev dependency) or spawn child processes with an `env` object and no shell; commands in this plan are written as `npx cross-env BUGS=<id> ...`.
+- `BUILD_ID` env var, when set, fixes the build id so two builds of the same profile are byte-identical.
 
 ## Review Focus
 
@@ -35,20 +37,20 @@
 ### Task 1: Project scaffold and bug-flag plumbing
 
 **Files:**
-- Create: `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `index.html`, `public/robots.txt`, `src/main.tsx` (placeholder render), `src/bugs.d.ts`, `bugs/registry.yaml`, `bugs/active.yaml`, `scripts/flags.ts`, `scripts/test-matrix.ts`, `.gitignore` (`node_modules`, `dist*`, `out/`)
+- Create: `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `index.html`, `public/robots.txt`, `src/main.tsx` (placeholder render), `src/bugs.d.ts`, `bugs/registry.yaml`, `bugs/active.yaml`, `scripts/flags.ts`, `scripts/test-matrix.ts`, `.gitignore` (`node_modules`, `dist*`, `out/`)
 - Test: `scripts/flags.test.ts`
 
 **Interfaces:**
 - Produces:
   - `type BugId = 'S1'|'S2'|'M1'|'M2'|'M3'|'M4'|'D1'|'D2'|'D3'|'B1'|'B2'|'B3'|'B4'|'B5'|'B6'|'B7'|'B8'`
-  - `interface BugEntry { id: BugId; set: 'start'|'reserve'; title: string; category: 'functioneel'|'niet-functioneel'; severity: 'laag'|'middel'|'hoog'; focus: string; poWish?: string; repro: string[]; expected: string; actual: string; markers: string[] }`
+  - `interface BugEntry { id: BugId; set: 'start'|'reserve'; title: string; category: 'functioneel'|'niet-functioneel'; severity: 'laag'|'middel'|'hoog'; focus: string; poWish?: string; repro: string[]; expected: string; actual: string }` (no markers: verify-dist works from bundle diffs, see Task 10)
   - `loadRegistry(path?: string): BugEntry[]` (default `bugs/registry.yaml`)
   - `resolveActive(spec: string, registry: BugEntry[], activeFile?: string): BugId[]`: `'none'` → `[]`, `'start'` → ids in `bugs/active.yaml`, `'all'` → every id, `'S1,M2'` → that list; unknown id throws.
   - `defineFor(active: BugId[], registry: BugEntry[]): Record<string, string>` → `{ '__BUG_S1__': 'true'|'false', ... }` for every registry id.
   - `src/bugs.d.ts` declares `const __BUG_<ID>__: boolean` for all 17 and `const __BUILD_ID__: string`.
-  - Vite build reads `process.env.BUGS ?? 'start'` and `process.env.OUT_DIR ?? 'dist'`, sets a random 6-hex build id, and writes `out/build.json` `{ buildId, active, builtAt }`.
+  - Vite build reads `process.env.BUGS ?? 'start'` and `process.env.OUT_DIR ?? 'dist'`, uses `process.env.BUILD_ID` or a random 6-hex build id, splits vendor code into its own chunk (`manualChunks`: `node_modules` to `vendor`), and writes `out/build.json` `{ buildId, active, builtAt }`.
   - Vitest reads `process.env.BUGS ?? 'none'`.
-  - `npm run test:matrix`: runs Vitest with `BUGS=none`, then per id with `BUGS=<id>` and `-t '^(?!.*@<id>\b)'`, so correct-behaviour tests whose name carries `@<id>` are skipped in that bug's run. Bug tests live in `test/bugs/<id>.test.ts` inside `describe.runIf(__BUG_<id>__)`.
+  - `npm run test:matrix` (`scripts/test-matrix.ts`, spawning `npx vitest run` without a shell): runs with `BUGS=none`; then per id with `BUGS=<id>` and `-t '^(?!.*@<id>\b)'`, so correct-behaviour tests whose name carries `@<id>` are skipped in that bug's run; then with `BUGS=start` excluding every start id's tag, so the shipped combination is tested too. Bug tests live in `test/bugs/<id>.test.ts` inside `describe.runIf(__BUG_<id>__)`.
   - Scripts: `dev`, `build`, `preview`, `test`, `test:matrix`, `e2e`, `e2e:matrix`, `sleutel`, `verify-dist`.
 
 - [ ] **Step 1: Write the failing tests** in `scripts/flags.test.ts`: `resolveActive('none', reg)` is `[]`; `resolveActive('M2,D1', reg)` is `['M2','D1']`; `resolveActive('X9', reg)` throws; `resolveActive('start', reg, fixture)` returns the fixture's ids; `defineFor(['M2'], reg)['__BUG_M2__'] === 'true'` and `['__BUG_S1__'] === 'false'`, with 17 keys.
@@ -183,11 +185,12 @@
 - Consumes: `api` from Task 5, `formatEuro`.
 - Produces: routes `#/` (catalogue with category filter), `#/product/:id`, `#/zoeken?q=`, `#/mandje`; header with logo text "Koninklijke Kampert", search box and basket badge (`totals.units`); footer with "Versie {__BUILD_ID__}" and the "Shop opnieuw beginnen" link (confirm dialog, then `api.reset()`); a notice when `recovered` is true; "Toegevoegd" confirmation on add. Every control has a visible label or accessible name and a visible focus style. Layout works from 320 px wide.
 
-- [ ] **Step 1: Implement** the pages and components; a basket line shows unit price, quantity input, line total and a remove button; the summary shows subtotal, discount, shipping, total and "waarvan BTW".
-- [ ] **Step 2: Run** `npm run dev` and walk catalogue → product → basket by mouse and by keyboard at 320 px and at desktop width. Expected: no console errors, totals match Task 3's examples.
-- [ ] **Step 3: Commit** `feat: add browsing and basket screens`.
-
-(The e2e tests for these screens come in Task 8, against the built shop.)
+- [ ] **Step 1: Set up Playwright** in `playwright.config.ts`: `webServer` runs `npm run build:e2e && npx vite preview --outDir dist-e2e --port 4173`, passing `BUGS` (default `none`) and `OUT_DIR=dist-e2e` through `webServer.env`; `build:e2e` is a plain `vite build`.
+- [ ] **Step 2: Write the failing e2e tests** in `e2e/browse.spec.ts` and `e2e/basket.spec.ts`: catalogue shows every category and filters by one; product jas-fjord shows sizes and adds size M with "Toegevoegd" and badge 1; search "TENT" lists Tent Horizon; the Task 3 baskets show the same subtotal, shipping, total and BTW in the basket; quantity "abc" shows `copy.quantityInvalid` and no "NaN" anywhere on the page; "Shop opnieuw beginnen" clears the basket; the footer shows "Versie" plus the build id; with `server:state` set to junk the page shows the recovery notice.
+- [ ] **Step 3: Run** `npx playwright test e2e/browse.spec.ts e2e/basket.spec.ts`. Expected: FAIL.
+- [ ] **Step 4: Implement** the pages and components; a basket line shows unit price, quantity input, line total and a remove button; the summary shows subtotal, discount, shipping, total and "waarvan BTW".
+- [ ] **Step 5: Run** the same tests. Expected: PASS.
+- [ ] **Step 6: Commit** `feat: add browsing and basket screens`.
 
 ### Task 7: Checkout, bank, confirmation and order history screens
 
@@ -199,26 +202,31 @@
 - Consumes: `api.startCheckout`, `api.pay`, `api.orders`, `earliestDelivery`.
 - Produces: routes `#/bezorging`, `#/betalen` ("Overzicht en betalen", a real `<button>` "Betalen" that disables while busy), `#/bank/:orderId` (visibly separate "Oefenbank" style, buttons Betaling gelukt, Betaling mislukt, Annuleren, Geen reactie), `#/bevestiging/:orderId`, `#/bestellingen`. "Geen reactie" shows a waiting state and calls `api.pay(id, 'timeout')` after 20 000 ms. Failure and time-out show the friendly `copy.paymentFailed` with a retry link to the basket; cancel shows "Betaling geannuleerd". Mijn bestellingen re-renders every 15 s so statuses move. The bank and confirmation routes use `navigate(..., { replace: true })` so the back button does not re-enter a finished payment.
 
-- [ ] **Step 1: Implement** the pages; the delivery form shows field errors from `startCheckout` beside each labelled field.
-- [ ] **Step 2: Run** `npm run dev`, complete one order per outcome. Expected: statuses and basket behave as in Task 4.
-- [ ] **Step 3: Commit** `feat: add checkout, bank, confirmation and order history screens`.
+- [ ] **Step 1: Write the failing e2e tests** in `e2e/route.spec.ts` and `e2e/payment.spec.ts`, as listed under Task 8's route and payment bullets.
+- [ ] **Step 2: Run** them. Expected: FAIL.
+- [ ] **Step 3: Implement** the pages; the delivery form shows field errors from `startCheckout` beside each labelled field.
+- [ ] **Step 4: Run** them. Expected: PASS.
+- [ ] **Step 5: Commit** `feat: add checkout, bank, confirmation and order history screens`.
 
-### Task 8: End-to-end suite for the correct shop
+### Task 8: Non-functional e2e suite and the e2e matrix
+
+The route and payment specs below are written in Task 7; this task adds the non-functional spec, the tags and the matrix.
 
 **Files:**
-- Create: `playwright.config.ts`, `e2e/helpers.ts`, `e2e/route.spec.ts`, `e2e/basket.spec.ts`, `e2e/payment.spec.ts`, `e2e/nonfunctional.spec.ts`, `scripts/e2e-matrix.ts`
+- Create: `e2e/helpers.ts`, `e2e/nonfunctional.spec.ts`, `scripts/e2e-matrix.ts`
+- Modify: `e2e/route.spec.ts`, `e2e/payment.spec.ts`, `e2e/basket.spec.ts`
 
 **Interfaces:**
-- Produces: Playwright builds with `BUGS=${process.env.BUGS ?? 'none'} OUT_DIR=dist-e2e` and serves `vite preview --outDir dist-e2e --port 4173`; correct-behaviour tests carry `@<id>` in the title where a bug changes them; `npm run e2e:matrix` runs, per UI bug (S1, S2, M4, B5, B6), the suite with `BUGS=<id> --grep-invert @<id>` plus `e2e/bugs/<id>.spec.ts`.
+- Produces: correct-behaviour tests carry `@<id>` in the title where a bug changes them; `npm run e2e:matrix` (spawns Playwright with an `env` object, no shell) runs, per UI bug (S1, S2, M4, B5, B6), the suite with `BUGS=<id> --grep-invert @<id>` plus `e2e/bugs/<id>.spec.ts`, and finally `BUGS=start` with every start tag inverted.
 
 - [ ] **Step 1: Write the tests:**
   - route: catalogue → jas-fjord size M → basket → WELKOM10 → delivery (valid data, earliest date) → pay → Betaling gelukt → confirmation shows the order id → Mijn bestellingen shows it Betaald; with `page.clock` advanced 6 minutes it shows Bezorgd; refresh on `#/mandje` keeps the page.
-  - basket: the Task 3 example baskets show the same totals on basket, review and bank page; quantity "abc" shows the message and no "NaN" anywhere on the page.
+  - basket (extends Task 6's spec): the Task 3 example baskets show the same totals on the review and bank pages as in the basket.
   - payment @S1 @D3 @B5: mislukt shows `copy.paymentFailed` and no text matching `/Exception|at \w+ \(/`; Geen reactie with the clock advanced 20 s shows the failure and keeps the basket; Annuleren shows "Betaling geannuleerd", Mijn bestellingen shows Geannuleerd after reload and the basket still has the items; double click on Betalen gives one order; back after confirmation does not create a second order.
   - nonfunctional @S2 @M4 @B6: axe finds no serious or critical violations on every route; at 320 × 640 the "Afrekenen" button is within the viewport after scrolling vertically and the page has no horizontal scroll; Tab and Enter alone complete the route from basket to bank; searching "tent" shows results within 300 ms of the input settling.
   - Reset: "Shop opnieuw beginnen" clears basket and orders.
 - [ ] **Step 2: Run** `npm run e2e`. Expected: all PASS against `BUGS=none`.
-- [ ] **Step 3: Commit** `test: add the end-to-end suite for the correct shop`.
+- [ ] **Step 3: Commit** `test: add the non-functional e2e suite and the e2e matrix`.
 
 ### Task 9: Answer key generator
 
@@ -230,7 +238,7 @@
 - Consumes: `loadRegistry`, `defineFor`, `out/build.json`, `src/server/pricing.ts`.
 - Produces:
   - `pricingFor(active: BugId[]): Promise<typeof priceBasket>`: bundles `src/server/pricing.ts` with esbuild using `defineFor(active)` into `out/tmp/pricing-<hash>.mjs` and imports it. No runtime flag parameter in `src/`.
-  - `EXAMPLE_BASKETS: { name: string; lines: CartLine[]; code?: string }[]`: the five Task 3 baskets plus "D1 en M3 samen" (shirt-duin 1, muts-ijs 1, mok-kampvuur 2, WELKOM10; correct total 5836, with D1 alone 5435, with D1 and M3 4940), "D2 negatief" (tent-horizon 1, slaapzak-noorderlicht −1, quantities passed raw) and "veel stuks" (muts-ijs 6).
+  - `EXAMPLE_BASKETS: { name: string; lines: CartLine[]; code?: string }[]`: the six Task 3 baskets that have lines (1× shirt-duin, 3× muts-ijs, WELKOM10 on trui-heide, the @M3, @D1 and @B3 baskets) plus "D1 en M3 samen" (shirt-duin 1, muts-ijs 1, mok-kampvuur 2, WELKOM10; correct total 5836, with D1 alone 5435, with D1 and M3 4940), "D2 negatief" (tent-horizon 1, slaapzak-noorderlicht −1, quantities passed raw) and "veel stuks" (muts-ijs 6).
   - `npm run sleutel` writes `out/antwoordsleutel.md` (Dutch): build id and date, per active bug every registry field, a table per example basket with correct vs this build's subtotal, discount, shipping, total and BTW, then the content of `docs/bekende-artefacten.md`.
 - `docs/bekende-artefacten.md` (Dutch) lists the spec's known artefacts: editable `server:*` storage, data per browser, simulated latency, the bank page being part of the same site.
 
@@ -245,10 +253,10 @@
 Every bug task below follows these steps per bug; the task lists only what is specific.
 
 1. Write `test/bugs/<id>.test.ts` (or `e2e/bugs/<id>.spec.ts` for UI bugs) inside `describe.runIf(__BUG_<id>__)` asserting the spec's deviation with the values given.
-2. Run it with `BUGS=<id>`. Expected: FAIL.
+2. Run it with `npx cross-env BUGS=<id> ...`. Expected: FAIL.
 3. Implement the deviation behind `if (__BUG_<id>__)` (or a ternary) at the place named, as an ordinary-looking mistake per Global Constraints.
-4. Run `BUGS=<id> npx vitest run` (or `BUGS=<id> npx playwright test --grep-invert @<id>` plus the bug spec). Expected: the bug test passes, everything not tagged `@<id>` passes.
-5. Complete the bug's entry in `bugs/registry.yaml` (all fields, Dutch, repro steps from the UI), including at least one marker: a string or number that appears in the minified bundle only when the bug is on.
+4. Run `npx cross-env BUGS=<id> vitest run` (or `npx cross-env BUGS=<id> playwright test --grep-invert @<id>` plus the bug spec). Expected: the bug test passes, everything not tagged `@<id>` passes.
+5. Complete the bug's entry in `bugs/registry.yaml` (all fields, Dutch, repro steps from the UI). Do not plant marker strings; verify-dist works from bundle diffs.
 
 Then per task: `npm run test:matrix` and `npm run verify-dist` pass; commit `feat: add bugs <ids>`.
 
@@ -259,12 +267,16 @@ Then per task: `npm run test:matrix` and `npm run verify-dist` pass; commit `fea
 - Modify: `src/server/pricing.ts`, `src/server/cart.ts`, `bugs/registry.yaml`, `scripts/sleutel.test.ts` (enable the bug cases)
 
 **Interfaces:**
-- Produces: `npm run verify-dist` builds into `dist-verify-none` with `BUGS=none` and into `dist-verify-start` with `BUGS=start`, reads all `.js`, `.css` and `.html`, and fails if any marker of any bug appears in the none build, if a marker of an active bug is missing from the start build, or if a reserve bug's marker appears in the start build. It also fails if any bug id pattern `__BUG_` or any registry title appears in either build. Prints which marker and which file.
+- Produces: `npm run verify-dist`, every build with a fixed `BUILD_ID`:
+  - (a) builds `BUGS=none` and, per implemented bug, `BUGS=<id>`; fails if a bug's bundle is byte-identical to the none bundle (the bug is not compiled in).
+  - (b) builds `BUGS=start`; fails if the app chunk (not `vendor`) of the none or start build contains a constant-condition remnant (`if(!0)`, `if(!1)`, `!0&&`, `!1&&`, `!0?`, `!1?`, `false&&`, `true&&`), which would mean disabled bug code was not removed.
+  - (c) fails if `__BUG_`, any registry title or any line of `out/antwoordsleutel.md` appears in any build.
+  - Prints the check, the bug and the file.
 
 - M3 in `priceBasket`: shipping threshold compares the subtotal. Test: the "@M3" basket gives shipping 0, total 4948.
 - D1 in `priceBasket`: once positive units ≥ 4, subtract one unit of the cheapest positive-line unit price from the subtotal; line totals unchanged. Tests: the "@D1" basket subtotal 5744; 3 units unchanged; 6× muts-ijs subtotal 9995 (5 charged); 2× sokken-pad + 2× shirt-duin subtotal 6240 (7490 − 1250).
-- D2 in `setQuantity` lower bound and `priceBasket`: whole numbers down to −99 accepted; negative lines count in subtotal, not in D1's units or cheapest; no discount when subtotal ≤ 0; `startCheckout` allowed while total > 0. Tests: tent-horizon 1 + slaapzak-noorderlicht −1 → subtotal 16000, total 16000; `setQuantity(key, '-100')` refused; badge `units` = sum including negatives.
-- [ ] **Step 1:** write `scripts/verify-dist.ts` and prove it can fail: temporarily add a fake marker for M3 that does not occur, run, expect FAIL naming it; remove it.
+- D2 in `setQuantity` lower bound and `priceBasket`: whole numbers down to −99 accepted; negative lines count in subtotal, not in D1's units or cheapest; no discount when subtotal ≤ 0; `startCheckout` allowed while total > 0, and at total ≤ 0 refused with `copy.totalTooLow` ("Je bestelling moet meer dan € 0,00 kosten"). Tests: tent-horizon 1 + slaapzak-noorderlicht −1 → subtotal 16000, total 16000; `setQuantity(key, '-100')` refused; badge `units` = sum including negatives.
+- [ ] **Step 1:** write `scripts/verify-dist.ts` and prove each check can fail: build once with `build.minify: false` and expect (b) to FAIL; register a bug id with no code behind it and expect (a) to FAIL; undo both.
 - [ ] **Step 2 to 6:** shared bug steps for M3, D1, D2; then `npm run test:matrix`, `npm run verify-dist`, commit.
 
 ### Task 11: Basket and payment bugs M1, M2, D3, S1
@@ -300,7 +312,7 @@ Then per task: `npm run test:matrix` and `npm run verify-dist` pass; commit `fea
 - B3: VAT rounded per line plus shipping and summed. Test: mok-kampvuur + slaapzak-noorderlicht → vat 1718.
 - B4: `setQuantity` and `addToCart` skip the stock check (stock may go negative). Test: lamp-lichtpunt `'5'` ok; paying succeeds.
 - B8: the postcode pattern lets a leading 0 through and refuses lowercase letters. Tests: `'0123 AB'` → `'0123 AB'`; `'1234ab'` → null.
-- [ ] **Steps:** shared bug steps per bug; `npm run test:matrix`, `npm run verify-dist` (also with `BUGS=all` built once to confirm every marker is present); commit.
+- [ ] **Steps:** shared bug steps per bug; `npm run test:matrix`, `npm run verify-dist`; commit.
 
 ### Task 14: Reserve bugs B5, B6, B7
 
@@ -320,7 +332,7 @@ Then per task: `npm run test:matrix` and `npm run verify-dist` pass; commit `fea
 - Modify: `bugs/active.yaml` (confirm the 9 start ids)
 
 - `docs/po-wensen.md` (Dutch): focus areas Winkelmandje en prijzen; Afrekenen en betalen; Mobiel gebruik en toegankelijkheid. Wishes, each one line: maximaal 99 stuks per product; verzending gratis vanaf € 50 na korting, anders € 4,95; `WELKOM10` is de enige actie en geeft eenmalig 10% per klant; geen andere kortingen of acties; bezorgen van maandag tot en met zaterdag, vanaf de eerstvolgende bezorgdag; een geannuleerde betaling zet de artikelen terug in het mandje; niet meer bestellen dan op voorraad is; geldige Nederlandse postcode; de shop werkt op een telefoon en volledig met het toetsenbord; foutmeldingen zijn begrijpelijk voor een klant. Mark the file "concept, ter controle door Martijn".
-- `README.md`: build with a profile (`BUGS=start npm run build`), switch a bug (edit `bugs/active.yaml`), generate the key, run `test:matrix`, `e2e:matrix`, `verify-dist`, upload `dist/` contents to `/webshop/`, and the hosting check (open `/webshop/`, refresh on `#/mandje`, build id in the footer matches the key).
+- `README.md`: build with a profile (`npx cross-env BUGS=start npm run build`), switch a bug (edit `bugs/active.yaml`), generate the key, run `test:matrix`, `e2e:matrix`, `verify-dist`, upload `dist/` contents to `/webshop/`, and the hosting check (open `/webshop/`, refresh on `#/mandje`, build id in the footer matches the key).
 - [ ] **Step 1:** write both files.
 - [ ] **Step 2: Run** `npm run test:matrix && npm run e2e && npm run e2e:matrix && npm run verify-dist && npm run build && npm run sleutel`. Expected: all green; `out/antwoordsleutel.md` lists exactly the 9 start bugs and the build id in `dist/`.
 - [ ] **Step 3: Run** a manual smoke test of `npm run preview` with the start build: each of the 9 start bugs reproduces by its registry steps.
