@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Shop name "Koninklijke Kampert"; own look, no Rotaform house style or logo.
+- Shop name "Koninklijke Kampert Shop", only in the shop itself (Martijn); own look, no Rotaform house style or logo.
 - All shop copy Dutch and kept in one file, `src/copy.ts`, so Martijn can check it line by line; copy the spec fixes is used verbatim.
 - Money is integer cents everywhere; shown as nl-NL euro (`€ 1.234,56`).
 - Prices include 21% BTW. Order: subtotal → `WELKOM10` 10% (round half up) → goods total → shipping €4,95 below €50,00 goods total, else free → total → BTW = round(total × 21/121).
@@ -183,7 +183,7 @@
 
 **Interfaces:**
 - Consumes: `api` from Task 5, `formatEuro`.
-- Produces: routes `#/` (catalogue with category filter), `#/product/:id`, `#/zoeken?q=`, `#/mandje`; header with logo text "Koninklijke Kampert", search box and basket badge (`totals.units`); footer with "Versie {__BUILD_ID__}" and the "Shop opnieuw beginnen" link (confirm dialog, then `api.reset()`); a notice when `recovered` is true; "Toegevoegd" confirmation on add. Every control has a visible label or accessible name and a visible focus style. Layout works from 320 px wide.
+- Produces: routes `#/` (catalogue with category filter), `#/product/:id`, `#/zoeken?q=`, `#/mandje`; header with logo text "Koninklijke Kampert Shop", search box and basket badge (`totals.units`); footer with "Versie {__BUILD_ID__}" and the "Shop opnieuw beginnen" link (confirm dialog, then `api.reset()`); a notice when `recovered` is true; "Toegevoegd" confirmation on add. Every control has a visible label or accessible name and a visible focus style. Layout works from 320 px wide.
 
 - [ ] **Step 1: Set up Playwright** in `playwright.config.ts`: `webServer` runs `npm run build:e2e && npx vite preview --outDir dist-e2e --port 4173`, passing `BUGS` (default `none`) and `OUT_DIR=dist-e2e` through `webServer.env`; `build:e2e` is a plain `vite build`.
 - [ ] **Step 2: Write the failing e2e tests** in `e2e/browse.spec.ts` and `e2e/basket.spec.ts`: catalogue shows every category and filters by one; product jas-fjord shows sizes and adds size M with "Toegevoegd" and badge 1; search "TENT" lists Tent Horizon; the Task 3 baskets show the same subtotal, shipping, total and BTW in the basket; quantity "abc" shows `copy.quantityInvalid` and no "NaN" anywhere on the page; "Shop opnieuw beginnen" clears the basket; the footer shows "Versie" plus the build id; with `server:state` set to junk the page shows the recovery notice.

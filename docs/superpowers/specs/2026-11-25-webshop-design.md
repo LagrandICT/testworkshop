@@ -54,7 +54,7 @@ Three ways were considered.
 
 ### 5.1 Concept and catalogue
 
-A fictitious Dutch webshop for outdoor clothing and camping gear, called **Koninklijke Kampert** (Martijn, 2026-11-25): a wink to the client, Koninklijke Kampert en Helm Rotaform, and to the camping theme. Its look is its own, not Rotaform's.
+A fictitious Dutch webshop for outdoor clothing and camping gear, called **Koninklijke Kampert Shop** (Martijn, 2026-11-25; the client name appears only on this one page): a wink to the client, Koninklijke Kampert en Helm Rotaform, and to the camping theme. Its look is its own, not Rotaform's.
 
 - About 20 products in four categories: Jassen, Truien en shirts, Kamperen, Accessoires.
 - Clothing has sizes S, M, L, XL, XXL; gear has no variants.
