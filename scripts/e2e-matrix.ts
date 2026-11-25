@@ -25,7 +25,10 @@ for (const id of uiBugs) {
   const hasSpec = existsSync(join('e2e', 'bugs', `${id}.spec.ts`));
   if (!run(`bug ${id}`, id, [id], hasSpec ? id : undefined)) failed.push(id);
 }
-if (!run('start profile', 'start', starts)) failed.push('start');
+const startSpecs = starts.filter((id) => existsSync(join('e2e', 'bugs', `${id}.spec.ts`)));
+console.log(`
+Start bug specs included: ${startSpecs.join(', ') || 'none'}`);
+if (!run('start profile', 'start', starts, startSpecs.length ? `(${startSpecs.join('|')})` : undefined)) failed.push('start');
 
 if (failed.length) {
   console.error(`\nE2E matrix failed for: ${failed.join(', ')}`);

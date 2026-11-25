@@ -6,11 +6,13 @@ import { SummaryRows } from '../components/SummaryRows.tsx';
 import { QuantityInput } from '../components/QuantityInput.tsx';
 import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
+import { useCompactViewport } from '../viewport.ts';
 import { variantKey } from '../server/types.ts';
 import type { Product } from '../server/types.ts';
 
 export function Basket() {
   const { cart, refresh, run } = useBasket();
+  const compact = __BUG_S2__ ? useCompactViewport() : false;
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
@@ -51,8 +53,8 @@ export function Basket() {
   return (
     <section>
       <h1>{copy.basketTitle}</h1>
-      <div className="basket-layout">
-        <ul className="lines">
+      <div className="basket-layout" {...(__BUG_S2__ && compact ? { style: { display: 'flex', overflow: 'hidden' } } : null)}>
+        <ul className="lines" {...(__BUG_S2__ && compact ? { style: { flex: '0 0 100%' } } : null)}>
           {cart.lines.map((line) => {
             const key = variantKey(line.productId, line.size);
             const product = catalogue.find((p) => p.id === line.productId);
@@ -83,7 +85,7 @@ export function Basket() {
             );
           })}
         </ul>
-        <aside className="summary" aria-labelledby="summary-title">
+        <aside className="summary" aria-labelledby="summary-title" {...(__BUG_S2__ && compact ? { style: { flex: '0 0 22rem' } } : null)}>
           <h2 id="summary-title">{copy.summaryTitle}</h2>
           <form className="code-form" onSubmit={(e) => void applyCode(e)}>
             <label htmlFor="code">{copy.discountCode}</label>

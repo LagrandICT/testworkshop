@@ -87,9 +87,15 @@ export function Review() {
         <aside className="summary" aria-labelledby="summary-title">
           <h2 id="summary-title">{copy.summaryTitle}</h2>
           <SummaryRows totals={cart.totals} />
-          <button type="button" className="primary pay" disabled={busy} onClick={() => void pay()}>
-            {copy.pay}
-          </button>
+          {__BUG_M4__ ? (
+            <div role="button" className="button primary pay" onClick={() => void pay()}>
+              {copy.pay}
+            </div>
+          ) : (
+            <button type="button" className="primary pay" disabled={busy} onClick={() => void pay()}>
+              {copy.pay}
+            </button>
+          )}
         </aside>
       </div>
     </section>

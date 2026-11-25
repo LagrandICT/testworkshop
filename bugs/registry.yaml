@@ -15,14 +15,18 @@
   actual: Het scherm toont een technisch foutblok met een klassenaam, een interne hostnaam, een merchant-id en een stacktrace in plaats van de gewone melding. Bij Geen reactie blijft de gewone melding staan.
 - id: S2
   set: start
-  title: Checkout button off-screen on narrow screens
+  title: Afrekenen valt buiten beeld op smalle schermen
   category: niet-functioneel
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  severity: hoog
+  focus: Mobiel gebruik en toegankelijkheid
+  poWish: De winkel werkt op een telefoon.
+  repro:
+    - Zet het browservenster op 360 pixels breed en 640 hoog (of gebruik de apparaatweergave van de browser).
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje en zoek de knop Afrekenen.
+    - Probeer met scrollen de knop in beeld te krijgen.
+  expected: De knop Afrekenen staat binnen het scherm en is te bereiken, ook op 360 pixels breed.
+  actual: Onder de 400 pixels breed staat het overzicht met de knop Afrekenen rechts buiten beeld en is de pagina niet zijwaarts te scrollen, dus met aanraken of scrollen komt de knop niet in beeld. Vanaf 400 pixels breed werkt het mandje zoals bedoeld.
 - id: M1
   set: start
   title: Eén jas in maat XL komt niet in het winkelmandje
@@ -66,14 +70,19 @@
   actual: Verzendkosten staan op Gratis en het totaal is € 49,48.
 - id: M4
   set: start
-  title: Pay button not operable by keyboard
+  title: Betalen niet te bedienen met het toetsenbord
   category: niet-functioneel
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  severity: middel
+  focus: Mobiel gebruik en toegankelijkheid
+  poWish: De winkel werkt met alleen het toetsenbord.
+  repro:
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje, kies Afrekenen en vul de bezorggegevens in.
+    - Kies Verder naar betalen.
+    - Loop met de Tab-toets door de pagina Overzicht en betalen en probeer Betalen te bereiken.
+    - Druk op Enter of spatie om te betalen.
+  expected: De knop Betalen is met Tab te bereiken en met Enter of spatie te bedienen.
+  actual: Tab slaat Betalen over en Enter of spatie doet niets. Met de muis werkt Betalen wel; de rest van de route is met het toetsenbord te doen.
 - id: D1
   set: start
   title: Vanaf vier stuks wordt het goedkoopste stuk niet gerekend
