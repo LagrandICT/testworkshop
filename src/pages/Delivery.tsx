@@ -25,7 +25,11 @@ export function Delivery() {
   const navigate = useNavigate();
   const earliest = earliestDelivery(now());
   const [values, setValues] = useState<DeliveryDetails>(
-    () => readCheckout()?.details ?? { name: '', street: '', postcode: '', city: '', email: '', deliveryDate: earliest },
+    () => {
+      const saved = readCheckout()?.details;
+      if (!saved) return { name: '', street: '', postcode: '', city: '', email: '', deliveryDate: earliest };
+      return { ...saved, deliveryDate: saved.deliveryDate < earliest ? earliest : saved.deliveryDate };
+    },
   );
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
@@ -38,10 +42,10 @@ export function Delivery() {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    const result = await api.startCheckout(values);
+    const result = await api.validateDelivery(values);
     setBusy(false);
     if (result.ok) {
-      writeCheckout({ orderId: result.orderId, details: values });
+      writeCheckout({ details: values });
       navigate('/betalen');
       return;
     }

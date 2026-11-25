@@ -2,7 +2,7 @@ import type { DeliveryDetails } from './server/types.ts';
 
 const KEY = 'shop:checkout';
 
-export interface PendingCheckout { orderId: string; details: DeliveryDetails }
+export interface PendingCheckout { details: DeliveryDetails }
 
 export function readCheckout(): PendingCheckout | undefined {
   try {

@@ -38,12 +38,31 @@ function newOrderId(taken: Set<string>): string {
   return id;
 }
 
-export function startCheckout(d: DeliveryDetails): CheckoutResult {
+type Checked = { ok: true; postcode: string } | { ok: false; errors: FieldErrors; message?: string };
+
+function check(d: DeliveryDetails, nowMs: number): Checked {
   const { state } = readState();
   if (state.cart.lines.length === 0) return { ok: false, errors: {}, message: copy.basketEmpty };
-  const nowMs = now();
   const { errors, postcode } = validate(d, nowMs);
   if (Object.keys(errors).length > 0 || postcode === null) return { ok: false, errors };
+  return { ok: true, postcode };
+}
+
+export function validateDelivery(d: DeliveryDetails): { ok: true } | { ok: false; errors: FieldErrors; message?: string } {
+  const checked = check(d, now());
+  return checked.ok ? { ok: true } : checked;
+}
+
+export function findOrder(orderId: string): Order | null {
+  return readState().state.orders.find((o) => o.id === orderId) ?? null;
+}
+
+export function startCheckout(d: DeliveryDetails): CheckoutResult {
+  const nowMs = now();
+  const checked = check(d, nowMs);
+  if (!checked.ok) return checked;
+  const { state } = readState();
+  const { postcode } = checked;
   const kept = state.orders.filter((o) => o.status !== 'wacht');
   const order: Order = {
     id: newOrderId(new Set(kept.map((o) => o.id))),

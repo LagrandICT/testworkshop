@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
-import { clearCheckout, readCheckout } from '../checkout-store.ts';
+import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
-import type { Outcome } from '../server/types.ts';
+import type { Order, Outcome } from '../server/types.ts';
 
 const TIMEOUT_MS = 20_000;
 
@@ -23,19 +23,15 @@ function BackToBasket() {
 
 export function Bank() {
   const { orderId = '' } = useParams();
-  const { cart, run } = useBasket();
+  const { run } = useBasket();
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('choose');
-  const [known, setKnown] = useState<boolean>();
+  const [order, setOrder] = useState<Order | null>();
 
   useEffect(() => {
-    if (readCheckout()?.orderId === orderId) {
-      setKnown(true);
-      return;
-    }
     let live = true;
-    void api.orders().then((list) => {
-      if (live) setKnown(list.some((o) => o.id === orderId));
+    void api.order(orderId).then((found) => {
+      if (live) setOrder(found);
     });
     return () => {
       live = false;
@@ -50,6 +46,7 @@ export function Bank() {
       if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: true });
       else setPhase(result.outcome === 'geannuleerd' ? 'cancelled' : 'failed');
     } catch {
+      clearCheckout();
       setPhase('expired');
     }
   }
@@ -60,8 +57,8 @@ export function Bank() {
     return () => clearTimeout(timer);
   }, [phase]);
 
-  if (known === undefined) return <p>{copy.loading}</p>;
-  if (!known) return <p>{copy.orderNotFound}</p>;
+  if (order === undefined) return <p>{copy.loading}</p>;
+  if (order === null) return <p>{copy.orderNotFound}</p>;
 
   const busy = phase === 'paying' || phase === 'waiting';
   const finished = phase === 'failed' || phase === 'cancelled' || phase === 'expired';
@@ -74,12 +71,10 @@ export function Bank() {
           <dt>{copy.bankOrder}</dt>
           <dd>{orderId}</dd>
         </div>
-        {cart && (
-          <div>
-            <dt>{copy.bankAmount}</dt>
-            <dd>{formatEuro(cart.totals.total)}</dd>
-          </div>
-        )}
+        <div>
+          <dt>{copy.bankAmount}</dt>
+          <dd data-testid="bank-amount">{formatEuro(order.totals.total)}</dd>
+        </div>
       </dl>
       {phase === 'failed' && (
         <p className="notice notice-error" role="alert">

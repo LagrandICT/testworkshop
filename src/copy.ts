@@ -99,6 +99,7 @@ export const copy = {
   paymentCancelled: 'Betaling geannuleerd',
   paymentCancelledHint: 'Je artikelen staan nog in je winkelmandje.',
   paymentExpired: 'Deze betaling is verlopen. Ga terug naar je winkelmandje en probeer het opnieuw.',
+  checkoutInvalid: 'Controleer je bezorggegevens en probeer het opnieuw.',
   orderNotFound: 'Deze bestelling bestaat niet',
   thanksTitle: 'Bedankt voor je bestelling',
   orderNumber: 'Bestelnummer',

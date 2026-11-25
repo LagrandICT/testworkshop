@@ -95,3 +95,42 @@ test('a double click on Betalen gives one order', async ({ page }) => {
   await page.getByRole('link', { name: 'Mijn bestellingen' }).click();
   await expect(page.getByTestId('order')).toHaveCount(1);
 });
+
+test('a changed basket gives the same amount on review, bank, confirmation and history', async ({ page }) => {
+  await toReview(page);
+  const before = (await page.getByTestId('summary-total').textContent()) ?? '';
+  await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  await input.fill('3');
+  await input.blur();
+  await expect(page.getByRole('link', { name: /Winkelmandje.*3/ })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Kortingscode' }).fill('WELKOM10');
+  await page.getByRole('button', { name: 'Toepassen' }).click();
+  await expect(page.getByTestId('summary-discount')).toBeVisible();
+  const expected = (await page.getByTestId('summary-total').textContent()) ?? '';
+  expect(expected).not.toBe(before);
+  await page.goto('/#/betalen');
+  await expect(page.getByTestId('summary-total')).toHaveText(expected);
+  await page.getByRole('button', { name: 'Betalen', exact: true }).click();
+  const amount = page.getByTestId('bank-amount');
+  await expect(amount).toBeVisible();
+  const figure = (text: string | null): string => (text ?? '').replace(/^Totaal/, '');
+  await expect(page.getByTestId('bank-amount')).toHaveText(figure(expected));
+  await page.getByRole('button', { name: 'Betaling gelukt' }).click();
+  await expect(page.getByTestId('summary-total')).toHaveText(expected);
+  await page.getByRole('link', { name: 'Bekijk al je bestellingen' }).click();
+  await expect(page.getByTestId('order')).toContainText(figure(expected));
+});
+
+test('the bank amount stays the order amount when the basket changes', async ({ page }) => {
+  await toBank(page);
+  const amount = await page.getByTestId('bank-amount').textContent();
+  const url = page.url();
+  await page.goto('/#/mandje');
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  await input.fill('4');
+  await input.blur();
+  await expect(page.getByRole('link', { name: /Winkelmandje.*4/ })).toBeVisible();
+  await page.goto(url);
+  await expect(page.getByTestId('bank-amount')).toHaveText(amount ?? '');
+});

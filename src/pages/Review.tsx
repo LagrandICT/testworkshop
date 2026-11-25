@@ -4,6 +4,7 @@ import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
 import { readCheckout } from '../checkout-store.ts';
 import { EmptyBasket } from '../components/EmptyBasket.tsx';
+import { Notice } from '../components/Notice.tsx';
 import { SummaryRows } from '../components/SummaryRows.tsx';
 import { copy } from '../copy.ts';
 import { formatDay } from '../dates.ts';
@@ -16,6 +17,7 @@ export function Review() {
   const navigate = useNavigate();
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
   const checkout = readCheckout();
 
   useEffect(() => {
@@ -26,16 +28,27 @@ export function Review() {
   if (cart.lines.length === 0) return <EmptyBasket />;
   if (!checkout) return <Navigate to="/bezorging" replace />;
 
-  const { details, orderId } = checkout;
-  function pay(): void {
+  const { details } = checkout;
+  async function pay(): Promise<void> {
     if (busy) return;
     setBusy(true);
-    navigate(`/bank/${orderId}`);
+    const result = await api.startCheckout(details);
+    if (result.ok) {
+      navigate(`/bank/${result.orderId}`, { replace: true });
+      return;
+    }
+    setBusy(false);
+    setMessage(result.message ?? copy.checkoutInvalid);
   }
 
   return (
     <section>
       <h1>{copy.reviewTitle}</h1>
+      {message && (
+        <Notice kind="error">
+          {message} <Link to="/bezorging">{copy.change}</Link>
+        </Notice>
+      )}
       <div className="basket-layout">
         <div>
           <ul className="lines">
@@ -74,7 +87,7 @@ export function Review() {
         <aside className="summary" aria-labelledby="summary-title">
           <h2 id="summary-title">{copy.summaryTitle}</h2>
           <SummaryRows totals={cart.totals} />
-          <button type="button" className="primary pay" disabled={busy} onClick={pay}>
+          <button type="button" className="primary pay" disabled={busy} onClick={() => void pay()}>
             {copy.pay}
           </button>
         </aside>

@@ -2,20 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
+import { SummaryRows } from '../components/SummaryRows.tsx';
 import { QuantityInput } from '../components/QuantityInput.tsx';
 import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
 import { variantKey } from '../server/types.ts';
 import type { Product } from '../server/types.ts';
-
-function SummaryRow({ id, label, value, strong }: { id: string; label: string; value: string; strong?: boolean }) {
-  return (
-    <div className={strong ? 'summary-row strong' : 'summary-row'} data-testid={`summary-${id}`}>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
 
 export function Basket() {
   const { cart, refresh, run } = useBasket();
@@ -113,13 +105,7 @@ export function Basket() {
               </button>
             </p>
           )}
-          <dl>
-            <SummaryRow id="subtotal" label={copy.subtotal} value={formatEuro(totals.subtotal)} />
-            {totals.discount > 0 && <SummaryRow id="discount" label={copy.discount} value={formatEuro(-totals.discount)} />}
-            <SummaryRow id="shipping" label={copy.shipping} value={totals.shipping === 0 ? copy.shippingFree : formatEuro(totals.shipping)} />
-            <SummaryRow id="total" label={copy.total} value={formatEuro(totals.total)} strong />
-            <SummaryRow id="vat" label={copy.vatIncluded} value={formatEuro(totals.vat)} />
-          </dl>
+          <SummaryRows totals={totals} />
           <a href="#/bezorging" className="button primary">
             {copy.checkout}
           </a>

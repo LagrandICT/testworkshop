@@ -40,6 +40,8 @@ export const api = {
   remove: (key: string): Promise<void> => call(() => cart.removeLine(key)),
   applyCode: (input: string): Promise<Result> => call(() => cart.applyCode(input)),
   removeCode: (): Promise<void> => call(() => cart.removeCode()),
+  validateDelivery: (d: DeliveryDetails): Promise<ReturnType<typeof orders.validateDelivery>> => call(() => orders.validateDelivery(d)),
+  order: (orderId: string): Promise<Order | null> => call(() => orders.findOrder(orderId)),
   startCheckout: (d: DeliveryDetails): Promise<CheckoutResult> => call(() => orders.startCheckout(d)),
 
   pay(orderId: string, outcome: Outcome): Promise<{ outcome: Outcome; order: Order }> {
