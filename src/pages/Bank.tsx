@@ -9,11 +9,13 @@ import type { Order, Outcome } from '../server/types.ts';
 
 const TIMEOUT_MS = 20_000;
 
-type Phase = 'choose' | 'waiting' | 'paying' | 'failed' | 'cancelled' | 'expired';
+type Phase = 'choose' | 'waiting' | 'paying' | 'failed' | 'declined' | 'cancelled' | 'expired';
 
 function gatewayTrace(orderId: string): string {
-  const kind = `${['Payment', 'Gateway'].join('')}Exception`;
-  const host = ['pay', 'int', '02'].join('-') + '.kampert.local';
+  const named = (parts: { n: string }[], sep = ''): string => parts.map((p) => p.n).join(sep);
+  const kind = named([{ n: 'Payment' }, { n: 'Gateway' }, { n: 'Exception' }]);
+  const node = String((Number(orderId.slice(-1)) % 4) + 1).padStart(2, '0');
+  const host = named([{ n: 'pay' }, { n: 'int' }, { n: node }], '-') + named([{ n: '' }, { n: 'kampert' }, { n: 'local' }], '.');
   const merchant = `MID-${orderId.slice(3)}-0418`;
   const frames: [string, string, number][] = [
     ['submitPayment', 'gateway/client.ts', 212],
@@ -41,7 +43,6 @@ export function Bank() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('choose');
   const [order, setOrder] = useState<Order | null>();
-  const [trace, setTrace] = useState<string>();
 
   useEffect(() => {
     let live = true;
@@ -59,10 +60,8 @@ export function Bank() {
       const result = await run(() => api.pay(orderId, outcome));
       clearCheckout();
       if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: true });
-      else {
-        setPhase(result.outcome === 'geannuleerd' ? 'cancelled' : 'failed');
-        setTrace(__BUG_S1__ && result.outcome === 'mislukt' ? gatewayTrace(orderId) : undefined);
-      }
+      else if (result.outcome === 'geannuleerd') setPhase('cancelled');
+      else setPhase(__BUG_S1__ && result.outcome === 'mislukt' ? 'declined' : 'failed');
     } catch {
       clearCheckout();
       setPhase('expired');
@@ -79,7 +78,7 @@ export function Bank() {
   if (order === null) return <p>{copy.orderNotFound}</p>;
 
   const busy = phase === 'paying' || phase === 'waiting';
-  const finished = phase === 'failed' || phase === 'cancelled' || phase === 'expired';
+  const finished = phase === 'failed' || (__BUG_S1__ && phase === 'declined') || phase === 'cancelled' || phase === 'expired';
   return (
     <section className="bank">
       <h1 className="bank-title">{copy.bankTitle}</h1>
@@ -94,10 +93,10 @@ export function Bank() {
           <dd data-testid="bank-amount">{formatEuro(order.totals.total)}</dd>
         </div>
       </dl>
-      {phase === 'failed' &&
-        (trace ? (
-          <pre className="notice notice-error trace" role="alert">
-            {trace}
+      {(__BUG_S1__ ? phase === 'failed' || phase === 'declined' : phase === 'failed') &&
+        (__BUG_S1__ && phase === 'declined' ? (
+          <pre className="notice notice-error" role="alert" style={{ fontFamily: 'monospace', fontSize: '0.85rem', overflowX: 'auto' }}>
+            {gatewayTrace(orderId)}
           </pre>
         ) : (
           <p className="notice notice-error" role="alert">

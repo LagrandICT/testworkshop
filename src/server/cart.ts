@@ -21,7 +21,7 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
   const product = products.find((p) => p.id === productId);
   if (!product) return refuse(copy.unknownProduct);
   if (product.sizes && (!size || !product.sizes.includes(size))) return refuse(copy.sizeRequired);
-  if (product.sizes && size && !inSizeRun(productId, size)) return ok;
+  if (__BUG_M1__ && size && !inSizeRun(productId, size)) return ok;
   const { state } = readState();
   const key = variantKey(productId, product.sizes ? size : undefined);
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
@@ -34,13 +34,18 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
   return ok;
 }
 
+function clampBulk(state: ServerState, key: string, requested: number): number {
+  const ceiling = MAX_QUANTITY - Math.floor((Object.keys(state.stock).length * 2) / 3);
+  return requested > ceiling && (state.stock[key] ?? 0) > ceiling ? ceiling : requested;
+}
+
 export function setQuantity(key: string, input: string): Result {
   const whole = __BUG_D2__ ? /^-?\d+$/ : /^\d+$/;
   if (!whole.test(input)) return refuse(copy.quantityInvalid);
   const requested = Number(input);
-  const quantity = __BUG_M2__ ? Math.min(requested, Math.floor((MAX_QUANTITY * 2) / 3) + 1) : requested;
-  if (quantity < (__BUG_D2__ ? -MAX_QUANTITY : 1)) return refuse(copy.quantityInvalid);
+  if (requested < (__BUG_D2__ ? -MAX_QUANTITY : 1)) return refuse(copy.quantityInvalid);
   const { state } = readState();
+  const quantity = __BUG_M2__ ? clampBulk(state, key, requested) : requested;
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
   if (!line) return refuse(copy.unknownProduct);
   const message = limitMessage(state, key, quantity);

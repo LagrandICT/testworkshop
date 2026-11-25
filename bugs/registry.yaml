@@ -115,7 +115,7 @@
     - Kies bij de Oefenbank de knop Annuleren en lees de melding.
     - Ververs de pagina en open Mijn bestellingen en het winkelmandje.
   expected: De melding is Betaling geannuleerd, de bestelling staat als Geannuleerd in Mijn bestellingen en de jas staat nog in het winkelmandje.
-  actual: De melding is Betaling geannuleerd, maar de bestelling staat als Betaald en gaat daarna door naar Verzonden. Het winkelmandje is leeg en de voorraad is verlaagd.
+  actual: De melding is Betaling geannuleerd, maar de bestelling staat als Betaald en gaat daarna door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
 - id: B1
   set: reserve
   title: Discount code usable twice
