@@ -24,19 +24,19 @@ The participants are mainly developers: test-minded, not trained testers. The le
 - A real backend, real services, accounts or login, real payments.
 - An English version. The shop and all participant material are Dutch.
 - Shared team state, scoring software, the rules of the day, the PO briefing on how to play the role. These are separate QAS deliverables.
-- Rotaform branding.
+- Rotaform's house style or logo; the name is a nod, the look is the shop's own.
 
 **Anti-goals** (failure even if it technically works)
 - A *bevindingenparadijs*: so many bugs that finding them stops being a skill. Martijn wants to stay conservative.
 - Accidental bugs: any deviation not in the answer key. The jury cannot score what it does not know about.
 - Bugs that can be read from the shipped code: no hints, comments, flag names or reserve code in the bundle.
-- A shop that looks like, or is named after, a real company.
+- A shop that looks like a real company's site or could pass for a real webshop.
 
 ## 3. Constraints
 
 - **Hosting:** `https://la-grand.eu/webshop/`, a static folder next to Martijn's own site on Apache, uploaded by FTP. No server-side code. The site's root `.htaccess` sends unknown paths to the main site's `index.html`, so deep links under `/webshop/` must not depend on it (see 6.1).
 - **Timeline:** the event is February or March 2027. Step A first, then Martijn's own test run, then step B, before the event.
-- **Exposure:** the shop may go online early; nobody gets the address until Martijn gives it. Still: `noindex`, no client, PO or juror names anywhere in the deployed build.
+- **Exposure:** the shop may go online early; nobody gets the address until Martijn gives it. Still: `noindex`, no PO or juror names anywhere in the deployed build. The shop name nods to the client (see 5.1); Martijn accepted that on 2026-11-25.
 - **Language and copy:** all shop copy and the PO wish list are Dutch. Martijn checks every Dutch sentence line by line; flag the copy for that review rather than treating it as done.
 - **Project rules:** this is Martijn's own repo (`Owner: own`). Comments in code and config are single-line. Docs in British English, no em-dashes.
 
@@ -54,7 +54,7 @@ Three ways were considered.
 
 ### 5.1 Concept and catalogue
 
-A fictitious Dutch webshop for outdoor clothing and camping gear. *Builder's call, for Martijn to pick:* propose three invented names and check that no real webshop uses them.
+A fictitious Dutch webshop for outdoor clothing and camping gear, called **Koninklijke Kampert** (Martijn, 2026-11-25): a wink to the client, Koninklijke Kampert en Helm Rotaform, and to the camping theme. Its look is its own, not Rotaform's.
 
 - About 20 products in four categories: Jassen, Truien en shirts, Kamperen, Accessoires.
 - Clothing has sizes S, M, L, XL, XXL; gear has no variants.
