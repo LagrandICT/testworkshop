@@ -34,7 +34,7 @@ describe('priceBasket', () => {
   });
 
   it('vat is rounded once over the total @B3', () => {
-    const t = priceBasket([one('mok-kampvuur'), one('slaapzak-noorderlicht', 'M')], undefined, false);
+    const t = priceBasket([one('mok-kampvuur'), one('slaapzak-noorderlicht')], undefined, false);
     expect(t).toMatchObject({ total: 9895, vat: 1717 });
   });
 
