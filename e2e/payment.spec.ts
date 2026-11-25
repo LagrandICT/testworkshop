@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { toBank } from './helpers.ts';
 
-test('payment @S1 @D3 @B5: a failed payment shows the friendly message and no technical text', async ({ page }) => {
+test('payment @S1: a failed payment shows the friendly message and no technical text', async ({ page }) => {
   await toBank(page);
   await page.getByRole('button', { name: 'Betaling mislukt' }).click();
   await expect(page.getByText('Je betaling is niet gelukt')).toBeVisible();
@@ -9,7 +9,7 @@ test('payment @S1 @D3 @B5: a failed payment shows the friendly message and no te
   await expect(page.getByRole('link', { name: 'Terug naar winkelmandje' })).toBeVisible();
 });
 
-test('payment @S1 @D3 @B5: no reply fails after 20 seconds and keeps the basket', async ({ page }) => {
+test('payment @S1: no reply fails after 20 seconds and keeps the basket', async ({ page }) => {
   await page.clock.install();
   await toBank(page);
   await page.getByRole('button', { name: 'Geen reactie' }).click();
@@ -21,7 +21,7 @@ test('payment @S1 @D3 @B5: no reply fails after 20 seconds and keeps the basket'
   await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
 });
 
-test('payment @S1 @D3 @B5: cancelling keeps the items and shows Geannuleerd in the history', async ({ page }) => {
+test('payment @D3: cancelling keeps the items and shows Geannuleerd in the history', async ({ page }) => {
   await toBank(page);
   await page.getByRole('button', { name: 'Annuleren' }).click();
   await expect(page.getByText('Betaling geannuleerd')).toBeVisible();
@@ -33,7 +33,7 @@ test('payment @S1 @D3 @B5: cancelling keeps the items and shows Geannuleerd in t
   await expect(page.getByRole('link', { name: /Winkelmandje.*1/ })).toBeVisible();
 });
 
-test('payment @S1 @D3 @B5: back after the confirmation does not create a second order', async ({ page }) => {
+test('payment @B5: back after the confirmation does not create a second order', async ({ page }) => {
   await toBank(page);
   await page.getByRole('button', { name: 'Betaling gelukt' }).click();
   await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();

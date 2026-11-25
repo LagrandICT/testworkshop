@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { addJasFjord, fillDelivery, toBank, toReview } from './helpers.ts';
+import { copy } from '../src/copy.ts';
 
 test('the whole route from catalogue to a delivered order', async ({ page }) => {
   await page.clock.install();
@@ -133,4 +134,19 @@ test('the bank amount stays the order amount when the basket changes', async ({ 
   await expect(page.getByRole('link', { name: /Winkelmandje.*4/ })).toBeVisible();
   await page.goto(url);
   await expect(page.getByTestId('bank-amount')).toHaveText(amount ?? '');
+});
+
+test('starting the shop over clears the orders and the basket', async ({ page }) => {
+  await toBank(page);
+  await page.getByRole('button', { name: 'Betaling gelukt' }).click();
+  await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
+  await page.getByRole('link', { name: 'Mijn bestellingen' }).click();
+  await expect(page.getByTestId('order')).toHaveCount(1);
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('link', { name: 'Shop opnieuw beginnen' }).click();
+  await expect(page.getByRole('heading', { name: 'Alle producten' })).toBeVisible();
+  await page.goto('/#/bestellingen');
+  await expect(page.getByText(copy.noOrders)).toBeVisible();
+  await expect(page.getByTestId('order')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Winkelmandje.*0/ })).toBeVisible();
 });

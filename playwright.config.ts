@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: process.env.E2E_BUG_SPEC ? new RegExp(`bugs/(?!${process.env.E2E_BUG_SPEC}\.spec)`) : /bugs\//,
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },

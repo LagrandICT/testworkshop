@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { formatEuro } from '../src/money.ts';
 import type { CartLine } from '../src/server/types.ts';
-import { seedBasket } from './helpers.ts';
+import { fillDelivery, seedBasket } from './helpers.ts';
+import { products } from '../src/server/catalogue.ts';
+import { copy } from '../src/copy.ts';
 
 interface Expected { subtotal: number; discount?: number; shipping: number; total: number; vat: number }
 
@@ -9,13 +11,18 @@ const baskets: { name: string; lines: CartLine[]; code?: string; expected: Expec
   { name: '1x shirt-duin', lines: [{ productId: 'shirt-duin', size: 'M', quantity: 1 }], expected: { subtotal: 2495, shipping: 495, total: 2990, vat: 519 } },
   { name: '3x muts-ijs gets free shipping', lines: [{ productId: 'muts-ijs', quantity: 3 }], expected: { subtotal: 5997, shipping: 0, total: 5997, vat: 1041 } },
   { name: 'WELKOM10 on trui-heide', lines: [{ productId: 'trui-heide', size: 'L', quantity: 1 }], code: 'WELKOM10', expected: { subtotal: 5995, discount: 600, shipping: 0, total: 5395, vat: 936 } },
-  { name: 'shipping is judged after discount', lines: [{ productId: 'muts-ijs', quantity: 1 }, { productId: 'lamp-lichtpunt', quantity: 1 }], code: 'WELKOM10', expected: { subtotal: 5498, discount: 550, shipping: 495, total: 5443, vat: 945 } },
-  { name: 'vat is rounded once over the total', lines: [{ productId: 'mok-kampvuur', quantity: 1 }, { productId: 'slaapzak-noorderlicht', quantity: 1 }], expected: { subtotal: 9895, shipping: 0, total: 9895, vat: 1717 } },
+  { name: '@M3 shipping is judged after discount', lines: [{ productId: 'muts-ijs', quantity: 1 }, { productId: 'lamp-lichtpunt', quantity: 1 }], code: 'WELKOM10', expected: { subtotal: 5498, discount: 550, shipping: 495, total: 5443, vat: 945 } },
+  { name: '@B3 vat is rounded once over the total', lines: [{ productId: 'mok-kampvuur', quantity: 1 }, { productId: 'slaapzak-noorderlicht', quantity: 1 }], expected: { subtotal: 9895, shipping: 0, total: 9895, vat: 1717 } },
 ];
 
 for (const { name, lines, code, expected } of baskets) {
   test(`basket totals: ${name}`, async ({ page }) => {
     await seedBasket(page, lines, code);
+    const rows = (): Promise<string[]> =>
+      Promise.all(['subtotal', 'discount', 'shipping', 'total', 'vat'].map(async (id) => {
+        const row = page.getByTestId(`summary-${id}`);
+        return (await row.count()) === 0 ? '' : ((await row.textContent()) ?? '');
+      }));
     await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(expected.subtotal));
     if (expected.discount) await expect(page.getByTestId('summary-discount')).toContainText(formatEuro(-expected.discount));
     else await expect(page.getByTestId('summary-discount')).toHaveCount(0);
@@ -23,10 +30,18 @@ for (const { name, lines, code, expected } of baskets) {
     else await expect(page.getByTestId('summary-shipping')).toContainText('Gratis');
     await expect(page.getByTestId('summary-total')).toContainText(formatEuro(expected.total));
     await expect(page.getByTestId('summary-vat')).toContainText(formatEuro(expected.vat));
+    const inBasket = await rows();
+    await page.getByRole('link', { name: 'Afrekenen' }).click();
+    await fillDelivery(page);
+    await page.getByRole('button', { name: 'Verder naar betalen' }).click();
+    await expect(page.getByRole('heading', { name: 'Overzicht en betalen' })).toBeVisible();
+    expect(await rows()).toEqual(inBasket);
+    await page.getByRole('button', { name: 'Betalen', exact: true }).click();
+    await expect(page.getByTestId('bank-amount')).toHaveText(formatEuro(expected.total));
   });
 }
 
-test('four units cost all four', async ({ page }) => {
+test('@D1 four units cost all four', async ({ page }) => {
   await seedBasket(page, [
     { productId: 'mok-kampvuur', quantity: 1 },
     { productId: 'sokken-pad', quantity: 1 },
@@ -112,4 +127,32 @@ test('a discount code can be refused and applied', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Kortingscode' }).fill('welkom10');
   await page.getByRole('button', { name: 'Toepassen' }).click();
   await expect(page.getByTestId('summary-discount')).toContainText(formatEuro(-600));
+});
+
+for (const product of products) {
+  test(`@M1 ${product.id} can be added in every size`, async ({ page }) => {
+    await page.goto(`/#/product/${product.id}`);
+    await expect(page.getByRole('heading', { name: product.name })).toBeVisible();
+    let added = 0;
+    for (const size of product.sizes ?? [undefined]) {
+      if (size) await page.getByRole('radio', { name: size, exact: true }).check();
+      await page.getByRole('button', { name: copy.addToBasket }).click();
+      added += 1;
+      await expect(page.locator('.badge'), `${product.id} ${size ?? ''}`).toHaveText(String(added));
+    }
+  });
+}
+
+test('@M2 a quantity of 99 is accepted and 100 is refused', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  await input.fill('99');
+  await input.press('Enter');
+  await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(99 * 1999));
+  await expect(page.getByRole('link', { name: /Winkelmandje.*99/ })).toBeVisible();
+  await expect(page.getByText(copy.quantityMax)).toHaveCount(0);
+  await input.fill('100');
+  await input.press('Enter');
+  await expect(page.getByText(copy.quantityMax)).toBeVisible();
+  await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(99 * 1999));
 });
