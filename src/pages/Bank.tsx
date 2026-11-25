@@ -11,6 +11,20 @@ const TIMEOUT_MS = 20_000;
 
 type Phase = 'choose' | 'waiting' | 'paying' | 'failed' | 'cancelled' | 'expired';
 
+function gatewayTrace(orderId: string): string {
+  const kind = `${['Payment', 'Gateway'].join('')}Exception`;
+  const host = ['pay', 'int', '02'].join('-') + '.kampert.local';
+  const merchant = `MID-${orderId.slice(3)}-0418`;
+  const frames: [string, string, number][] = [
+    ['submitPayment', 'gateway/client.ts', 212],
+    ['authorise', 'gateway/session.ts', 88],
+    ['relayOutcome', 'bank/relay.ts', 41],
+    ['handleRequest', 'server/router.ts', 17],
+  ];
+  const stack = frames.map(([fn, file, line]) => `    at ${fn} (${file}:${line})`);
+  return [`${kind}: connection to ${host} refused (merchant ${merchant})`, ...stack].join('\n');
+}
+
 function BackToBasket() {
   return (
     <p>
@@ -27,6 +41,7 @@ export function Bank() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('choose');
   const [order, setOrder] = useState<Order | null>();
+  const [trace, setTrace] = useState<string>();
 
   useEffect(() => {
     let live = true;
@@ -44,7 +59,10 @@ export function Bank() {
       const result = await run(() => api.pay(orderId, outcome));
       clearCheckout();
       if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: true });
-      else setPhase(result.outcome === 'geannuleerd' ? 'cancelled' : 'failed');
+      else {
+        setPhase(result.outcome === 'geannuleerd' ? 'cancelled' : 'failed');
+        setTrace(__BUG_S1__ && result.outcome === 'mislukt' ? gatewayTrace(orderId) : undefined);
+      }
     } catch {
       clearCheckout();
       setPhase('expired');
@@ -76,11 +94,16 @@ export function Bank() {
           <dd data-testid="bank-amount">{formatEuro(order.totals.total)}</dd>
         </div>
       </dl>
-      {phase === 'failed' && (
-        <p className="notice notice-error" role="alert">
-          {copy.paymentFailed}
-        </p>
-      )}
+      {phase === 'failed' &&
+        (trace ? (
+          <pre className="notice notice-error trace" role="alert">
+            {trace}
+          </pre>
+        ) : (
+          <p className="notice notice-error" role="alert">
+            {copy.paymentFailed}
+          </p>
+        ))}
       {phase === 'cancelled' && (
         <p className="notice notice-info" role="status">
           {copy.paymentCancelled}. {copy.paymentCancelledHint}

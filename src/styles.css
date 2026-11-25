@@ -98,6 +98,7 @@ button[aria-pressed='true'] { background: var(--forest); color: #fff; }
 
 .notice { padding: 0.6rem 0.9rem; border-radius: var(--radius); margin: 1rem 0; }
 .notice-info { background: var(--sand-light); border: 1px solid var(--line); }
+.trace { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-x: auto; white-space: pre; }
 .notice-error { background: #fbe9e5; border: 1px solid var(--danger); color: var(--danger); }
 .field-error { color: var(--danger); margin: 0.25rem 0 0; font-weight: 600; }
 

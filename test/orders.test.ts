@@ -111,7 +111,7 @@ describe('completePayment', () => {
     expect(state.stock['shirt-duin:M']).toBe(before);
   });
 
-  it('geannuleerd: order geannuleerd, items stay, code not used', () => {
+  it('geannuleerd: order geannuleerd, items stay, code not used @D3', () => {
     addToCart('shirt-duin', 'M');
     applyCode('WELKOM10');
     const r = completePayment(checkout(), 'geannuleerd');

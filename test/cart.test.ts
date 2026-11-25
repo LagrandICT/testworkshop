@@ -41,7 +41,7 @@ describe('setQuantity', () => {
     addToCart('muts-ijs');
   });
 
-  it('accepts 99', () => {
+  it('accepts 99 @M2', () => {
     expect(setQuantity('muts-ijs', '99')).toEqual({ ok: true });
     expect(qty('muts-ijs')).toBe(99);
   });

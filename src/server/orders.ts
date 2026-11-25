@@ -92,7 +92,7 @@ export function completePayment(orderId: string, outcome: Outcome): { outcome: O
   const order = state.orders.find((o) => o.id === orderId);
   if (!order) throw new Error(`Unknown order ${orderId}`);
   if (order.status !== 'wacht') return { outcome: outcomeOf(order), order };
-  if (outcome === 'gelukt') {
+  if (outcome === 'gelukt' || (__BUG_D3__ && outcome === 'geannuleerd')) {
     order.status = 'betaald';
     order.paidAt = now();
     for (const line of order.lines) {

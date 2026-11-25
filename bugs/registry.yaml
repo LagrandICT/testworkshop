@@ -1,14 +1,18 @@
 # Placeholder fields are completed in the bug tasks
 - id: S1
   set: start
-  title: Technical error on failed payment
+  title: Technische foutmelding bij een mislukte betaling
   category: niet-functioneel
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  severity: middel
+  focus: Afrekenen en betalen
+  repro:
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje, kies Afrekenen en vul de bezorggegevens in.
+    - Kies Verder naar betalen en daarna Betalen.
+    - Kies bij de Oefenbank de knop Betaling mislukt.
+    - Lees de melding op het scherm.
+  expected: Een begrijpelijke melding dat de betaling niet is gelukt, zonder technische details.
+  actual: Het scherm toont een technisch foutblok met een klassenaam, een interne hostnaam, een merchant-id en een stacktrace in plaats van de gewone melding. Bij Geen reactie blijft de gewone melding staan.
 - id: S2
   set: start
   title: Checkout button off-screen on narrow screens
@@ -21,24 +25,31 @@
   actual: ''
 - id: M1
   set: start
-  title: One product cannot go into the basket
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Eén jas in maat XL komt niet in het winkelmandje
+  category: functioneel
+  severity: middel
+  focus: Winkelmandje en prijzen
+  repro:
+    - Open de startpagina en open de pagina van Jas Fjord.
+    - Kies maat XL en druk op In winkelmandje.
+    - Lees de bevestiging en het getal bij Winkelmandje in de kop.
+    - Open het winkelmandje.
+  expected: Jas Fjord maat XL staat als regel in het winkelmandje en het getal in de kop gaat met 1 omhoog.
+  actual: De bevestiging Toegevoegd verschijnt, maar het winkelmandje blijft leeg en het getal in de kop verandert niet. Andere maten van deze jas en andere producten werken wel.
 - id: M2
   set: start
-  title: Silent cap at 67
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Het aantal stopt stilzwijgend bij 67
+  category: functioneel
+  severity: middel
+  focus: Winkelmandje en prijzen
+  poWish: Het maximum is 99 stuks per product.
+  repro:
+    - Open de startpagina en zet een Muts IJs (€ 19,99) in het winkelmandje.
+    - Open het winkelmandje, vul bij Muts IJs als aantal 99 in en druk op Enter.
+    - Lees het aantal, het regeltotaal en het getal in de kop af.
+    - Vul als aantal 100 in en druk op Enter.
+  expected: Het aantal 99 wordt geaccepteerd (regeltotaal € 1.979,01). Het aantal 100 wordt geweigerd met de melding dat je maximaal 99 stuks kunt bestellen.
+  actual: Het aantal 99 wordt zonder melding 67 (regeltotaal € 1.339,33). Het aantal 100 wordt ook zonder melding 67 in plaats van geweigerd.
 - id: M3
   set: start
   title: Gratis verzending op het bedrag vóór korting
@@ -92,14 +103,19 @@
   actual: Het aantal -1 wordt geaccepteerd. De regel krijgt een negatief bedrag van -€ 89,00 en het subtotaal wordt € 160,00 in plaats van € 338,00.
 - id: D3
   set: start
-  title: Cancelled payment becomes paid
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Een geannuleerde betaling wordt opgeslagen als betaald
+  category: functioneel
+  severity: hoog
+  focus: Afrekenen en betalen
+  poWish: Bij een geannuleerde betaling komen de artikelen terug in het winkelmandje.
+  repro:
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje, kies Afrekenen en vul de bezorggegevens in.
+    - Kies Verder naar betalen en daarna Betalen.
+    - Kies bij de Oefenbank de knop Annuleren en lees de melding.
+    - Ververs de pagina en open Mijn bestellingen en het winkelmandje.
+  expected: De melding is Betaling geannuleerd, de bestelling staat als Geannuleerd in Mijn bestellingen en de jas staat nog in het winkelmandje.
+  actual: De melding is Betaling geannuleerd, maar de bestelling staat als Betaald en gaat daarna door naar Verzonden. Het winkelmandje is leeg en de voorraad is verlaagd.
 - id: B1
   set: reserve
   title: Discount code usable twice

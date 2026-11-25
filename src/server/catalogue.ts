@@ -1,7 +1,7 @@
 import { variantKey } from './types.ts';
 import type { Category, Product, Size } from './types.ts';
 
-const CLOTHING_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL'];
+export const CLOTHING_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 const SHAPES: Record<Category, string> = {
   Jassen: '<path d="M50 30 L70 20 L90 30 L110 20 L130 30 L145 90 L125 95 L125 150 L55 150 L55 95 L35 90 Z"/><path d="M90 30 V150" stroke="#fff" stroke-width="3" fill="none"/>',

@@ -1,6 +1,7 @@
 import { copy } from '../copy.ts';
 import { products } from './catalogue.ts';
 import { DISCOUNT_CODE, MAX_QUANTITY } from './pricing.ts';
+import { inSizeRun } from './sizes.ts';
 import { readState, writeState } from './store.ts';
 import { variantKey } from './types.ts';
 import type { Result, ServerState, Size } from './types.ts';
@@ -20,6 +21,7 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
   const product = products.find((p) => p.id === productId);
   if (!product) return refuse(copy.unknownProduct);
   if (product.sizes && (!size || !product.sizes.includes(size))) return refuse(copy.sizeRequired);
+  if (product.sizes && size && !inSizeRun(productId, size)) return ok;
   const { state } = readState();
   const key = variantKey(productId, product.sizes ? size : undefined);
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
@@ -35,7 +37,8 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
 export function setQuantity(key: string, input: string): Result {
   const whole = __BUG_D2__ ? /^-?\d+$/ : /^\d+$/;
   if (!whole.test(input)) return refuse(copy.quantityInvalid);
-  const quantity = Number(input);
+  const requested = Number(input);
+  const quantity = __BUG_M2__ ? Math.min(requested, Math.floor((MAX_QUANTITY * 2) / 3) + 1) : requested;
   if (quantity < (__BUG_D2__ ? -MAX_QUANTITY : 1)) return refuse(copy.quantityInvalid);
   const { state } = readState();
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
