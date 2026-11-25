@@ -1,0 +1,171 @@
+# Placeholder fields are completed in the bug tasks
+- id: S1
+  set: start
+  title: Technical error on failed payment
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: S2
+  set: start
+  title: Checkout button off-screen on narrow screens
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: M1
+  set: start
+  title: One product cannot go into the basket
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: M2
+  set: start
+  title: Silent cap at 67
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: M3
+  set: start
+  title: Free shipping on the amount before discount
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: M4
+  set: start
+  title: Pay button not operable by keyboard
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: D1
+  set: start
+  title: From 4 units, the cheapest unit is free
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: D2
+  set: start
+  title: Negative quantities
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: D3
+  set: start
+  title: Cancelled payment becomes paid
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B1
+  set: reserve
+  title: Discount code usable twice
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B2
+  set: reserve
+  title: Sunday delivery
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B3
+  set: reserve
+  title: BTW rounded per line
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B4
+  set: reserve
+  title: Stock exceeded
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B5
+  set: reserve
+  title: Double order via back button
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B6
+  set: reserve
+  title: Slow search
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B7
+  set: reserve
+  title: Price taken from the client
+  category: 'niet-functioneel'
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
+- id: B8
+  set: reserve
+  title: Postcode validation
+  category: ''
+  severity: ''
+  focus: ''
+  poWish: ''
+  repro: []
+  expected: ''
+  actual: ''
