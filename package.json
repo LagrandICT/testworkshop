@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:e2e": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:matrix": "tsx scripts/test-matrix.ts",

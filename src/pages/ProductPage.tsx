@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api } from '../api/index.ts';
+import { useBasket } from '../basket-context.tsx';
+import { Notice } from '../components/Notice.tsx';
+import { copy } from '../copy.ts';
+import { formatEuro } from '../money.ts';
+import type { Product, Size } from '../server/types.ts';
+
+type Feedback = { kind: 'added' } | { kind: 'refused'; message: string };
+
+export function ProductPage() {
+  const { id = '' } = useParams();
+  const { refresh } = useBasket();
+  const [product, setProduct] = useState<Product | null>();
+  const [size, setSize] = useState<Size>();
+  const [feedback, setFeedback] = useState<Feedback>();
+
+  useEffect(() => {
+    let current = true;
+    setProduct(undefined);
+    setSize(undefined);
+    setFeedback(undefined);
+    void api.product(id).then((p) => {
+      if (current) setProduct(p ?? null);
+    });
+    return () => {
+      current = false;
+    };
+  }, [id]);
+
+  async function add(): Promise<void> {
+    if (!product) return;
+    const result = await api.add(product.id, size);
+    setFeedback(result.ok ? { kind: 'added' } : { kind: 'refused', message: result.message });
+    await refresh();
+  }
+
+  if (product === undefined) return <p>{copy.loading}</p>;
+  if (product === null) return <Notice kind="error">{copy.unknownProduct}</Notice>;
+
+  return (
+    <article className="product">
+      <div className="product-image" dangerouslySetInnerHTML={{ __html: product.image }} />
+      <div className="product-info">
+        <p className="crumb">{product.category}</p>
+        <h1>{product.name}</h1>
+        <p>{product.description}</p>
+        <p className="price">
+          {formatEuro(product.price)} <span className="muted">{copy.inclVat}</span>
+        </p>
+        {product.sizes && (
+          <fieldset className="sizes">
+            <legend>{copy.sizeLegend}</legend>
+            {product.sizes.map((s) => (
+              <label key={s} className="size-option">
+                <input type="radio" name="size" value={s} checked={size === s} onChange={() => setSize(s)} />
+                <span>{s}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <button type="button" className="primary" onClick={() => void add()}>
+          {copy.addToBasket}
+        </button>
+        {feedback?.kind === 'added' && (
+          <p className="notice notice-info" role="status">
+            {copy.added} <Link to="/mandje">{copy.viewBasket}</Link>
+          </p>
+        )}
+        {feedback?.kind === 'refused' && <Notice kind="error">{feedback.message}</Notice>}
+      </div>
+    </article>
+  );
+}
