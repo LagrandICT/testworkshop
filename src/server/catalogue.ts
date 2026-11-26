@@ -24,7 +24,7 @@ export const products: Product[] = [
   make('handschoenen-vorst', 'Handschoenen Vorst', 'Accessoires', 2450, 'Warme handschoenen met grip op de handpalm.', '#444444'),
   make('buff-wind', 'Buff Wind', 'Accessoires', 1495, 'Multifunctionele nekwarmer van naadloos materiaal.', '#a34a4a'),
   make('tent-horizon', 'Tent Horizon', 'Kamperen', 24900, 'Tweepersoonstent met twee ingangen en een snelle opbouw.', '#d98e32'),
-  make('slaapzak-noorderlicht', 'Slaapzak Noorderlicht', 'Kamperen', 8900, 'Driesezoenen slaapzak, comfortabel tot vijf graden onder nul.', '#2e7d6b'),
+  make('slaapzak-noorderlicht', 'Slaapzak Noorderlicht', 'Kamperen', 8900, 'Drieseizoenenslaapzak, comfortabel tot vijf graden onder nul.', '#2e7d6b'),
   make('mok-kampvuur', 'Mok Kampvuur', 'Kamperen', 995, 'Emaille mok die tegen een stootje kan.', '#b8452f'),
   make('lamp-lichtpunt', 'Lamp Lichtpunt', 'Kamperen', 3499, 'Oplaadbare ledlamp voor in de tent of aan tafel.', '#e0b43a'),
   make('matje-veld', 'Matje Veld', 'Kamperen', 4450, 'Zelfopblazend slaapmatje van drie centimeter dik.', '#5f7f3a'),

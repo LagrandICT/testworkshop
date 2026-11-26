@@ -51,7 +51,7 @@ describe('catalogue', () => {
 
   it('keeps the search corpus of name, description and category unchanged', () => {
     const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
-    expect(createHash('sha256').update(corpus).digest('hex')).toBe('2953784f7170d8740a3e83ed127f81d9a702fe1172f114f32d40cadc6a9d9b55');
+    expect(createHash('sha256').update(corpus).digest('hex')).toBe('59337e782e52d143c9b47e3ed1c8717f93df60f668d5bbbfeba53cd74d085199');
   });
 
   it.each(products.map((p) => [p.id, p] as const))('%s has features, specs and reviews', (_, p) => {
