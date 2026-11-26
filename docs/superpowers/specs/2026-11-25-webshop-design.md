@@ -15,7 +15,7 @@ The participants are mainly developers: test-minded, not trained testers. The le
 **Goals**
 - A shop a team can test end to end in three hours: catalogue, product page, basket, discount code, delivery details, payment, confirmation, order history.
 - Every team, and every laptop, works in isolation: no shared state, nobody can break the shop for others.
-- A small start set of bugs (9), a reserve set (8) Martijn can switch on after his own test run, and nothing else wrong.
+- A small start set of bugs (9), a reserve set (7 in step A, B7 follows after step B) Martijn can switch on after his own test run, and nothing else wrong.
 - Bugs span functional and non-functional areas, so the 20 non-functional points can be earned.
 - Developers can use their browser tools as a legitimate test instrument (fully so after step B).
 - Jury material that makes scoring in one hour consistent across three jurors.
@@ -165,7 +165,7 @@ Non-functional in the start set: S1, S2, M4, D2.
 - M1: the header badge does not go up either; the only sign is the misleading confirmation.
 - D2: "total above €0,00" includes shipping. `WELKOM10` gives no discount when the subtotal is zero or negative. The header badge sums all quantities, negatives included.
 
-### 7.2 Reserve set (8)
+### 7.2 Reserve set (7 in step A: B1 to B6 and B8; B7 follows after step B)
 
 - **B1 Discount code usable twice.** `WELKOM10` works again on a second order in the same browser.
 - **B2 Sunday delivery.** Sundays can be picked as delivery day.
@@ -173,7 +173,7 @@ Non-functional in the start set: S1, S2, M4, D2.
 - **B4 Stock exceeded.** A variant with stock 2 accepts quantity 5 and the order goes through.
 - **B5 Double order via back button.** Back from the confirmation returns to the bank step and a second payment creates a second order.
 - **B6 Slow search.** Search terms containing "tent" take about 8 seconds. Non-functional (performance).
-- **B7 Price taken from the client.** Step A: checkout trusts the unit price stored in the shop's own basket data (`shop:*`). Step B: `POST /webshop/api/bestelling` carries the price and the fake server trusts it. Non-functional (security). Best switched on after step B.
+- **B7 Price taken from the client (not in step A; follows after step B).** Step A: checkout trusts the unit price stored in the shop's own basket data (`shop:*`). Step B: `POST /webshop/api/bestelling` carries the price and the fake server trusts it. Non-functional (security). Best switched on after step B.
 - **B8 Postcode validation.** "0123 AB" is accepted; "1234ab" is refused.
 
 Interactions between reserve bugs and the start set go in the registry when a reserve bug is first switched on; the answer key must then state the combined expected amounts.
