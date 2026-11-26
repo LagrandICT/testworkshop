@@ -5,7 +5,7 @@ import { normalisePostcode } from './postcode.ts';
 import { priceBasket } from './pricing.ts';
 import { readState, resetState, writeState } from './store.ts';
 import { variantKey } from './types.ts';
-import type { DeliveryDetails, Order, Outcome } from './types.ts';
+import type { DeliveryDetails, Order, Outcome, ServerState } from './types.ts';
 
 type FieldErrors = Partial<Record<keyof DeliveryDetails, string>>;
 type CheckoutResult = { ok: true; orderId: string } | { ok: false; errors: FieldErrors; message?: string };
@@ -87,8 +87,17 @@ function outcomeOf(order: Order): Outcome {
   return 'mislukt';
 }
 
+function reissue(state: ServerState, orderId: string, outcome: Outcome): string {
+  const paid = state.orders.find((o) => o.id === orderId);
+  if (paid?.status !== 'betaald' || outcome !== 'gelukt') return orderId;
+  const again: Order = { ...paid, id: newOrderId(new Set(state.orders.map((o) => o.id))), createdAt: now(), status: 'wacht', paidAt: undefined };
+  state.orders = [...state.orders, again];
+  return again.id;
+}
+
 export function completePayment(orderId: string, outcome: Outcome): { outcome: Outcome; order: Order } {
   const { state } = readState();
+  if (__BUG_B5__) orderId = reissue(state, orderId, outcome);
   const order = state.orders.find((o) => o.id === orderId);
   if (!order) throw new Error(`Unknown order ${orderId}`);
   if (order.status !== 'wacht') return { outcome: outcomeOf(order), order };

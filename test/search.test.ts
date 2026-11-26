@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { searchProducts } from '../src/server/search.ts';
 
 describe('searchProducts', () => {
-  it('matches case-insensitively on the name', () => {
+  it('@B6 matches case-insensitively on the name', () => {
     expect(searchProducts('TENT').map((p) => p.id)).toContain('tent-horizon');
   });
 

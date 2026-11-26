@@ -28,7 +28,7 @@ describe('api', () => {
     expect(list.every((p) => p.category === 'Kamperen')).toBe(true);
   });
 
-  it('finds products through search', async () => {
+  it('@B6 finds products through search', async () => {
     expect((await api.search('tent')).map((p) => p.id)).toContain('tent-horizon');
   });
 

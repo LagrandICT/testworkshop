@@ -121,7 +121,7 @@ describe('completePayment', () => {
     expect(state.codeUsed).toBe(false);
   });
 
-  it('is idempotent: a second call changes nothing', () => {
+  it('@B5 is idempotent: a second call changes nothing', () => {
     addToCart('shirt-duin', 'M', 2);
     const id = checkout();
     const first = completePayment(id, 'gelukt');

@@ -59,7 +59,7 @@ export function Bank() {
     try {
       const result = await run(() => api.pay(orderId, outcome));
       clearCheckout();
-      if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: true });
+      if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: !__BUG_B5__ });
       else if (result.outcome === 'geannuleerd') setPhase('cancelled');
       else setPhase(__BUG_S1__ && result.outcome === 'mislukt' ? 'declined' : 'failed');
     } catch {
