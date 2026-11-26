@@ -10,9 +10,11 @@ async function searchTime(page: Page, term: string, product: RegExp): Promise<nu
   return page.evaluate((from) => performance.timeOrigin + performance.now() - from, started);
 }
 
-test('searching for tent takes more than three seconds', async ({ page }) => {
+test('searching for tent takes between three and twenty seconds', async ({ page }) => {
   test.setTimeout(60_000);
-  expect(await searchTime(page, 'tent', /Tent Horizon/)).toBeGreaterThan(3000);
+  const elapsed = await searchTime(page, 'tent', /Tent Horizon/);
+  expect(elapsed).toBeGreaterThan(3000);
+  expect(elapsed).toBeLessThan(20_000);
 });
 
 test('searching for muts stays under 1.5 s', async ({ page }) => {
