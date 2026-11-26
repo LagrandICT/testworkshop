@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { copy } from '../src/copy.ts';
-import { addToCart, applyCode, removeCode, removeLine, setQuantity } from '../src/server/cart.ts';
+import { addToCart, applyCode, removeCode, removeLine, setQuantity, stockOf } from '../src/server/cart.ts';
 import { readState, resetState, writeState } from '../src/server/store.ts';
 
 const qty = (key: string): number | undefined =>
@@ -86,5 +86,15 @@ describe('discount code', () => {
     state.codeUsed = true;
     writeState(state);
     expect(applyCode('WELKOM10')).toEqual({ ok: false, message: 'Deze kortingscode heb je al gebruikt' });
+  });
+});
+
+describe('stockOf', () => {
+  it('lists the stock of every variant of one product only', () => {
+    const { state } = readState();
+    state.stock['jas-fjord:L'] = 0;
+    writeState(state);
+    expect(stockOf('jas-fjord')).toEqual({ 'jas-fjord:S': 150, 'jas-fjord:M': 150, 'jas-fjord:L': 0, 'jas-fjord:XL': 150, 'jas-fjord:XXL': 150 });
+    expect(stockOf('matje-veld')).toEqual({ 'matje-veld': 2 });
   });
 });

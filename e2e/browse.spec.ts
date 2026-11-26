@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { initialStock } from '../src/server/catalogue.ts';
 import { buildId, seedBasket } from './helpers.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
@@ -144,4 +145,33 @@ test('product page messages disappear when the size changes', async ({ page }) =
   await expect(page.getByText('Toegevoegd')).toBeVisible();
   await page.getByRole('radio', { name: 'L', exact: true }).check();
   await expect(page.getByText('Toegevoegd')).toHaveCount(0);
+});
+
+test('@B4 adding past the stock shows how many are left', async ({ page }) => {
+  await page.goto('/#/product/matje-veld');
+  const add = page.getByRole('button', { name: 'In winkelmandje' });
+  for (const units of ['1', '2']) {
+    await add.click();
+    await expect(page.locator('.badge')).toHaveText(units);
+  }
+  await add.click();
+  await expect(page.getByText('Nog 2 op voorraad')).toBeVisible();
+  await expect(page.locator('.badge')).toHaveText('2');
+});
+
+test('a sold-out product shows Uitverkocht and cannot be added', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate((stock) => {
+    localStorage.setItem('server:state', JSON.stringify({ version: 1, cart: { lines: [] }, stock: { ...stock, 'matje-veld': 0, 'jas-fjord:L': 0 }, orders: [], codeUsed: false }));
+  }, initialStock());
+  await page.goto('/#/product/matje-veld');
+  await expect(page.getByText('Uitverkocht')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeDisabled();
+  await page.goto('/#/product/jas-fjord');
+  await page.getByRole('radio', { name: 'M', exact: true }).check();
+  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeEnabled();
+  await expect(page.getByText('Uitverkocht')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'L', exact: true }).check();
+  await expect(page.getByText('Uitverkocht')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeDisabled();
 });

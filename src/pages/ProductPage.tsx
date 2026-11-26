@@ -6,6 +6,7 @@ import { Notice } from '../components/Notice.tsx';
 import { copy } from '../copy.ts';
 import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
+import { variantKey } from '../server/types.ts';
 import type { Product, Size } from '../server/types.ts';
 
 type Feedback = { kind: 'added' } | { kind: 'refused'; message: string };
@@ -16,6 +17,7 @@ export function ProductPage() {
   const [product, setProduct] = useState<Product | null>();
   const [size, setSize] = useState<Size>();
   const [feedback, setFeedback] = useState<Feedback>();
+  const [stock, setStock] = useState<Record<string, number>>({});
   usePageTitle(product === null ? copy.unknownProduct : product?.name);
 
   useEffect(() => {
@@ -23,8 +25,11 @@ export function ProductPage() {
     setProduct(undefined);
     setSize(undefined);
     setFeedback(undefined);
-    void api.product(id).then((p) => {
-      if (current) setProduct(p ?? null);
+    setStock({});
+    void Promise.all([api.product(id), api.stock(id)]).then(([p, s]) => {
+      if (!current) return;
+      setStock(s);
+      setProduct(p ?? null);
     });
     return () => {
       current = false;
@@ -39,6 +44,9 @@ export function ProductPage() {
 
   if (product === undefined) return <p>{copy.loading}</p>;
   if (product === null) return <Notice kind="error">{copy.unknownProduct}</Notice>;
+
+  const chosen = product.sizes ? size && variantKey(product.id, size) : product.id;
+  const soldOut = chosen !== undefined && (stock[chosen] ?? 0) <= 0;
 
   return (
     <article className="product">
@@ -64,7 +72,12 @@ export function ProductPage() {
             ))}
           </fieldset>
         )}
-        <button type="button" className="primary" onClick={() => void add()}>
+        {soldOut && (
+          <p className="notice notice-error" role="status">
+            {copy.soldOut}
+          </p>
+        )}
+        <button type="button" className="primary" disabled={soldOut} onClick={() => void add()}>
           {copy.addToBasket}
         </button>
         {feedback?.kind === 'added' && (

@@ -35,6 +35,7 @@ export const api = {
       return { lines, code, totals: priceBasket(lines, code, state.codeUsed), recovered };
     }),
 
+  stock: (productId: string): Promise<Record<string, number>> => call(() => cart.stockOf(productId)),
   add: (productId: string, size?: Size, qty = 1): Promise<Result> => call(() => cart.addToCart(productId, size, qty)),
   setQuantity: (key: string, input: string): Promise<Result> => call(() => cart.setQuantity(key, input)),
   remove: (key: string): Promise<void> => call(() => cart.removeLine(key)),

@@ -55,6 +55,13 @@ export function setQuantity(key: string, input: string): Result {
   return ok;
 }
 
+export function stockOf(productId: string): Record<string, number> {
+  const product = products.find((p) => p.id === productId);
+  const keys = product?.sizes ? product.sizes.map((s) => variantKey(productId, s)) : [productId];
+  const { state } = readState();
+  return Object.fromEntries(keys.map((key) => [key, state.stock[key] ?? 0]));
+}
+
 export function removeLine(key: string): void {
   const { state } = readState();
   state.cart.lines = state.cart.lines.filter((l) => variantKey(l.productId, l.size) !== key);
