@@ -53,7 +53,7 @@
     - Lees het aantal, het regeltotaal en het getal in de kop af.
     - Vul als aantal 100 in en druk op Enter.
   expected: Het aantal 99 wordt geaccepteerd (regeltotaal € 1.979,01). Het aantal 100 wordt geweigerd met de melding dat je maximaal 99 stuks kunt bestellen.
-  actual: Het aantal 99 wordt zonder melding 67 (regeltotaal € 1.339,33). Het aantal 100 wordt ook zonder melding 67 in plaats van geweigerd.
+  actual: Het aantal 99 wordt zonder melding 67 (regeltotaal € 1.339,33). Het aantal 100 wordt ook zonder melding 67 in plaats van geweigerd. De grens van 67 volgt uit het aantal varianten in het assortiment (nu 48); komen er producten of maten bij, dan verandert dit getal.
 - id: M3
   set: start
   title: Gratis verzending op het bedrag vóór korting
@@ -150,7 +150,7 @@
   repro:
     - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
     - Open het winkelmandje en kies Afrekenen.
-    - Vul de bezorggegevens in en kies bij Bezorgdatum een zondag, bijvoorbeeld de eerstvolgende zondag.
+    - Vul de bezorggegevens in en kies bij Bezorgdatum een zondag die minstens twee dagen na vandaag ligt.
     - Kies Verder naar betalen.
   expected: De bezorgdatum wordt geweigerd, want er wordt niet op zondag bezorgd. De hint zegt maandag tot en met zaterdag.
   actual: De zondag wordt geaccepteerd en je gaat door naar betalen. De bestelling krijgt een bezorgdatum op een zondag.
@@ -173,13 +173,14 @@
   category: functioneel
   severity: hoog
   focus: Afrekenen en betalen
+  poWish: Je kunt niet meer bestellen dan er op voorraad is.
   repro:
     - Open de startpagina en zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
     - Open het winkelmandje, vul bij Lamp Lichtpunt als aantal 5 in en druk op Enter.
     - Kies Afrekenen, vul de bezorggegevens in en kies Verder naar betalen.
     - Kies Betalen en bij de Oefenbank Betaling gelukt.
   expected: Het aantal 5 wordt geweigerd met de melding Nog 3 op voorraad. Het aantal blijft 1.
-  actual: Het aantal 5 wordt geaccepteerd (regeltotaal € 174,95), ook als je het stuk voor stuk toevoegt. De betaling lukt en de bestelling staat als Betaald, terwijl er maar 3 lampen op voorraad waren.
+  actual: Het aantal 5 wordt geaccepteerd (regeltotaal € 174,95), ook als je het stuk voor stuk toevoegt. De betaling lukt en de bestelling staat als Betaald, terwijl er maar 3 lampen op voorraad waren. Na het betalen staat de voorraad op 0 en niet negatief.
 - id: B5
   set: reserve
   title: Dubbele bestelling via de terugknop
@@ -196,7 +197,7 @@
   actual: Terug brengt de klant weer bij de Oefenbank. Een tweede Betaling gelukt maakt een tweede betaalde bestelling aan, zodat Mijn bestellingen twee bestellingen van € 129,00 toont.
 - id: B6
   set: reserve
-  title: Zoeken naar tent duurt erg lang
+  title: Zoeken naar een term die met tent begint duurt erg lang
   category: niet-functioneel
   severity: middel
   focus: Mobiel gebruik en toegankelijkheid
@@ -204,9 +205,9 @@
     - Open de startpagina.
     - Typ tent in het zoekveld en kies Zoek.
     - Meet hoe lang het duurt voordat Tent Horizon in de resultaten verschijnt.
-    - Zoek ter vergelijking naar muts.
+    - Zoek ter vergelijking naar muts of naar wintertent.
   expected: De zoekresultaten verschijnen binnen een fractie van een seconde, ook voor tent.
-  actual: Zoeken naar tent duurt ongeveer 8 seconden en de pagina reageert in die tijd niet. Zoeken naar muts is direct klaar.
+  actual: Zoeken naar een term die met tent begint (de eerste vier letters) duurt ongeveer 8 seconden en de pagina reageert in die tijd niet. Een term die tent alleen ergens in heeft, zoals wintertent, is direct klaar, net als muts. Met deze fout aan zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
 - id: B7
   set: reserve
   title: Price taken from the client

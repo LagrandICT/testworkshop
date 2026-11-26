@@ -1,0 +1,76 @@
+# Koninklijke Kampert Shop
+
+A fictitious Dutch outdoor webshop for a manual test championship. The shop contains seeded bugs that are switched on or off at build time. Step A is a static build (a fake server in the browser's `localStorage`); step B puts the same fake server behind MSW handlers under `/webshop/api/*`.
+
+## Requirements
+
+Node.js and npm. Install once with `npm install`; the e2e tests also need a Playwright browser (`npx playwright install chromium`). On Windows use PowerShell: there is no inline `VAR=x command`, so use `npx cross-env`.
+
+## Bug sets
+
+- The bugs live in `bugs/registry.yaml` (text, steps to reproduce, expected and actual behaviour); the active set lives in `bugs/active.yaml`.
+- The start set has 9 bugs: S1, S2, M1, M2, M3, M4, D1, D2, D3.
+- The reserve set in step A has 7 bugs: B1 to B6 and B8. B7 (price taken from the client) is deferred and follows after step B.
+- M2 caps the quantity at 67. That number follows from the number of variants (48): the cap is 99 minus two thirds of the variant count, rounded down. Adding products or sizes changes it, so update the M2 registry entry and its tests when you do.
+
+## Build with a profile
+
+```
+npx cross-env BUGS=start npm run build
+```
+
+`BUGS` is `start` (the default for a build), `none` (a correct shop), `all`, or a comma-separated list of ids (`BUGS=S1,M3`). The build writes `dist/` and `out/build.json` with the build id and the active bugs. Vitest reads `BUGS` too, but defaults to `none`.
+
+## Switch a bug
+
+Edit `bugs/active.yaml` (a list of bug ids), then build again with the `start` profile. Fill in any placeholder fields of a reserve bug in `bugs/registry.yaml` before you switch it on; the answer key is generated from that file.
+
+## Generate the answer key
+
+```
+npm run sleutel
+```
+
+This writes `out/antwoordsleutel.md` (Dutch, for the jury only) from the registry and the last build. It lists the active bugs and the build id, which must match the id in the footer of the shop.
+
+## Tests and verification
+
+- `npm test`: unit tests (default profile `none`).
+- `npm run test:matrix`: runs the unit tests per bug and for the start set.
+- `npm run e2e`: the full Playwright suite against a build with no bugs.
+- `npm run e2e:matrix`: runs Playwright per profile. Every profile builds into its own `dist-e2e-<profile>` directory and uses its own port. Each run has a 10-minute `globalTimeout`.
+  - `none` and `start`: the full suite (for `start`, the tests that a start bug legitimately breaks are skipped).
+  - Per UI-bug profile: only the `@smoke` tests plus that bug's `e2e/bugs/<id>.spec.ts`.
+- `npm run verify-dist`: builds each profile and checks that the bundle contains exactly the active bugs, and that a build without bugs contains none.
+
+Run these one at a time, not in parallel: they share ports and build directories.
+
+### Conventions for bug tests
+
+- A bug spec lives in `e2e/bugs/<id>.spec.ts`. Its test titles never contain `@<id>`.
+- A test that a bug legitimately breaks is tagged `@<id>` in its title, so it is skipped in that bug's profile.
+- Every start bug needs a proof file: a unit test in `test/bugs/<id>.test.ts` or an e2e spec. UI start bugs (S1, S2, M4) need an e2e spec. The matrix fails if a proof is missing or did not run.
+
+## Release
+
+```
+npm run test:matrix && npm run e2e && npm run e2e:matrix && npm run verify-dist && npm run build && npm run sleutel
+```
+
+Run `verify-dist` and the matrices before the final `npm run build`, since they build other profiles. The final build must use the start profile (the default), so that `dist/` and `out/antwoordsleutel.md` belong together.
+
+## Upload
+
+Upload the contents of `dist/` (not the folder itself) to `/webshop/` on the Apache host. The shop uses hash routing and a relative base, so no rewrite rules are needed.
+
+## Hosting check
+
+1. Open `/webshop/`: the shop loads.
+2. Go to `/webshop/#/mandje` and refresh: the basket page stays.
+3. Compare the build id in the footer with the build id in `out/antwoordsleutel.md`: they match.
+
+## Documents
+
+- `docs/po-wensen.md`: the Product Owner's wishes (Dutch), the reference for "is this a bug?".
+- `docs/bekende-artefacten.md`: known artefacts that are not bugs.
+- `docs/superpowers/specs/2026-11-25-webshop-design.md`: the design.
