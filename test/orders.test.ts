@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { copy } from '../src/copy.ts';
+import { formatDay } from '../src/dates.ts';
 import { addToCart, applyCode } from '../src/server/cart.ts';
 import { earliestDelivery } from '../src/server/delivery.ts';
 import { completePayment, displayStatus, listOrders, resetShop, startCheckout } from '../src/server/orders.ts';
@@ -53,6 +54,17 @@ describe('startCheckout', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(['email', 'name', 'postcode']);
     expect(readState().state.orders).toHaveLength(0);
+  });
+
+  it('refuses today or a past date with the first delivery day in the message', () => {
+    addToCart('shirt-duin', 'M');
+    const earliest = earliestDelivery(Date.now());
+    const today = new Date(Date.now()).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
+    for (const deliveryDate of [today, '2026-01-01']) {
+      const r = startCheckout(details({ deliveryDate }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors).toEqual({ deliveryDate: `Kies een datum vanaf ${formatDay(earliest)}` });
+    }
   });
 
   it('refuses a Sunday as delivery date @B2', () => {

@@ -1,6 +1,7 @@
 import { copy } from '../copy.ts';
 import { now } from './clock.ts';
-import { isDeliveryDay } from './delivery.ts';
+import { formatDay } from '../dates.ts';
+import { earliestDelivery, isDeliveryDay } from './delivery.ts';
 import { normalisePostcode } from './postcode.ts';
 import { priceBasket } from './pricing.ts';
 import { readState, resetState, writeState } from './store.ts';
@@ -26,7 +27,10 @@ function validate(d: DeliveryDetails, nowMs: number): { errors: FieldErrors; pos
   const postcode = normalisePostcode(d.postcode);
   if (!errors.postcode && postcode === null) errors.postcode = copy.postcodeInvalid;
   if (!errors.email && !validEmail(d.email.trim())) errors.email = copy.emailInvalid;
-  if (!errors.deliveryDate && !isDeliveryDay(d.deliveryDate.trim(), nowMs)) errors.deliveryDate = copy.deliveryDateInvalid;
+  const date = d.deliveryDate.trim();
+  const earliest = earliestDelivery(nowMs);
+  if (!errors.deliveryDate && /^\d{4}-\d{2}-\d{2}$/.test(date) && date < earliest) errors.deliveryDate = copy.deliveryDateTooEarly(formatDay(earliest));
+  if (!errors.deliveryDate && !isDeliveryDay(date, nowMs)) errors.deliveryDate = copy.deliveryDateInvalid;
   return { errors, postcode };
 }
 

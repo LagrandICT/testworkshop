@@ -15,6 +15,7 @@ export const copy = {
   postcodeInvalid: 'Vul een geldige postcode in, bijvoorbeeld 1234 AB',
   emailInvalid: 'Vul een geldig e-mailadres in',
   deliveryDateInvalid: 'Kies een bezorgdag van maandag tot en met zaterdag',
+  deliveryDateTooEarly: (first: string): string => `Kies een datum vanaf ${first}`,
   statusPaid: 'Betaald',
   statusProcessing: 'In behandeling',
   statusShipped: 'Verzonden',
