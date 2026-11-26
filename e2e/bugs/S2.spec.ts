@@ -13,9 +13,9 @@ async function checkoutBox(page: Page, width: number, height: number) {
   return box!;
 }
 
-test('Afrekenen lies outside a 360 x 640 viewport and cannot be scrolled into view', async ({ page }) => {
+test('Afrekenen lies outside a 360 x 640 viewport and the page does not scroll sideways', async ({ page }) => {
   const box = await checkoutBox(page, 360, 640);
-  expect(box.x + box.width > 360 || box.x >= 360).toBe(true);
+  expect(box.x + box.width > 360).toBe(true);
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(sideways).toBeLessThanOrEqual(0);
 });
