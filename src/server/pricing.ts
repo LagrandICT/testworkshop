@@ -14,10 +14,7 @@ export function priceBasket(lines: CartLine[], code: string | undefined, codeUse
   });
   let subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0);
   const units = priced.reduce((sum, l) => sum + l.quantity, 0);
-  if (__BUG_D1__) {
-    const bought = priced.filter((l) => l.quantity > 0);
-    if (bought.reduce((sum, l) => sum + l.quantity, 0) >= 4) subtotal -= Math.min(...bought.map((l) => l.unitPrice));
-  }
+  if (__BUG_D1__ && priced.reduce((sum, l) => sum + Math.max(l.quantity, 0), 0) >= 4) subtotal -= Math.min(...priced.filter((l) => l.quantity > 0).map((l) => l.unitPrice));
   const discount = code === DISCOUNT_CODE && (__BUG_B1__ || !codeUsed) && subtotal > 0 ? Math.floor((subtotal * 10 + 50) / 100) : 0;
   const goodsTotal = subtotal - discount;
   const shippingBasis = __BUG_M3__ ? subtotal : goodsTotal;
