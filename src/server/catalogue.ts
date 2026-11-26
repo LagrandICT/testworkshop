@@ -1,21 +1,11 @@
+import { illustration } from './illustrations.ts';
 import { variantKey } from './types.ts';
 import type { Category, Product, Size } from './types.ts';
 
 export const CLOTHING_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
-const SHAPES: Record<Category, string> = {
-  Jassen: '<path d="M50 30 L70 20 L90 30 L110 20 L130 30 L145 90 L125 95 L125 150 L55 150 L55 95 L35 90 Z"/><path d="M90 30 V150" stroke="#fff" stroke-width="3" fill="none"/>',
-  'Truien en shirts': '<path d="M60 30 L80 24 Q90 40 100 24 L120 30 L150 70 L130 85 L120 70 V150 H60 V70 L50 85 L30 70 Z"/>',
-  Kamperen: '<path d="M20 140 L90 40 L160 140 Z"/><path d="M90 40 L90 140 M90 140 L65 140 L90 90 L115 140" stroke="#fff" stroke-width="3" fill="none"/>',
-  Accessoires: '<path d="M45 100 Q45 45 90 45 Q135 45 135 100 Z"/><rect x="40" y="100" width="100" height="22" rx="8"/><circle cx="90" cy="38" r="9"/>',
-};
-
-function image(category: Category, colour: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-hidden="true"><rect width="180" height="180" fill="#eef2ee"/><g fill="${colour}">${SHAPES[category]}</g></svg>`;
-}
-
 function make(id: string, name: string, category: Category, price: number, description: string, colour: string, sized = false): Product {
-  const product: Product = { id, name, category, description, price, image: image(category, colour) };
+  const product: Product = { id, name, category, description, price, image: illustration(id, colour) };
   if (sized) product.sizes = [...CLOTHING_SIZES];
   return product;
 }
