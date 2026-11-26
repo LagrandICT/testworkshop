@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { products } from '../src/server/catalogue.ts';
 import { variantKey } from '../src/server/types.ts';
@@ -41,6 +42,41 @@ describe('catalogue', () => {
     expect([p.name, p.category, p.price]).toEqual([name, category, price]);
     if (p.sizes) expect(p.sizes).toEqual(['S', 'M', 'L', 'XL', 'XXL']);
     expect(p.sizes === undefined).toBe(category === 'Kamperen' || category === 'Accessoires');
+  });
+
+  it('gives every product its own drawing, apart from colour', () => {
+    const shapes = new Set(products.map((p) => p.image.replace(/#[0-9a-f]{6}/gi, '#')));
+    expect(shapes.size).toBe(products.length);
+  });
+
+  it('keeps the search corpus of name, description and category unchanged', () => {
+    const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
+    expect(createHash('sha256').update(corpus).digest('hex')).toBe('2953784f7170d8740a3e83ed127f81d9a702fe1172f114f32d40cadc6a9d9b55');
+  });
+
+  it.each(products.map((p) => [p.id, p] as const))('%s has features, specs and reviews', (_, p) => {
+    expect(p.features.length).toBeGreaterThanOrEqual(3);
+    expect(p.features.length).toBeLessThanOrEqual(4);
+    expect(p.specs.material.length).toBeGreaterThan(0);
+    expect(p.specs.weight).toMatch(/^\d+(,\d)? k?g/);
+    expect(p.reviews.length).toBeGreaterThanOrEqual(2);
+    expect(p.reviews.length).toBeLessThanOrEqual(3);
+    for (const r of p.reviews) {
+      expect(Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5).toBe(true);
+      expect(r.name).toMatch(/^[A-Z][a-z]+ [A-Z]\.$/);
+      expect(r.text.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('has no promotion words, prices or long dashes in the new product copy', () => {
+    const texts = products.flatMap((p) => [...p.features, p.specs.material, p.specs.weight, ...p.reviews.map((r) => r.text)]);
+    for (const t of texts) expect(t).not.toMatch(/korting|actie|gratis|sale|—|–|€/i);
+  });
+
+  it('labels a few products as new or popular', () => {
+    const labelled = products.filter((p) => p.badge);
+    expect(labelled.length).toBeGreaterThanOrEqual(2);
+    expect(labelled.length).toBeLessThanOrEqual(5);
   });
 
   it('builds variant keys', () => {
