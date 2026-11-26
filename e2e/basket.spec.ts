@@ -183,3 +183,31 @@ test('a refused discount code message disappears when the code field changes', a
   await field.fill('WELKOM');
   await expect(page.getByText('Deze kortingscode is niet geldig')).toHaveCount(0);
 });
+
+test('adding, applying a code and changing a quantity show a busy state while the shop answers', async ({ page }) => {
+  await page.goto('/#/product/muts-ijs');
+  const add = page.getByRole('button', { name: 'In winkelmandje' });
+  await add.dblclick();
+  await expect(add).toBeDisabled();
+  await expect(page.getByText('Even geduld...')).toBeVisible();
+  await expect(page.getByText('Toegevoegd')).toBeVisible();
+  await expect(add).toBeEnabled();
+  await expect(page.getByText('Even geduld...')).toHaveCount(0);
+  await page.waitForTimeout(1000);
+  await expect(page.locator('.badge')).toHaveText('1');
+  await page.getByRole('link', { name: 'Bekijk winkelmandje' }).click();
+  await page.getByRole('textbox', { name: 'Kortingscode' }).fill('WELKOM10');
+  const apply = page.getByRole('button', { name: 'Toepassen' });
+  await apply.click();
+  await expect(apply).toBeDisabled();
+  await expect(page.getByText('Even geduld...')).toBeVisible();
+  await expect(page.getByTestId('summary-discount')).toBeVisible();
+  await expect(apply).toBeEnabled();
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  await input.fill('3');
+  await input.press('Enter');
+  await expect(page.getByText('Even geduld...')).toBeVisible();
+  await expect(input).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('.badge')).toHaveText('3');
+  await expect(page.getByText('Even geduld...')).toHaveCount(0);
+});

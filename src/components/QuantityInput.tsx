@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { copy } from '../copy.ts';
 import type { Result } from '../server/types.ts';
 
 interface Props { label: string; value: number; onCommit: (input: string) => Promise<Result> }
@@ -8,6 +9,7 @@ export function QuantityInput({ label, value, onCommit }: Props) {
   const [draft, setDraft] = useState(String(value));
   const [message, setMessage] = useState<string>();
   const [commits, setCommits] = useState(0);
+  const [pending, setPending] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   const typed = useRef(draft);
   const resync = useRef(false);
@@ -26,7 +28,8 @@ export function QuantityInput({ label, value, onCommit }: Props) {
   async function commit(): Promise<void> {
     if (draft === String(value)) return;
     const sent = draft;
-    const result = await onCommit(sent);
+    setPending((n) => n + 1);
+    const result = await onCommit(sent).finally(() => setPending((n) => n - 1));
     setMessage(result.ok ? undefined : result.message);
     if (typed.current !== sent) return;
     resync.current = true;
@@ -43,6 +46,7 @@ export function QuantityInput({ label, value, onCommit }: Props) {
         inputMode="numeric"
         autoComplete="off"
         value={draft}
+        aria-busy={pending > 0 || undefined}
         aria-invalid={message ? true : undefined}
         aria-describedby={message ? `${id}-message` : undefined}
         onChange={(e) => edit(e.target.value)}
@@ -51,6 +55,7 @@ export function QuantityInput({ label, value, onCommit }: Props) {
           if (e.key === 'Enter') void commit();
         }}
       />
+      {pending > 0 && <span className="busy">{copy.checking}</span>}
       {message && (
         <p id={`${id}-message`} className="field-error" role="alert">
           {message}

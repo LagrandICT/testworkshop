@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
@@ -17,6 +17,8 @@ export function Basket() {
   const [catalogue, setCatalogue] = useState<Product[]>();
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
+  const [applying, setApplying] = useState(false);
+  const applyingNow = useRef(false);
   usePageTitle(copy.basketTitle);
 
   useEffect(() => {
@@ -30,9 +32,17 @@ export function Basket() {
 
   async function applyCode(event: FormEvent): Promise<void> {
     event.preventDefault();
-    const result = await run(() => api.applyCode(codeInput));
-    setCodeMessage(result.ok ? undefined : result.message);
-    if (result.ok) setCodeInput('');
+    if (applyingNow.current) return;
+    applyingNow.current = true;
+    setApplying(true);
+    try {
+      const result = await run(() => api.applyCode(codeInput));
+      setCodeMessage(result.ok ? undefined : result.message);
+      if (result.ok) setCodeInput('');
+    } finally {
+      applyingNow.current = false;
+      setApplying(false);
+    }
   }
 
   if (!cart || !catalogue) return <p>{copy.loading}</p>;
@@ -96,8 +106,11 @@ export function Basket() {
                   setCodeInput(e.target.value);
                   setCodeMessage(undefined);
                 }} />
-              <button type="submit">{copy.applyCode}</button>
+              <button type="submit" aria-disabled={applying || undefined}>
+                {copy.applyCode}
+              </button>
             </div>
+            {applying && <span className="busy">{copy.checking}</span>}
             {codeMessage && (
               <p className="field-error" role="alert">
                 {codeMessage}

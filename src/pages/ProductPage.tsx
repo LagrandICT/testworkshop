@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
@@ -18,6 +18,8 @@ export function ProductPage() {
   const [size, setSize] = useState<Size>();
   const [feedback, setFeedback] = useState<Feedback>();
   const [stock, setStock] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState(false);
+  const adding = useRef(false);
   usePageTitle(product === null ? copy.unknownProduct : product?.name);
 
   useEffect(() => {
@@ -37,9 +39,16 @@ export function ProductPage() {
   }, [id]);
 
   async function add(): Promise<void> {
-    if (!product) return;
-    const result = await run(() => api.add(product.id, size));
-    setFeedback(result.ok ? { kind: 'added' } : { kind: 'refused', message: result.message });
+    if (!product || adding.current) return;
+    adding.current = true;
+    setBusy(true);
+    try {
+      const result = await run(() => api.add(product.id, size));
+      setFeedback(result.ok ? { kind: 'added' } : { kind: 'refused', message: result.message });
+    } finally {
+      adding.current = false;
+      setBusy(false);
+    }
   }
 
   if (product === undefined) return <p>{copy.loading}</p>;
@@ -77,9 +86,10 @@ export function ProductPage() {
             {copy.soldOut}
           </p>
         )}
-        <button type="button" className="primary" disabled={soldOut} onClick={() => void add()}>
+        <button type="button" className="primary" disabled={soldOut} aria-disabled={busy || undefined} onClick={() => void add()}>
           {copy.addToBasket}
         </button>
+        {busy && <span className="busy">{copy.checking}</span>}
         {feedback?.kind === 'added' && (
           <p className="notice notice-info" role="status">
             {copy.added} <Link to="/mandje">{copy.viewBasket}</Link>
