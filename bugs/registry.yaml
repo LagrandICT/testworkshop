@@ -12,7 +12,7 @@
     - Kies bij de Oefenbank de knop Betaling mislukt.
     - Lees de melding op het scherm.
   expected: Een begrijpelijke melding dat de betaling niet is gelukt, zonder technische details.
-  actual: Het scherm toont een technisch foutblok met een klassenaam, een interne hostnaam, een merchant-id en een stacktrace in plaats van de gewone melding. Bij Geen reactie blijft de gewone melding staan.
+  actual: Het scherm toont een technisch foutblok met een klassenaam, een interne hostnaam, een merchant-id en een stacktrace in plaats van de gewone melding. Bij Geen reactie blijft de gewone melding staan, en na verversen van de pagina toont de bank ook de gewone melding.
 - id: S2
   set: start
   title: Afrekenen valt buiten beeld op smalle schermen
@@ -124,7 +124,7 @@
     - Kies bij de Oefenbank de knop Annuleren en lees de melding.
     - Ververs de pagina en open Mijn bestellingen en het winkelmandje.
   expected: De melding is Betaling geannuleerd, de bestelling staat als Geannuleerd in Mijn bestellingen en de jas staat nog in het winkelmandje.
-  actual: De melding is Betaling geannuleerd, maar de bestelling staat als Betaald en gaat daarna door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
+  actual: De melding is Betaling geannuleerd, maar na verversen toont de pagina Bedankt voor je bestelling en staat de bestelling als Betaald in Mijn bestellingen. Daarna gaat de status door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
 - id: B1
   set: reserve
   title: De kortingscode WELKOM10 is een tweede keer te gebruiken

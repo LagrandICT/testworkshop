@@ -5,11 +5,13 @@ import { useBasket } from '../basket-context.tsx';
 import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
-import type { Order, Outcome } from '../server/types.ts';
+import type { Order, OrderStatus, Outcome } from '../server/types.ts';
 
 const TIMEOUT_MS = 20_000;
 
 type Phase = 'choose' | 'waiting' | 'paying' | 'failed' | 'declined' | 'cancelled' | 'expired';
+
+const SETTLED: Partial<Record<OrderStatus, Phase>> = { mislukt: 'failed', geannuleerd: 'cancelled' };
 
 function gatewayTrace(orderId: string): string {
   const named = (parts: { n: string }[], sep = ''): string => parts.map((p) => p.n).join(sep);
@@ -47,12 +49,17 @@ export function Bank() {
   useEffect(() => {
     let live = true;
     void api.order(orderId).then((found) => {
-      if (live) setOrder(found);
+      if (!live) return;
+      if (!__BUG_B5__ && found?.status === 'betaald') navigate(`/bevestiging/${orderId}`, { replace: true });
+      else {
+        setPhase((found && SETTLED[found.status]) ?? 'choose');
+        setOrder(found);
+      }
     });
     return () => {
       live = false;
     };
-  }, [orderId]);
+  }, [orderId, navigate]);
 
   async function settle(outcome: Outcome): Promise<void> {
     setPhase('paying');
