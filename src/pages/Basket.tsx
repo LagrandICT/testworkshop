@@ -14,7 +14,7 @@ import type { Product } from '../server/types.ts';
 export function Basket() {
   const { cart, refresh, run } = useBasket();
   const compact = __BUG_S2__ ? useCompactViewport() : false;
-  const [catalogue, setCatalogue] = useState<Product[]>([]);
+  const [catalogue, setCatalogue] = useState<Product[]>();
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
   usePageTitle(copy.basketTitle);
@@ -35,7 +35,7 @@ export function Basket() {
     if (result.ok) setCodeInput('');
   }
 
-  if (!cart) return <p>{copy.loading}</p>;
+  if (!cart || !catalogue) return <p>{copy.loading}</p>;
 
   if (cart.lines.length === 0) {
     return (
@@ -61,7 +61,7 @@ export function Basket() {
             const key = variantKey(line.productId, line.size);
             const product = catalogue.find((p) => p.id === line.productId);
             const priced = totals.lines.find((l) => l.key === key);
-            const name = product?.name ?? line.productId;
+            const name = product?.name ?? '';
             return (
               <li key={key} className="line">
                 {product && <div className="line-image" dangerouslySetInnerHTML={{ __html: product.image }} />}

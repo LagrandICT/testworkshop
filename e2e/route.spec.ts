@@ -162,3 +162,22 @@ test('starting the shop over also forgets the delivery details', async ({ page }
   await expect(page.getByLabel('Naam')).toHaveValue('');
   await expect(page.getByLabel('Postcode')).toHaveValue('');
 });
+
+test('basket and review never show a product id while the catalogue loads', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { sawId: boolean };
+    w.sawId = false;
+    new MutationObserver(() => {
+      if (/jas-fjord/.test(document.body?.innerText ?? '')) w.sawId = true;
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  await addJasFjord(page);
+  await expect(page.getByRole('heading', { name: 'Winkelmandje' })).toBeVisible();
+  await page.getByRole('link', { name: 'Afrekenen' }).click();
+  await fillDelivery(page);
+  await page.getByRole('button', { name: 'Verder naar betalen' }).click();
+  await expect(page.getByText(/1 x Jas Fjord/)).toBeVisible();
+  await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
+  await expect(page.getByRole('link', { name: 'Jas Fjord' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { sawId: boolean }).sawId)).toBe(false);
+});

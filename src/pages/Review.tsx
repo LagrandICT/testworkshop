@@ -16,7 +16,7 @@ import type { Product } from '../server/types.ts';
 export function Review() {
   const { cart } = useBasket();
   const navigate = useNavigate();
-  const [catalogue, setCatalogue] = useState<Product[]>([]);
+  const [catalogue, setCatalogue] = useState<Product[]>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
   const checkout = readCheckout();
@@ -26,7 +26,7 @@ export function Review() {
     void api.products().then(setCatalogue);
   }, []);
 
-  if (!cart) return <p>{copy.loading}</p>;
+  if (!cart || !catalogue) return <p>{copy.loading}</p>;
   if (cart.lines.length === 0) return <EmptyBasket />;
   if (!checkout) return <Navigate to="/bezorging" replace />;
 
@@ -57,7 +57,7 @@ export function Review() {
             {cart.lines.map((line) => {
               const key = variantKey(line.productId, line.size);
               const priced = cart.totals.lines.find((l) => l.key === key);
-              const name = catalogue.find((p) => p.id === line.productId)?.name ?? line.productId;
+              const name = catalogue.find((p) => p.id === line.productId)?.name ?? '';
               return (
                 <li key={key} className="review-line">
                   <span>
