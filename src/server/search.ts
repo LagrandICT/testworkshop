@@ -11,12 +11,11 @@ function looseHits(pattern: string, text: string, from = 0, start = 0): number {
 }
 
 function byRelevance(hits: Product[], needle: string): Product[] {
-  const stem = needle.slice(0, 4);
-  const weight = (p: Product): number => {
-    const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
-    return looseHits(stem, corpus) / (1 + p.description.length);
-  };
-  return hits.map((p) => ({ p, w: weight(p) })).sort((a, b) => b.w - a.w).map((s) => s.p);
+  const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
+  const grams = Array.from({ length: Math.max(needle.length - 3, 1) }, (_, i) => needle.slice(i, i + 4));
+  const stem = grams.find((g) => corpus.toLowerCase().includes(g)) ?? grams[0];
+  const spread = looseHits(stem, corpus);
+  return hits.map((p) => ({ p, w: spread / (1 + p.description.length) })).sort((a, b) => b.w - a.w).map((s) => s.p);
 }
 
 export function searchProducts(term: string): Product[] {
