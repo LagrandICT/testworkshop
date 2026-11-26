@@ -3,7 +3,7 @@ import { buildId, seedBasket } from './helpers.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
-test('the catalogue shows every category and filters by one', async ({ page }) => {
+test('the catalogue shows every category and filters by one @smoke', async ({ page }) => {
   await page.goto('/');
   const filter = page.getByRole('navigation', { name: 'Categorieën' });
   for (const name of categories) await expect(filter.getByRole('button', { name })).toBeVisible();
@@ -14,7 +14,7 @@ test('the catalogue shows every category and filters by one', async ({ page }) =
   await expect(page.getByRole('link', { name: /Jas Fjord/ })).toHaveCount(0);
 });
 
-test('a product page shows sizes and adds size M', async ({ page }) => {
+test('a product page shows sizes and adds size M @smoke', async ({ page }) => {
   await page.goto('/#/product/jas-fjord');
   await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
   for (const size of ['S', 'M', 'L', 'XL', 'XXL']) await expect(page.getByRole('radio', { name: size, exact: true })).toBeVisible();

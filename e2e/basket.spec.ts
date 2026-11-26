@@ -64,7 +64,7 @@ test('an invalid quantity shows the message and no NaN', async ({ page }) => {
   await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(3998));
 });
 
-test('a valid quantity updates the totals on blur', async ({ page }) => {
+test('a valid quantity updates the totals on blur @smoke', async ({ page }) => {
   await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
   const input = page.getByRole('textbox', { name: /Aantal/ });
   await input.fill('3');

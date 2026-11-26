@@ -1,17 +1,23 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const port = Number(process.env.E2E_PORT ?? 4173);
+const outDir = process.env.E2E_OUT_DIR ?? 'dist-e2e';
+const bugSpec = process.env.E2E_BUG_SPEC;
+
 export default defineConfig({
   testDir: 'e2e',
-  testIgnore: process.env.E2E_BUG_SPEC ? new RegExp(`bugs/(?!${process.env.E2E_BUG_SPEC}\.spec)`) : /bugs\//,
+  testIgnore: bugSpec ? new RegExp(`bugs/(?!${bugSpec}\\.spec)`) : /bugs\//,
   fullyParallel: true,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+  timeout: 30_000,
+  globalTimeout: Number(process.env.E2E_GLOBAL_TIMEOUT ?? 600_000),
+  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run build:e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npm run build:e2e && npx vite preview --outDir ${outDir} --port ${port} --strictPort`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { BUGS: process.env.BUGS ?? 'none', OUT_DIR: 'dist-e2e' },
+    env: { BUGS: process.env.BUGS ?? 'none', OUT_DIR: outDir },
   },
 });

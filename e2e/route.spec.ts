@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { addJasFjord, fillDelivery, toBank, toReview } from './helpers.ts';
 import { copy } from '../src/copy.ts';
 
-test('the whole route from catalogue to a delivered order', async ({ page }) => {
+test('the whole route from catalogue to a delivered order @smoke', async ({ page }) => {
   await page.clock.install();
   await addJasFjord(page);
   await page.getByRole('textbox', { name: 'Kortingscode' }).fill('WELKOM10');

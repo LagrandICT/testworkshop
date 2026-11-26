@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRegistry } from './flags';
-import { startIdsWithoutProof, unitProof } from './start-proof';
+import { startProofProblems, unitProof } from './start-proof';
 
 const registry = loadRegistry();
 const starts = registry.filter((b) => b.set === 'start').map((b) => b.id);
@@ -22,9 +22,9 @@ function run(label: string, bugs: string, skip: string[], report?: string): bool
 }
 
 const failed: string[] = [];
-for (const id of startIdsWithoutProof(starts)) {
-  console.error(`Start bug ${id} has neither test/bugs/${id}.test.ts nor e2e/bugs/${id}.spec.ts`);
-  failed.push(`start:${id}`);
+for (const p of startProofProblems(starts)) {
+  console.error(p.message);
+  failed.push(`start:${p.id}`);
 }
 if (!run('all off', 'none', [])) failed.push('none');
 for (const b of registry) if (!run(`bug ${b.id}`, b.id, [b.id])) failed.push(b.id);
