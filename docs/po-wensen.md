@@ -6,14 +6,14 @@ Dit is de lijst waaraan je beoordeelt of iets in de Koninklijke Kampert Shop een
 
 ## Winkelmandje en prijzen
 
-- Per product kunnen maximaal 99 stuks in het winkelmandje.
+- Maximaal 99 stuks per product en maat.
 - Verzending is gratis vanaf € 50,00 na aftrek van korting, anders zijn de verzendkosten € 4,95.
 - `WELKOM10` is de enige actie en geeft eenmalig 10% korting per klant.
 - Er zijn geen andere kortingen of acties.
 
 ## Afrekenen en betalen
 
-- Bezorgen kan van maandag tot en met zaterdag, vanaf de eerstvolgende bezorgdag.
+- Bezorgen van maandag tot en met zaterdag, op zijn vroegst morgen.
 - Een geannuleerde betaling zet de artikelen terug in het mandje.
 - Je kunt niet meer bestellen dan er op voorraad is.
 - Een postcode moet een geldige Nederlandse postcode zijn.
