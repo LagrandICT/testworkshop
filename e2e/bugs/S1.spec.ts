@@ -19,7 +19,7 @@ test('a payment time-out shows only the friendly message', async ({ page }) => {
   await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
 });
 
-test('after a reload a failed or cancelled payment shows no technical text and no bank buttons', async ({ page }) => {
+test('after a reload a failed payment shows no technical text and no bank buttons', async ({ page }) => {
   await toBank(page);
   await page.getByRole('button', { name: 'Betaling mislukt' }).click();
   await expect(page.locator('pre')).toContainText(/Exception/);
@@ -29,9 +29,7 @@ test('after a reload a failed or cancelled payment shows no technical text and n
   await expect(page.getByRole('button', { name: /Betaling|Annuleren|Geen reactie/ })).toHaveCount(0);
 });
 
-test('after a reload a cancelled payment shows no bank buttons and no technical text', async ({ page }) => {
-  const bugs = (process.env.BUGS ?? 'none').split(',');
-  test.skip(bugs.includes('start') || bugs.includes('D3'), 'a reload of a cancelled order shows the confirmation while the cancelled-order bug is on');
+test('after a reload a cancelled payment shows no bank buttons and no technical text @D3', async ({ page }) => {
   await toBank(page);
   await page.getByRole('button', { name: 'Annuleren' }).click();
   await expect(page.getByText('Betaling geannuleerd')).toBeVisible();

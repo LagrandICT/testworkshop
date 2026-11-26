@@ -11,7 +11,7 @@ function looseHits(pattern: string, text: string, from = 0, start = 0): number {
 }
 
 function byRelevance(hits: Product[], needle: string): Product[] {
-  const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
+  const corpus = products.map((q) => `${q.name} ${q.description}`).join(' ');
   const grams = Array.from({ length: Math.max(needle.length - 3, 1) }, (_, i) => needle.slice(i, i + 4));
   const stem = grams.find((g) => corpus.toLowerCase().includes(g)) ?? grams[0];
   const spread = looseHits(stem, corpus);

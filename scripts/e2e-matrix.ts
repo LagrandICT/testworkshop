@@ -52,7 +52,7 @@ function run(p: Profile): { ok: boolean; tests: { file: string; status: string }
 
 const failed: string[] = [];
 const ownPassed = (tests: { file: string; status: string }[], id: string): { passed: number; total: number } => {
-  const own = tests.filter((t) => t.file.replaceAll('\\', '/').endsWith(`bugs/${id}.spec.ts`) && t.status !== 'skipped');
+  const own = tests.filter((t) => t.file.replaceAll('\\', '/').endsWith(`bugs/${id}.spec.ts`));
   return { passed: own.filter((t) => t.status === 'expected').length, total: own.length };
 };
 

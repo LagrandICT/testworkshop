@@ -10,7 +10,7 @@ async function searchTime(page: Page, term: string, shown: (p: Page) => Locator)
   return page.evaluate((from) => performance.timeOrigin + performance.now() - from, started);
 }
 
-test('searching for tent or wintertent takes between three and twenty seconds', async ({ page }) => {
+test('searching for tent or wintertent takes between three and thirty seconds', async ({ page }) => {
   test.setTimeout(90_000);
   const terms: [string, (p: Page) => Locator][] = [
     ['tent', (p) => p.getByRole('link', { name: /Tent Horizon/ })],
@@ -19,7 +19,7 @@ test('searching for tent or wintertent takes between three and twenty seconds', 
   for (const [term, shown] of terms) {
     const elapsed = await searchTime(page, term, shown);
     expect(elapsed, term).toBeGreaterThan(3000);
-    expect(elapsed, term).toBeLessThan(20_000);
+    expect(elapsed, term).toBeLessThan(30_000);
   }
 });
 

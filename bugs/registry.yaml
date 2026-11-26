@@ -27,7 +27,7 @@
     - Probeer met scrollen de knop in beeld te krijgen.
   expected: De knop Afrekenen staat binnen het scherm en is te bereiken, ook op 360 pixels breed.
   actual: Onder de 400 pixels breed staat het overzicht met de knop Afrekenen rechts buiten beeld en is de pagina niet zijwaarts te scrollen, dus met aanraken of scrollen komt de knop niet in beeld. Vanaf 400 pixels breed werkt het mandje zoals bedoeld.
-  note: Met het toetsenbord (Tab) is de knop Afrekenen op 360 pixels breed wel te bereiken, omdat de container meescrolt. Aanraken en scrollen komen er niet. Een team dat meldt dat het met het toetsenbord bereikbaar is, heeft daarin gelijk en scoort S2 nog steeds als het ook het probleem met aanraken en scrollen meldt.
+  note: Met het toetsenbord (Tab) is de knop Afrekenen op 360 pixels breed wel te bereiken, omdat de container meescrolt. Met aanraken of scrollen komt de knop niet in beeld. Een team dat meldt dat de knop met het toetsenbord bereikbaar is, heeft daarin gelijk en krijgt de punten voor S2 als het ook meldt dat de knop met aanraken of scrollen niet te bereiken is.
 - id: M1
   set: start
   title: Eén jas in maat XL komt niet in het winkelmandje
@@ -126,7 +126,7 @@
     - Ververs de pagina en open Mijn bestellingen en het winkelmandje.
   expected: De melding is Betaling geannuleerd, de bestelling staat als Geannuleerd in Mijn bestellingen en de jas staat nog in het winkelmandje.
   actual: De melding is Betaling geannuleerd, maar na verversen toont de pagina Bedankt voor je bestelling en staat de bestelling als Betaald in Mijn bestellingen. Daarna gaat de status door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
-  note: Dat verversen Bedankt voor je bestelling toont, geldt als B5 uit staat. Staat B5 aan, dan toont verversen van een betaalde bestelling de bankknoppen opnieuw.
+  note: Dat verversen de pagina Bedankt voor je bestelling toont, geldt alleen als B5 uit staat. Staat B5 aan, dan toont het verversen van een betaalde bestelling opnieuw de bankknoppen.
 - id: B1
   set: reserve
   title: De kortingscode WELKOM10 is een tweede keer te gebruiken
@@ -209,7 +209,7 @@
     - Meet hoe lang het duurt voordat Tent Horizon in de resultaten verschijnt.
     - Zoek ook naar wintertent en naar tenten en meet de tijd, en zoek ter vergelijking naar muts.
   expected: De zoekresultaten verschijnen binnen een fractie van een seconde, ook voor tent.
-  actual: Zoeken naar een term met tent erin, zoals tent, wintertent of tenten, duurt ongeveer 8 seconden en de pagina reageert in die tijd niet; bij wintertent en tenten verschijnt daarna de melding dat er niets is gevonden. Muts is direct klaar. Als deze fout aan staat, zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
+  actual: Zoeken naar een term met tent erin, zoals tent, wintertent of tenten, duurt in Chrome ongeveer 7 tot 8 seconden en de pagina reageert in die tijd niet; bij wintertent en tenten verschijnt daarna de melding dat er niets is gevonden. Ook een zoekterm zonder resultaat kan traag zijn als een deel van de term in het assortiment voorkomt, bijvoorbeeld een typfout zoals tentje (ongeveer 7 seconden). Muts is na ongeveer 0,4 seconde klaar. Andere veelvoorkomende termen zijn met deze fout ook wat trager, maar blijven onder de 1,5 seconde (stoel ongeveer 1,4; slaapzak 1,1; trui 0,6; shirt 0,6; warm 0,5; een 0,4); dat heeft dezelfde oorzaak en telt de jury mee onder B6. De tijden hangen af van de computer.
 - id: B7
   set: reserve
   title: Price taken from the client
