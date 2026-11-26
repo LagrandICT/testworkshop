@@ -90,3 +90,46 @@ test('the skip link moves focus to the content and keeps the page', async ({ pag
   await expect(page).toHaveURL(/#\/product\/jas-fjord$/);
   await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
 });
+
+test('navigating scrolls to the top, moves focus to the content and sets the page title', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await expect(page).toHaveTitle('Alle producten - Koninklijke Kampert Shop');
+  const last = page.getByRole('link', { name: /Kookstel Vlam/ });
+  await last.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  await last.click();
+  await expect(page.getByRole('heading', { name: 'Kookstel Vlam' })).toBeVisible();
+  await expect(page).toHaveTitle('Kookstel Vlam - Koninklijke Kampert Shop');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.getByRole('main')).toBeFocused();
+  await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
+  await expect(page.getByRole('heading', { name: 'Winkelmandje' })).toBeVisible();
+  await expect(page).toHaveTitle('Winkelmandje - Koninklijke Kampert Shop');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('the basket link names the number of articles', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
+  const basket = page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ });
+  await expect(basket).toHaveAccessibleName('Winkelmandje 1 artikel');
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 3 }]);
+  await expect(basket).toHaveAccessibleName('Winkelmandje 3 artikelen');
+  await expect(page.locator('.badge')).toHaveText('3');
+});
+
+test('header links, size options and the footer link are at least 44 px tall at 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/#/product/jas-fjord');
+  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
+  const targets = [
+    ...(await page.getByRole('banner').getByRole('link').all()),
+    ...(await page.locator('.size-option').all()),
+    page.getByRole('link', { name: 'Shop opnieuw beginnen' }),
+  ];
+  expect(targets.length).toBe(9);
+  for (const target of targets) {
+    const box = await target.boundingBox();
+    expect(box?.height ?? 0, (await target.textContent()) ?? '').toBeGreaterThanOrEqual(44);
+  }
+});

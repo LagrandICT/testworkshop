@@ -5,6 +5,7 @@ import { useBasket } from '../basket-context.tsx';
 import { SummaryRows } from '../components/SummaryRows.tsx';
 import { QuantityInput } from '../components/QuantityInput.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
 import { useCompactViewport } from '../viewport.ts';
 import { variantKey } from '../server/types.ts';
@@ -16,6 +17,7 @@ export function Basket() {
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
+  usePageTitle(copy.basketTitle);
 
   useEffect(() => {
     void api.products().then(setCatalogue);

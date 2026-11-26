@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import type { Category, Product } from '../server/types.ts';
 
 const { categories } = copy;
@@ -12,6 +13,7 @@ export function Catalogue() {
   const requested = params.get('categorie');
   const category = categories.find((c) => c === requested);
   const [items, setItems] = useState<Product[]>();
+  usePageTitle(copy.catalogueTitle);
 
   useEffect(() => {
     let current = true;

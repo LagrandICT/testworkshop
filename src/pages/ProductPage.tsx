@@ -4,6 +4,7 @@ import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
 import { Notice } from '../components/Notice.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
 import type { Product, Size } from '../server/types.ts';
 
@@ -15,6 +16,7 @@ export function ProductPage() {
   const [product, setProduct] = useState<Product | null>();
   const [size, setSize] = useState<Size>();
   const [feedback, setFeedback] = useState<Feedback>();
+  usePageTitle(product === null ? copy.unknownProduct : product?.name);
 
   useEffect(() => {
     let current = true;

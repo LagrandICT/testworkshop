@@ -32,6 +32,7 @@ export function Header() {
         <Link to="/mandje" className="basket-link">
           {copy.basketLink}
           <span className="badge">{units}</span>
+          <span className="visually-hidden">{copy.articles(units)}</span>
         </Link>
       </div>
     </header>

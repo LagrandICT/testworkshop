@@ -3,12 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import type { Product } from '../server/types.ts';
 
 export function SearchPage() {
   const [params] = useSearchParams();
   const term = params.get('q') ?? '';
   const [results, setResults] = useState<Product[]>();
+  usePageTitle(term.trim() === '' ? copy.searchLabel : copy.searchTitle(term));
 
   useEffect(() => {
     let current = true;

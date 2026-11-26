@@ -7,6 +7,7 @@ import { EmptyBasket } from '../components/EmptyBasket.tsx';
 import { Notice } from '../components/Notice.tsx';
 import { SummaryRows } from '../components/SummaryRows.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatDay } from '../dates.ts';
 import { formatEuro } from '../money.ts';
 import { variantKey } from '../server/types.ts';
@@ -19,6 +20,7 @@ export function Review() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
   const checkout = readCheckout();
+  usePageTitle(copy.reviewTitle);
 
   useEffect(() => {
     void api.products().then(setCatalogue);

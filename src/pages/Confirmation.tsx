@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { SummaryRows } from '../components/SummaryRows.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatDay } from '../dates.ts';
 import type { Order } from '../server/types.ts';
 
 export function Confirmation() {
   const { orderId = '' } = useParams();
   const [order, setOrder] = useState<Order | null>();
+  usePageTitle(copy.thanksTitle);
 
   useEffect(() => {
     let live = true;

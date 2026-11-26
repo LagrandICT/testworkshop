@@ -23,11 +23,13 @@ export const copy = {
   statusCancelled: 'Geannuleerd',
 
   shopName: 'Koninklijke Kampert Shop',
+  pageTitle: (page: string): string => `${page} - Koninklijke Kampert Shop`,
   skipToContent: 'Naar de inhoud',
   searchLabel: 'Zoeken',
   searchPlaceholder: 'Zoek in de shop',
   searchButton: 'Zoek',
   basketLink: 'Winkelmandje',
+  articles: (n: number): string => (n === 1 ? 'artikel' : 'artikelen'),
   version: (id: string): string => `Versie ${id}`,
   resetShop: 'Shop opnieuw beginnen',
   resetConfirm: 'Weet je zeker dat je opnieuw wilt beginnen? Je winkelmandje en bestellingen worden gewist.',

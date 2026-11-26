@@ -4,6 +4,7 @@ import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
 import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
 import type { Order, OrderStatus, Outcome } from '../server/types.ts';
 
@@ -45,6 +46,7 @@ export function Bank() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('choose');
   const [order, setOrder] = useState<Order | null>();
+  usePageTitle(copy.bankTitle);
 
   useEffect(() => {
     let live = true;

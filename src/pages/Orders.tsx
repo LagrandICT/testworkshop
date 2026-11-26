@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { formatStamp } from '../dates.ts';
 import { formatEuro } from '../money.ts';
 
@@ -11,6 +12,7 @@ const REFRESH_MS = 15_000;
 
 export function Orders() {
   const [orders, setOrders] = useState<OrderRow[]>();
+  usePageTitle(copy.ordersTitle);
 
   useEffect(() => {
     let live = true;

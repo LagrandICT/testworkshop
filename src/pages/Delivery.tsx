@@ -6,6 +6,7 @@ import { EmptyBasket } from '../components/EmptyBasket.tsx';
 import { Notice } from '../components/Notice.tsx';
 import { useBasket } from '../basket-context.tsx';
 import { copy } from '../copy.ts';
+import { usePageTitle } from '../page-title.ts';
 import { now } from '../server/clock.ts';
 import { earliestDelivery } from '../server/delivery.ts';
 import type { DeliveryDetails } from '../server/types.ts';
@@ -34,6 +35,7 @@ export function Delivery() {
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
+  usePageTitle(copy.deliveryTitle);
 
   if (!cart) return <p>{copy.loading}</p>;
   if (cart.lines.length === 0) return <EmptyBasket />;
