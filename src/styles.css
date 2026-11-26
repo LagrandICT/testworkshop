@@ -116,6 +116,20 @@ button:disabled, button[aria-disabled='true'] { opacity: 0.6; cursor: progress; 
 .stars { color: #8a5a12; letter-spacing: 0.1em; }
 .reviewer { color: var(--muted); font-size: 0.9rem; }
 
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--sand-light); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.5rem; }
+.hero-art svg { display: block; width: 100%; height: 8rem; }
+.hero-text { padding: 1rem 1.25rem 1.25rem; }
+.hero-text p { margin: 0; }
+.hero-text .hero-title { font-size: 1.4rem; font-weight: 700; color: var(--forest-dark); margin-bottom: 0.25rem; }
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+  .hero-art { order: 2; }
+  .hero-art svg { height: 13rem; }
+  .hero-text { padding: 1.5rem 2rem; }
+  .hero-text .hero-title { font-size: 1.8rem; }
+}
+.card { position: relative; }
+.card-label { position: absolute; top: 0.5rem; left: 0.5rem; background: var(--forest-dark); color: #fff; font-size: 0.8rem; font-weight: 600; padding: 0.1rem 0.6rem; border-radius: 999px; }
 
 .notice { padding: 0.6rem 0.9rem; border-radius: var(--radius); margin: 1rem 0; }
 .notice-info { background: var(--sand-light); border: 1px solid var(--line); }

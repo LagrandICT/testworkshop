@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
+import { Hero } from '../components/Hero.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { copy } from '../copy.ts';
 import { usePageTitle } from '../page-title.ts';
@@ -31,6 +32,7 @@ export function Catalogue() {
 
   return (
     <section>
+      <Hero />
       <h1>{copy.catalogueTitle}</h1>
       <nav className="filters" aria-label={copy.categoryNavigation}>
         <button type="button" aria-pressed={!category} onClick={() => choose()}>

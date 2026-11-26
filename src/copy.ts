@@ -37,6 +37,9 @@ export const copy = {
   recovered: 'Je opgeslagen gegevens waren beschadigd. De shop is hersteld en je begint met een leeg winkelmandje.',
   loading: 'Laden...',
 
+  heroTitle: 'Klaar voor het kampeerseizoen',
+  heroText: 'Jassen, truien en alles voor een fijne tijd buiten, van tent tot mok.',
+  badges: { new: 'Nieuw', popular: 'Populair' },
   catalogueTitle: 'Alle producten',
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',

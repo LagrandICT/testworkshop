@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { copy } from '../copy.ts';
 import { formatEuro } from '../money.ts';
 import type { Product } from '../server/types.ts';
 
@@ -9,6 +10,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="card-image" dangerouslySetInnerHTML={{ __html: product.image }} />
         <span className="card-name">{product.name}</span>
         <span className="card-price">{formatEuro(product.price)}</span>
+        {product.badge && <span className="card-label">{copy.badges[product.badge]}</span>}
       </Link>
     </li>
   );
