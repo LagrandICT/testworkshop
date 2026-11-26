@@ -89,7 +89,7 @@
   category: functioneel
   severity: hoog
   focus: Winkelmandje en prijzen
-  poWish: WELKOM10 is de enige promotie.
+  poWish: WELKOM10 is de enige actie.
   repro:
     - Open de startpagina en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
     - Zet een Sokken Pad (€ 12,50), een Shirt Duin maat S (€ 24,95) en een Muts IJs (€ 19,99) in het winkelmandje.
@@ -131,7 +131,7 @@
   category: functioneel
   severity: hoog
   focus: Winkelmandje en prijzen
-  poWish: WELKOM10 is de enige promotie.
+  poWish: WELKOM10 is de enige actie.
   repro:
     - Open de startpagina en zet een Trui Heide in maat L (€ 59,95) in het winkelmandje.
     - Open het winkelmandje, vul de kortingscode WELKOM10 in en kies Afrekenen.
@@ -207,7 +207,7 @@
     - Meet hoe lang het duurt voordat Tent Horizon in de resultaten verschijnt.
     - Zoek ter vergelijking naar muts of naar wintertent.
   expected: De zoekresultaten verschijnen binnen een fractie van een seconde, ook voor tent.
-  actual: Zoeken naar een term die met tent begint (de eerste vier letters) duurt ongeveer 8 seconden en de pagina reageert in die tijd niet. Een term die tent alleen ergens in heeft, zoals wintertent, is direct klaar, net als muts. Met deze fout aan zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
+  actual: Zoeken naar een term die met tent begint duurt ongeveer 8 seconden en de pagina reageert in die tijd niet. Een term die tent ergens in bevat, zoals wintertent, is direct klaar, net als muts. Als deze fout aan staat, zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
 - id: B7
   set: reserve
   title: Price taken from the client

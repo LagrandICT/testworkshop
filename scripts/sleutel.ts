@@ -41,8 +41,8 @@ export async function basketRows(active: BugId[]) {
   const [correct, build] = await Promise.all([pricingFor([]), pricingFor(active)]);
   return EXAMPLE_BASKETS.map((b) => ({
     name: b.name,
-    juist: correct(b.lines, b.code, false),
-    build: build(b.lines, b.code, false),
+    juist: correct(b.kept ?? b.lines, b.code, false),
+    build: build(b.refusedUnless && !active.includes(b.refusedUnless as BugId) ? (b.kept ?? b.lines) : b.lines, b.code, false),
   }));
 }
 

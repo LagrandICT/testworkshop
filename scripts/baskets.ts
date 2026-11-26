@@ -1,6 +1,6 @@
 import type { CartLine } from '../src/server/types.ts';
 
-export interface ExampleBasket { name: string; lines: CartLine[]; code?: string }
+export interface ExampleBasket { name: string; lines: CartLine[]; code?: string; refusedUnless?: string; kept?: CartLine[] }
 
 export const EXAMPLE_BASKETS: ExampleBasket[] = [
   { name: '1× Shirt Duin', lines: [{ productId: 'shirt-duin', quantity: 1 }] },
@@ -36,6 +36,8 @@ export const EXAMPLE_BASKETS: ExampleBasket[] = [
   {
     name: 'D2 negatief',
     lines: [{ productId: 'tent-horizon', quantity: 1 }, { productId: 'slaapzak-noorderlicht', quantity: -1 }],
+    refusedUnless: 'D2',
+    kept: [{ productId: 'tent-horizon', quantity: 1 }, { productId: 'slaapzak-noorderlicht', quantity: 1 }],
   },
   { name: 'veel stuks', lines: [{ productId: 'muts-ijs', quantity: 6 }] },
 ];

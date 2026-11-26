@@ -23,7 +23,7 @@ describe('answer key', () => {
     const by = Object.fromEntries((await basketRows([])).map((r) => [r.name, r.juist]));
     expect(by['Verzending na korting'].total).toBe(5443);
     expect(by['D1 en M3 samen'].total).toBe(5836);
-    expect(by['D2 negatief'].subtotal).toBe(16000);
+    expect(by['D2 negatief'].subtotal).toBe(33800);
   });
 
   it('contains the build id, headings and the known artefacts', async () => {
@@ -47,6 +47,18 @@ describe('answer key', () => {
     expect(differing).toEqual(['Verzending na korting']);
     const r = rows.find((x) => x.name === 'Verzending na korting')!;
     expect([r.juist.total, r.build.total]).toEqual([5443, 4948]);
+  });
+
+  it('D2 shows correct 33800 against build 16000, and equal columns without D2', async () => {
+    const r = (await basketRows(['D2'])).find((x) => x.name === 'D2 negatief')!;
+    expect([r.juist.subtotal, r.build.subtotal]).toEqual([33800, 16000]);
+  });
+
+  it('every start bug with an example basket makes that basket differ from the correct one', async () => {
+    for (const b of EXAMPLE_BASKETS.filter((x) => x.refusedUnless)) {
+      const r = (await basketRows([b.refusedUnless as never])).find((x) => x.name === b.name)!;
+      expect(r.build).not.toEqual(r.juist);
+    }
   });
 
   it('D1 and M3 together: "D1 en M3 samen" shows correct 5836, build 4940', async () => {
