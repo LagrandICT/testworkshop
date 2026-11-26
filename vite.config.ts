@@ -2,12 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { defineFor, loadRegistry, resolveActive } from './scripts/flags.ts';
 
 const registry = loadRegistry();
 const active = resolveActive(process.env.BUGS ?? 'start', registry);
 const buildId = process.env.BUILD_ID ?? randomBytes(3).toString('hex');
 const builtAt = new Date().toISOString();
+const outDir = process.env.OUT_DIR ?? 'dist';
+const buildJson = outDir === 'dist' ? 'out/build.json' : `out/build-${basename(outDir)}.json`;
 
 export default defineConfig({
   base: './',
@@ -17,13 +20,13 @@ export default defineConfig({
       name: 'build-json',
       closeBundle() {
         mkdirSync('out', { recursive: true });
-        writeFileSync('out/build.json', JSON.stringify({ buildId, active, builtAt }, null, 2) + '\n');
+        writeFileSync(buildJson, JSON.stringify({ buildId, active, builtAt }, null, 2) + '\n');
       },
     },
   ],
   define: { ...defineFor(active, registry), __BUILD_ID__: JSON.stringify(buildId) },
   build: {
-    outDir: process.env.OUT_DIR ?? 'dist',
+    outDir,
     sourcemap: false,
     rollupOptions: {
       output: { manualChunks: (id: string) => (id.includes('node_modules') ? 'vendor' : undefined) },

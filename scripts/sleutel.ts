@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { formatEuro } from '../src/money.ts';
 import type { Totals } from '../src/server/types.ts';
@@ -73,12 +74,32 @@ export async function generateKey(info: BuildInfo, artefacts: string, registry: 
   ].join('\n\n');
 }
 
+export function distBuildId(dir: string): string | undefined {
+  const chunks = readdirSync(join(dir, 'assets')).filter((n) => n.endsWith('.js') && !n.startsWith('vendor-'));
+  for (const name of chunks) {
+    const m = /\.version\((["'`])([^"'`]+)\1\)/.exec(readFileSync(join(dir, 'assets', name), 'utf8'));
+    if (m) return m[2];
+  }
+  return undefined;
+}
+
+export function checkBuild(info: BuildInfo, dir: string): void {
+  const shown = distBuildId(dir);
+  if (shown !== info.buildId) throw new Error(`out/build.json has build ${info.buildId} but ${dir}/ shows ${shown ?? 'no build id'}; build again with npm run build`);
+}
+
 async function main(): Promise<void> {
   const info = JSON.parse(readFileSync('out/build.json', 'utf8')) as BuildInfo;
+  checkBuild(info, 'dist');
   const key = await generateKey(info, readFileSync('docs/bekende-artefacten.md', 'utf8'));
   mkdirSync('out', { recursive: true });
   writeFileSync('out/antwoordsleutel.md', key);
   console.log(`out/antwoordsleutel.md geschreven voor build ${info.buildId}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main().catch((e: Error) => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}

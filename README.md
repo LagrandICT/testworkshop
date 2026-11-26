@@ -19,7 +19,7 @@ Node.js and npm. Install once with `npm install`; the e2e tests also need a Play
 npx cross-env BUGS=start npm run build
 ```
 
-`BUGS` is `start` (the default for a build), `none` (a correct shop), `all`, or a comma-separated list of ids (`BUGS=S1,M3`). The build writes `dist/` and `out/build.json` with the build id and the active bugs. Vitest reads `BUGS` too, but defaults to `none`.
+`BUGS` is `start` (the default for a build), `none` (a correct shop), `all`, or a comma-separated list of ids (`BUGS=S1,M3`). The build writes `dist/` and `out/build.json` with the build id and the active bugs. A build into another folder (`OUT_DIR`, as the e2e runs and `verify-dist` do) writes `out/build-<folder>.json` instead, so it never touches the release's `out/build.json`. Vitest reads `BUGS` too, but defaults to `none`.
 
 ## Switch a bug
 
@@ -31,7 +31,7 @@ Edit `bugs/active.yaml` (a list of bug ids), then build again with the `start` p
 npm run sleutel
 ```
 
-This writes `out/antwoordsleutel.md` (Dutch, for the jury only) from the registry and the last build. It lists the active bugs and the build id, which must match the id in the footer of the shop.
+This writes `out/antwoordsleutel.md` (Dutch, for the jury only) from the registry and the last build. It lists the active bugs and the build id, which must match the id in the footer of the shop. It reads that footer id from `dist/` and stops with an error when it differs from `out/build.json`.
 
 ## Tests and verification
 

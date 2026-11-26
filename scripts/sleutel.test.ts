@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { EXAMPLE_BASKETS } from './baskets';
-import { basketRows, generateKey } from './sleutel';
+import { basketRows, checkBuild, distBuildId, generateKey } from './sleutel';
 
 const fixture = { buildId: 'abc123', active: [], builtAt: '2026-11-25T10:00:00.000Z' };
 const artefacts = readFileSync('docs/bekende-artefacten.md', 'utf8');
@@ -64,5 +66,26 @@ describe('answer key', () => {
   it('D1 and M3 together: "D1 en M3 samen" shows correct 5836, build 4940', async () => {
     const r = (await basketRows(['D1', 'M3'])).find((x) => x.name === 'D1 en M3 samen')!;
     expect([r.juist.total, r.build.total]).toEqual([5836, 4940]);
+  });
+});
+
+describe('build id of dist', () => {
+  const withChunk = (code: string): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'dist-'));
+    mkdirSync(join(dir, 'assets'));
+    writeFileSync(join(dir, 'assets', 'vendor-x.js'), 'version("nope")');
+    writeFileSync(join(dir, 'assets', 'index-x.js'), code);
+    return dir;
+  };
+
+  it('reads the footer id from the app chunk, also when it is not hex', () => {
+    expect(distBuildId(withChunk('children:m.version(`e1e1d7`)})'))).toBe('e1e1d7');
+    expect(distBuildId(withChunk('children:m.version("verify")})'))).toBe('verify');
+  });
+
+  it('fails when build.json and dist disagree or dist has no id', () => {
+    expect(() => checkBuild(fixture, withChunk('m.version(`abc123`)'))).not.toThrow();
+    expect(() => checkBuild(fixture, withChunk('m.version(`1c5403`)'))).toThrow(/abc123.*1c5403/);
+    expect(() => checkBuild(fixture, withChunk('no footer here'))).toThrow();
   });
 });

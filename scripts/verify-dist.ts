@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadRegistry } from './flags.ts';
@@ -69,43 +69,38 @@ function report(check: string, bug: string, file: string, ok: boolean, detail = 
 }
 
 function main(): void {
-  const buildJson = existsSync('out/build.json') ? readFileSync('out/build.json', 'utf8') : undefined;
-  try {
-    const none = build('none', 'none');
-    const again = build('none-again', 'none');
-    report('a', 'none', 'two builds of the same profile', same(none.files, again.files), 'two builds must be byte-identical');
-    const builds: { label: string; bugs: string; dir: string; files: Files }[] = [{ label: 'none', bugs: 'none', ...none }];
-    builds.push({ label: 'start', bugs: 'start', ...build('start', 'start') });
-    for (const id of IMPLEMENTED) {
-      const b = build(id, id);
-      builds.push({ label: id, bugs: id, ...b });
-      const differs = !same(none.files, b.files);
-      report('a', id, b.dir, differs, differs ? 'bundle differs from the none bundle' : 'bundle is byte-identical to the none bundle');
+  const none = build('none', 'none');
+  const again = build('none-again', 'none');
+  report('a', 'none', 'two builds of the same profile', same(none.files, again.files), 'two builds must be byte-identical');
+  const builds: { label: string; bugs: string; dir: string; files: Files }[] = [{ label: 'none', bugs: 'none', ...none }];
+  builds.push({ label: 'start', bugs: 'start', ...build('start', 'start') });
+  for (const id of IMPLEMENTED) {
+    const b = build(id, id);
+    builds.push({ label: id, bugs: id, ...b });
+    const differs = !same(none.files, b.files);
+    report('a', id, b.dir, differs, differs ? 'bundle differs from the none bundle' : 'bundle is byte-identical to the none bundle');
+  }
+  for (const b of builds.filter((x) => x.label === 'none' || x.label === 'start')) {
+    for (const [name, text] of b.files) {
+      if (!isAppChunk(name)) continue;
+      const hits = findRemnants(text);
+      report('b', b.label, `${b.dir}/${name}`, hits.length === 0, hits.length ? `remnant: ${hits[0].replace(/\s+/g, ' ')}` : '');
     }
-    for (const b of builds.filter((x) => x.label === 'none' || x.label === 'start')) {
-      for (const [name, text] of b.files) {
-        if (!isAppChunk(name)) continue;
-        const hits = findRemnants(text);
-        report('b', b.label, `${b.dir}/${name}`, hits.length === 0, hits.length ? `remnant: ${hits[0].replace(/\s+/g, ' ')}` : '');
+  }
+  const texts = registryTexts();
+  for (const b of builds) {
+    let clean = true;
+    for (const [name, text] of b.files) {
+      const found = [
+        ...(text.includes('__BUG_') ? ['__BUG_'] : []),
+        ...texts.filter((t) => text.includes(Buffer.from(t.text, 'utf8').toString('latin1'))).map((t) => `${t.source}: ${t.text}`),
+      ];
+      for (const f of found) {
+        clean = false;
+        report('c', b.label, `${b.dir}/${name}`, false, f);
       }
     }
-    const texts = registryTexts();
-    for (const b of builds) {
-      let clean = true;
-      for (const [name, text] of b.files) {
-        const found = [
-          ...(text.includes('__BUG_') ? ['__BUG_'] : []),
-          ...texts.filter((t) => text.includes(Buffer.from(t.text, 'utf8').toString('latin1'))).map((t) => `${t.source}: ${t.text}`),
-        ];
-        for (const f of found) {
-          clean = false;
-          report('c', b.label, `${b.dir}/${name}`, false, f);
-        }
-      }
-      if (clean) report('c', b.label, b.dir, true);
-    }
-  } finally {
-    if (buildJson !== undefined) writeFileSync('out/build.json', buildJson);
+    if (clean) report('c', b.label, b.dir, true);
   }
   if (failures.length) {
     console.error(`\nverify-dist failed: ${failures.length} problem(s)`);

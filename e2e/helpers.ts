@@ -4,7 +4,7 @@ import { initialStock } from '../src/server/catalogue.ts';
 import type { CartLine } from '../src/server/types.ts';
 
 export function buildId(): string {
-  return (JSON.parse(readFileSync('out/build.json', 'utf8')) as { buildId: string }).buildId;
+  return (JSON.parse(readFileSync(`out/build-${process.env.E2E_OUT_DIR ?? 'dist-e2e'}.json`, 'utf8')) as { buildId: string }).buildId;
 }
 
 export async function seedBasket(page: Page, lines: CartLine[], code?: string): Promise<void> {
