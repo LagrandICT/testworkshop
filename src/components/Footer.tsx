@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
+import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
 
 export function Footer() {
@@ -12,6 +13,7 @@ export function Footer() {
     event.preventDefault();
     if (!window.confirm(copy.resetConfirm)) return;
     await run(() => api.reset());
+    clearCheckout();
     navigate('/');
   }
 

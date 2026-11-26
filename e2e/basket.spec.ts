@@ -173,3 +173,13 @@ test('a refused quantity returns the field to the valid amount and keeps the mes
   await expect(input).toHaveValue('2');
   await expect(page.getByTestId('line-total')).toHaveText(formatEuro(2 * 1999));
 });
+
+test('a refused discount code message disappears when the code field changes', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'trui-heide', size: 'L', quantity: 1 }]);
+  const field = page.getByRole('textbox', { name: 'Kortingscode' });
+  await field.fill('NOPE');
+  await page.getByRole('button', { name: 'Toepassen' }).click();
+  await expect(page.getByText('Deze kortingscode is niet geldig')).toBeVisible();
+  await field.fill('WELKOM');
+  await expect(page.getByText('Deze kortingscode is niet geldig')).toHaveCount(0);
+});

@@ -150,3 +150,15 @@ test('starting the shop over clears the orders and the basket', async ({ page })
   await expect(page.getByTestId('order')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Winkelmandje.*0/ })).toBeVisible();
 });
+
+test('starting the shop over also forgets the delivery details', async ({ page }) => {
+  await toReview(page);
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('link', { name: 'Shop opnieuw beginnen' }).click();
+  await expect(page.getByRole('heading', { name: 'Alle producten' })).toBeVisible();
+  await addJasFjord(page);
+  await page.getByRole('link', { name: 'Afrekenen' }).click();
+  await expect(page.getByRole('heading', { name: 'Bezorging' })).toBeVisible();
+  await expect(page.getByLabel('Naam')).toHaveValue('');
+  await expect(page.getByLabel('Postcode')).toHaveValue('');
+});

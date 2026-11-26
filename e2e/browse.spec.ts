@@ -133,3 +133,15 @@ test('header links, size options and the footer link are at least 44 px tall at 
     expect(box?.height ?? 0, (await target.textContent()) ?? '').toBeGreaterThanOrEqual(44);
   }
 });
+
+test('product page messages disappear when the size changes', async ({ page }) => {
+  await page.goto('/#/product/jas-fjord');
+  await page.getByRole('button', { name: 'In winkelmandje' }).click();
+  await expect(page.getByText('Kies eerst een maat')).toBeVisible();
+  await page.getByRole('radio', { name: 'M', exact: true }).check();
+  await expect(page.getByText('Kies eerst een maat')).toHaveCount(0);
+  await page.getByRole('button', { name: 'In winkelmandje' }).click();
+  await expect(page.getByText('Toegevoegd')).toBeVisible();
+  await page.getByRole('radio', { name: 'L', exact: true }).check();
+  await expect(page.getByText('Toegevoegd')).toHaveCount(0);
+});

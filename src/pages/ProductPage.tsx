@@ -55,7 +55,10 @@ export function ProductPage() {
             <legend>{copy.sizeLegend}</legend>
             {product.sizes.map((s) => (
               <label key={s} className="size-option">
-                <input type="radio" name="size" value={s} checked={size === s} onChange={() => setSize(s)} />
+                <input type="radio" name="size" value={s} checked={size === s} onChange={() => {
+                    setSize(s);
+                    setFeedback(undefined);
+                  }} />
                 <span>{s}</span>
               </label>
             ))}

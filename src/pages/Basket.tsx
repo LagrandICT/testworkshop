@@ -92,7 +92,10 @@ export function Basket() {
           <form className="code-form" onSubmit={(e) => void applyCode(e)}>
             <label htmlFor="code">{copy.discountCode}</label>
             <div className="code-row">
-              <input id="code" type="text" autoComplete="off" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} />
+              <input id="code" type="text" autoComplete="off" value={codeInput} onChange={(e) => {
+                  setCodeInput(e.target.value);
+                  setCodeMessage(undefined);
+                }} />
               <button type="submit">{copy.applyCode}</button>
             </div>
             {codeMessage && (
