@@ -27,7 +27,7 @@ describe('isDeliveryDay', () => {
     expect(isDeliveryDay('2027-03-10', now)).toBe(true);
   });
 
-  it('refuses a Sunday', () => {
+  it('refuses a Sunday @B2', () => {
     expect(isDeliveryDay('2027-03-07', now)).toBe(false);
     expect(isDeliveryDay('2027-03-14', now)).toBe(false);
   });

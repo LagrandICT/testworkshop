@@ -28,5 +28,5 @@ export function isDeliveryDay(isoDate: string, nowMs: number): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
   const day = dayNumber(isoDate);
   if (Number.isNaN(day) || isoOf(day) !== isoDate) return false;
-  return !isSunday(day) && isoDate >= earliestDelivery(nowMs);
+  return (__BUG_B2__ || !isSunday(day)) && isoDate >= earliestDelivery(nowMs);
 }

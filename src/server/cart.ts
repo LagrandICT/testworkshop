@@ -13,7 +13,7 @@ function limitMessage(state: ServerState, key: string, quantity: number): string
   if (quantity > MAX_QUANTITY) return copy.quantityMax;
   const stock = state.stock[key] ?? 0;
   if (stock <= 0) return copy.soldOut;
-  if (quantity > stock) return copy.stockLeft(stock);
+  if (quantity > stock && !__BUG_B4__) return copy.stockLeft(stock);
   return undefined;
 }
 
@@ -65,7 +65,7 @@ export function applyCode(input: string): Result {
   const code = input.trim().toUpperCase();
   if (code !== DISCOUNT_CODE) return refuse(copy.codeInvalid);
   const { state } = readState();
-  if (state.codeUsed) return refuse(copy.codeUsed);
+  if (state.codeUsed && !__BUG_B1__) return refuse(copy.codeUsed);
   state.cart.code = code;
   writeState(state);
   return ok;

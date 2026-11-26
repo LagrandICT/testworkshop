@@ -12,7 +12,7 @@ const FAR_SUNDAY = '2030-01-06';
 const details = (over: Partial<DeliveryDetails> = {}): DeliveryDetails => ({
   name: 'Sanne de Vries',
   street: 'Dorpsstraat 1',
-  postcode: '1234ab',
+  postcode: '1234AB',
   city: 'Zwolle',
   email: 'sanne@example.nl',
   deliveryDate: earliestDelivery(Date.now()),
@@ -55,7 +55,7 @@ describe('startCheckout', () => {
     expect(readState().state.orders).toHaveLength(0);
   });
 
-  it('refuses a Sunday as delivery date', () => {
+  it('refuses a Sunday as delivery date @B2', () => {
     addToCart('shirt-duin', 'M');
     const r = startCheckout(details({ deliveryDate: FAR_SUNDAY }));
     expect(r.ok).toBe(false);

@@ -127,44 +127,59 @@
   actual: De melding is Betaling geannuleerd, maar de bestelling staat als Betaald en gaat daarna door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
 - id: B1
   set: reserve
-  title: Discount code usable twice
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: De kortingscode WELKOM10 is een tweede keer te gebruiken
+  category: functioneel
+  severity: hoog
+  focus: Winkelmandje en prijzen
+  poWish: WELKOM10 is de enige promotie.
+  repro:
+    - Open de startpagina en zet een Trui Heide in maat L (€ 59,95) in het winkelmandje.
+    - Open het winkelmandje, vul de kortingscode WELKOM10 in en kies Afrekenen.
+    - Vul de bezorggegevens in, kies Verder naar betalen, Betalen en bij de Oefenbank Betaling gelukt.
+    - Ga terug naar de winkel en zet opnieuw een Trui Heide in maat L in het winkelmandje.
+    - Open het winkelmandje en vul opnieuw de kortingscode WELKOM10 in.
+  expected: De code wordt geweigerd met de melding dat je de code al hebt gebruikt. Het subtotaal is € 59,95, zonder korting.
+  actual: De code wordt geaccepteerd en geeft opnieuw € 6,00 korting. Het totaal is € 53,95 in plaats van € 59,95.
 - id: B2
   set: reserve
-  title: Sunday delivery
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Op zondag bezorgen is te kiezen
+  category: functioneel
+  severity: middel
+  focus: Afrekenen en betalen
+  poWish: Bezorgen kan van maandag tot en met zaterdag.
+  repro:
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje en kies Afrekenen.
+    - Vul de bezorggegevens in en kies bij Bezorgdatum een zondag, bijvoorbeeld de eerstvolgende zondag.
+    - Kies Verder naar betalen.
+  expected: De bezorgdatum wordt geweigerd, want er wordt niet op zondag bezorgd. De hint zegt maandag tot en met zaterdag.
+  actual: De zondag wordt geaccepteerd en je gaat door naar betalen. De bestelling krijgt een bezorgdatum op een zondag.
 - id: B3
   set: reserve
-  title: BTW rounded per line
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: De btw wijkt een cent af van 21/121 van het totaal
+  category: functioneel
+  severity: laag
+  focus: Winkelmandje en prijzen
+  poWish: Prijzen zijn inclusief 21% btw.
+  repro:
+    - Open de startpagina en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
+    - Zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
+    - Open het winkelmandje en lees het totaal en de regel waarvan btw af.
+  expected: Het totaal is € 98,95 en de btw is € 17,17 (21/121 van het totaal, op hele centen afgerond).
+  actual: Het totaal is € 98,95 maar de btw is € 17,18. De btw wordt per regel afgerond en daarna opgeteld, en komt bij sommige mandjes een cent hoger of lager uit.
 - id: B4
   set: reserve
-  title: Stock exceeded
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Meer bestellen dan er op voorraad is
+  category: functioneel
+  severity: hoog
+  focus: Afrekenen en betalen
+  repro:
+    - Open de startpagina en zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
+    - Open het winkelmandje, vul bij Lamp Lichtpunt als aantal 5 in en druk op Enter.
+    - Kies Afrekenen, vul de bezorggegevens in en kies Verder naar betalen.
+    - Kies Betalen en bij de Oefenbank Betaling gelukt.
+  expected: Het aantal 5 wordt geweigerd met de melding Nog 3 op voorraad. Het aantal blijft 1.
+  actual: Het aantal 5 wordt geaccepteerd (regeltotaal € 174,95), ook als je het stuk voor stuk toevoegt. De betaling lukt en de bestelling staat als Betaald, terwijl er maar 3 lampen op voorraad waren.
 - id: B5
   set: reserve
   title: Double order via back button
@@ -197,11 +212,14 @@
   actual: ''
 - id: B8
   set: reserve
-  title: Postcode validation
-  category: ''
-  severity: ''
-  focus: ''
-  poWish: ''
-  repro: []
-  expected: ''
-  actual: ''
+  title: Postcodecontrole weigert kleine letters en laat 0 toe
+  category: functioneel
+  severity: middel
+  focus: Afrekenen en betalen
+  repro:
+    - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
+    - Open het winkelmandje en kies Afrekenen.
+    - Vul bij Postcode 1234ab in en vul de overige gegevens in. Kies Verder naar betalen.
+    - Vul bij Postcode 0123 AB in en kies opnieuw Verder naar betalen.
+  expected: 1234ab wordt geaccepteerd en als 1234 AB opgeslagen. 0123 AB wordt geweigerd, want een Nederlandse postcode begint niet met een 0.
+  actual: 1234ab wordt geweigerd met de melding over een geldige postcode. 0123 AB wordt geaccepteerd.

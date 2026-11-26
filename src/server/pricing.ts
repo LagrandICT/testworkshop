@@ -18,11 +18,13 @@ export function priceBasket(lines: CartLine[], code: string | undefined, codeUse
     const bought = priced.filter((l) => l.quantity > 0);
     if (bought.reduce((sum, l) => sum + l.quantity, 0) >= 4) subtotal -= Math.min(...bought.map((l) => l.unitPrice));
   }
-  const discount = code === DISCOUNT_CODE && !codeUsed && subtotal > 0 ? Math.floor((subtotal * 10 + 50) / 100) : 0;
+  const discount = code === DISCOUNT_CODE && (__BUG_B1__ || !codeUsed) && subtotal > 0 ? Math.floor((subtotal * 10 + 50) / 100) : 0;
   const goodsTotal = subtotal - discount;
   const shippingBasis = __BUG_M3__ ? subtotal : goodsTotal;
   const shipping = goodsTotal === 0 || shippingBasis >= FREE_SHIPPING_FROM ? 0 : SHIPPING;
   const total = goodsTotal + shipping;
-  const vat = Math.round((total * 21) / 121);
+  const vat = __BUG_B3__
+    ? priced.reduce((sum, l) => sum + Math.round((l.lineTotal * 21) / 121), 0) - Math.round((discount * 21) / 121) + Math.round((shipping * 21) / 121)
+    : Math.round((total * 21) / 121);
   return { lines: priced, subtotal, discount, goodsTotal, shipping, total, vat, units };
 }
