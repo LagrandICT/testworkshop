@@ -7,9 +7,20 @@ import { copy } from '../copy.ts';
 import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
 import { variantKey } from '../server/types.ts';
-import type { Product, Size } from '../server/types.ts';
+import type { Product, Review, Size } from '../server/types.ts';
 
 type Feedback = { kind: 'added' } | { kind: 'refused'; message: string };
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="stars">
+      <span aria-hidden="true">{'★'.repeat(rating) + '☆'.repeat(5 - rating)}</span>
+      <span className="visually-hidden">{copy.stars(rating)}</span>
+    </span>
+  );
+}
+
+const average = (reviews: Review[]): string => (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1).replace('.', ',');
 
 export function ProductPage() {
   const { id = '' } = useParams();
@@ -58,44 +69,88 @@ export function ProductPage() {
   const soldOut = chosen !== undefined && (stock[chosen] ?? 0) <= 0;
 
   return (
-    <article className="product">
-      <div className="product-image" dangerouslySetInnerHTML={{ __html: product.image }} />
-      <div className="product-info">
-        <p className="crumb">{product.category}</p>
-        <h1>{product.name}</h1>
-        <p>{product.description}</p>
-        <p className="price">
-          {formatEuro(product.price)} <span className="muted">{copy.inclVat}</span>
-        </p>
-        {product.sizes && (
-          <fieldset className="sizes">
-            <legend>{copy.sizeLegend}</legend>
-            {product.sizes.map((s) => (
-              <label key={s} className="size-option">
-                <input type="radio" name="size" value={s} checked={size === s} onChange={() => {
-                    setSize(s);
-                    setFeedback(undefined);
-                  }} />
-                <span>{s}</span>
-              </label>
+    <article className="product-page">
+      <div className="product">
+        <div className="product-image" dangerouslySetInnerHTML={{ __html: product.image }} />
+        <div className="product-info">
+          <p className="crumb">{product.category}</p>
+          <h1>{product.name}</h1>
+          <p>{product.description}</p>
+          <p className="price">
+            {formatEuro(product.price)} <span className="muted">{copy.inclVat}</span>
+          </p>
+          {product.sizes && (
+            <fieldset className="sizes">
+              <legend>{copy.sizeLegend}</legend>
+              {product.sizes.map((s) => (
+                <label key={s} className="size-option">
+                  <input type="radio" name="size" value={s} checked={size === s} onChange={() => {
+                      setSize(s);
+                      setFeedback(undefined);
+                    }} />
+                  <span>{s}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {soldOut && (
+            <p className="notice notice-error" role="status">
+              {copy.soldOut}
+            </p>
+          )}
+          <button type="button" className="primary" disabled={soldOut} aria-disabled={busy || undefined} onClick={() => void add()}>
+            {copy.addToBasket}
+          </button>
+          {busy && <span className="busy">{copy.checking}</span>}
+          {feedback?.kind === 'added' && (
+            <p className="notice notice-info" role="status">
+              {copy.added} <Link to="/mandje">{copy.viewBasket}</Link>
+            </p>
+          )}
+          {feedback?.kind === 'refused' && <Notice kind="error">{feedback.message}</Notice>}
+          <section aria-labelledby="features-title" className="features-block">
+            <h2 id="features-title">{copy.featuresTitle}</h2>
+            <ul className="features">
+              {product.features.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div className="product-more">
+        <section aria-labelledby="specs-title" className="panel">
+          <h2 id="specs-title">{copy.specsTitle}</h2>
+          <dl className="specs">
+            <div>
+              <dt>{copy.specMaterial}</dt>
+              <dd>{product.specs.material}</dd>
+            </div>
+            <div>
+              <dt>{copy.specWeight}</dt>
+              <dd>{product.specs.weight}</dd>
+            </div>
+            {product.sizes && (
+              <div>
+                <dt>{copy.specFit}</dt>
+                <dd>{copy.fitNormal}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+        <section aria-labelledby="reviews-title" className="panel">
+          <h2 id="reviews-title">{copy.reviewsTitle}</h2>
+          <p className="muted">{copy.reviewsAverage(average(product.reviews), product.reviews.length)}</p>
+          <ul className="reviews">
+            {product.reviews.map((r) => (
+              <li key={r.name} className="review">
+                <Stars rating={r.rating} />
+                <p>{r.text}</p>
+                <p className="reviewer">{r.name}</p>
+              </li>
             ))}
-          </fieldset>
-        )}
-        {soldOut && (
-          <p className="notice notice-error" role="status">
-            {copy.soldOut}
-          </p>
-        )}
-        <button type="button" className="primary" disabled={soldOut} aria-disabled={busy || undefined} onClick={() => void add()}>
-          {copy.addToBasket}
-        </button>
-        {busy && <span className="busy">{copy.checking}</span>}
-        {feedback?.kind === 'added' && (
-          <p className="notice notice-info" role="status">
-            {copy.added} <Link to="/mandje">{copy.viewBasket}</Link>
-          </p>
-        )}
-        {feedback?.kind === 'refused' && <Notice kind="error">{feedback.message}</Notice>}
+          </ul>
+        </section>
       </div>
     </article>
   );

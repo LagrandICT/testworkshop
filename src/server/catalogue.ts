@@ -1,3 +1,4 @@
+import { DETAILS } from './details.ts';
 import { illustration } from './illustrations.ts';
 import { variantKey } from './types.ts';
 import type { Category, Product, Size } from './types.ts';
@@ -5,7 +6,7 @@ import type { Category, Product, Size } from './types.ts';
 export const CLOTHING_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 function make(id: string, name: string, category: Category, price: number, description: string, colour: string, sized = false): Product {
-  const product: Product = { id, name, category, description, price, image: illustration(id, colour) };
+  const product: Product = { id, name, category, description, price, image: illustration(id, colour), ...DETAILS[id] };
   if (sized) product.sizes = [...CLOTHING_SIZES];
   return product;
 }
