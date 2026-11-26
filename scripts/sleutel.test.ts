@@ -43,6 +43,12 @@ describe('answer key', () => {
     expect(key).toContain('(nog in te vullen)');
   });
 
+  it('shows the jury note of a bug when the registry has one', async () => {
+    const key = await generateKey({ ...fixture, active: ['S2', 'D3'] }, artefacts);
+    expect(key.match(/Opmerking voor de jury/g)).toHaveLength(2);
+    expect(key).toContain('Met het toetsenbord (Tab)');
+  });
+
   it('M3 differs only for "Verzending na korting": correct total 5443, build 4948', async () => {
     const rows = await basketRows(['M3']);
     const differing = rows.filter((r) => r.build.total !== r.juist.total).map((r) => r.name);

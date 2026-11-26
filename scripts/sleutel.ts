@@ -35,6 +35,7 @@ function bugSection(b: BugEntry): string {
     field('Stappen om te reproduceren', b.repro),
     field('Verwacht', b.expected),
     field('Werkelijk', b.actual),
+    ...(b.note ? [field('Opmerking voor de jury', b.note)] : []),
   ].join('\n');
 }
 

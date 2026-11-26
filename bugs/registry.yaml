@@ -27,6 +27,7 @@
     - Probeer met scrollen de knop in beeld te krijgen.
   expected: De knop Afrekenen staat binnen het scherm en is te bereiken, ook op 360 pixels breed.
   actual: Onder de 400 pixels breed staat het overzicht met de knop Afrekenen rechts buiten beeld en is de pagina niet zijwaarts te scrollen, dus met aanraken of scrollen komt de knop niet in beeld. Vanaf 400 pixels breed werkt het mandje zoals bedoeld.
+  note: Met het toetsenbord (Tab) is de knop Afrekenen op 360 pixels breed wel te bereiken, omdat de container meescrolt. Aanraken en scrollen komen er niet. Een team dat meldt dat het met het toetsenbord bereikbaar is, heeft daarin gelijk en scoort S2 nog steeds als het ook het probleem met aanraken en scrollen meldt.
 - id: M1
   set: start
   title: Eén jas in maat XL komt niet in het winkelmandje
@@ -46,7 +47,7 @@
   category: functioneel
   severity: middel
   focus: Winkelmandje en prijzen
-  poWish: Het maximum is 99 stuks per product.
+  poWish: Maximaal 99 stuks per product en maat.
   repro:
     - Open de startpagina en zet een Muts IJs (€ 19,99) in het winkelmandje.
     - Open het winkelmandje, vul bij Muts IJs als aantal 99 in en druk op Enter.
@@ -125,6 +126,7 @@
     - Ververs de pagina en open Mijn bestellingen en het winkelmandje.
   expected: De melding is Betaling geannuleerd, de bestelling staat als Geannuleerd in Mijn bestellingen en de jas staat nog in het winkelmandje.
   actual: De melding is Betaling geannuleerd, maar na verversen toont de pagina Bedankt voor je bestelling en staat de bestelling als Betaald in Mijn bestellingen. Daarna gaat de status door naar Verzonden. Het winkelmandje is leeg, de voorraad is verlaagd en een eventueel gebruikte kortingscode is verbruikt.
+  note: Dat verversen Bedankt voor je bestelling toont, geldt als B5 uit staat. Staat B5 aan, dan toont verversen van een betaalde bestelling de bankknoppen opnieuw.
 - id: B1
   set: reserve
   title: De kortingscode WELKOM10 is een tweede keer te gebruiken
@@ -146,7 +148,7 @@
   category: functioneel
   severity: middel
   focus: Afrekenen en betalen
-  poWish: Bezorgen kan van maandag tot en met zaterdag.
+  poWish: Bezorgen van maandag tot en met zaterdag, op zijn vroegst morgen.
   repro:
     - Open de startpagina en zet een Jas Fjord in maat M in het winkelmandje.
     - Open het winkelmandje en kies Afrekenen.
@@ -197,7 +199,7 @@
   actual: Terug brengt de klant weer bij de Oefenbank. Een tweede Betaling gelukt maakt een tweede betaalde bestelling aan, zodat Mijn bestellingen twee bestellingen van € 129,00 toont.
 - id: B6
   set: reserve
-  title: Zoeken naar een term die met tent begint duurt erg lang
+  title: Zoeken naar een term met tent erin duurt erg lang
   category: niet-functioneel
   severity: middel
   focus: Mobiel gebruik en toegankelijkheid
@@ -205,9 +207,9 @@
     - Open de startpagina.
     - Typ tent in het zoekveld en kies Zoek.
     - Meet hoe lang het duurt voordat Tent Horizon in de resultaten verschijnt.
-    - Zoek ter vergelijking naar muts of naar wintertent.
+    - Zoek ook naar wintertent en naar tenten en meet de tijd, en zoek ter vergelijking naar muts.
   expected: De zoekresultaten verschijnen binnen een fractie van een seconde, ook voor tent.
-  actual: Zoeken naar een term die met tent begint duurt ongeveer 8 seconden en de pagina reageert in die tijd niet. Een term die tent ergens in bevat, zoals wintertent, is direct klaar, net als muts. Als deze fout aan staat, zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
+  actual: Zoeken naar een term met tent erin, zoals tent, wintertent of tenten, duurt ongeveer 8 seconden en de pagina reageert in die tijd niet; bij wintertent en tenten verschijnt daarna de melding dat er niets is gevonden. Muts is direct klaar. Als deze fout aan staat, zijn ook andere veelvoorkomende termen met veel treffers trager, ongeveer 1 tot 1,7 seconde (stoel, warm, een, slaapzak, shirt, trui); dat heeft dezelfde oorzaak en telt de jury mee onder B6.
 - id: B7
   set: reserve
   title: Price taken from the client

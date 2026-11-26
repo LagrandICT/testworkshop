@@ -16,6 +16,7 @@ export interface BugEntry {
   repro: string[];
   expected: string;
   actual: string;
+  note?: string;
 }
 
 export function loadRegistry(path = 'bugs/registry.yaml'): BugEntry[] {
