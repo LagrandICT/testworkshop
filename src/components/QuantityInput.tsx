@@ -7,19 +7,30 @@ export function QuantityInput({ label, value, onCommit }: Props) {
   const id = useId();
   const [draft, setDraft] = useState(String(value));
   const [message, setMessage] = useState<string>();
+  const [commits, setCommits] = useState(0);
   const field = useRef<HTMLInputElement>(null);
+  const typed = useRef(draft);
+  const resync = useRef(false);
 
   useEffect(() => {
-    if (document.activeElement !== field.current) setDraft(String(value));
-  }, [value]);
+    if (resync.current || document.activeElement !== field.current) setDraft(String(value));
+  }, [value, commits]);
+
+  function edit(text: string): void {
+    typed.current = text;
+    resync.current = false;
+    setDraft(text);
+    setMessage(undefined);
+  }
 
   async function commit(): Promise<void> {
-    if (draft === String(value)) {
-      setMessage(undefined);
-      return;
-    }
-    const result = await onCommit(draft);
+    if (draft === String(value)) return;
+    const sent = draft;
+    const result = await onCommit(sent);
     setMessage(result.ok ? undefined : result.message);
+    if (typed.current !== sent) return;
+    resync.current = true;
+    setCommits((n) => n + 1);
   }
 
   return (
@@ -34,7 +45,7 @@ export function QuantityInput({ label, value, onCommit }: Props) {
         value={draft}
         aria-invalid={message ? true : undefined}
         aria-describedby={message ? `${id}-message` : undefined}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => edit(e.target.value)}
         onBlur={() => void commit()}
         onKeyDown={(e) => {
           if (e.key === 'Enter') void commit();

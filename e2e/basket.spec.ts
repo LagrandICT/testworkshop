@@ -151,8 +151,25 @@ test('@M2 @D1 a quantity of 99 is accepted and 100 is refused', async ({ page })
   await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(99 * 1999));
   await expect(page.getByRole('link', { name: /Winkelmandje.*99/ })).toBeVisible();
   await expect(page.getByText(copy.quantityMax)).toHaveCount(0);
+  await expect(input).toHaveValue('99');
   await input.fill('100');
   await input.press('Enter');
   await expect(page.getByText(copy.quantityMax)).toBeVisible();
   await expect(page.getByTestId('summary-subtotal')).toContainText(formatEuro(99 * 1999));
+  await expect(input).toHaveValue('99');
+  await input.blur();
+  await expect(page.getByText(copy.quantityMax)).toBeVisible();
+});
+
+test('a refused quantity returns the field to the valid amount and keeps the message', async ({ page }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 2 }]);
+  const input = page.getByRole('textbox', { name: /Aantal/ });
+  await input.fill('abc');
+  await input.press('Enter');
+  await expect(page.getByText(copy.quantityInvalid)).toBeVisible();
+  await expect(input).toHaveValue('2');
+  await input.blur();
+  await expect(page.getByText(copy.quantityInvalid)).toBeVisible();
+  await expect(input).toHaveValue('2');
+  await expect(page.getByTestId('line-total')).toHaveText(formatEuro(2 * 1999));
 });
