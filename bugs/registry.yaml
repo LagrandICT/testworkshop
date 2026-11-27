@@ -142,6 +142,7 @@
     - Open het winkelmandje en vul opnieuw de kortingscode WELKOM10 in.
   expected: De code wordt geweigerd met de melding dat je de code al hebt gebruikt. Het subtotaal is € 59,95, zonder korting.
   actual: De code wordt geaccepteerd en geeft opnieuw € 6,00 korting. Het totaal is € 53,95 in plaats van € 59,95.
+  note: Een team dat WELKOM10 in build 1 heeft gebruikt, kan de code in build 2 opnieuw gebruiken. Dat is B1 en geen bekend gevolg van de wissel tussen de builds.
 - id: B2
   set: reserve
   title: Op zondag bezorgen is te kiezen
