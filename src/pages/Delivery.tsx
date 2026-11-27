@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { writeCheckout, readCheckout } from '../checkout-store.ts';
@@ -35,7 +35,14 @@ export function Delivery() {
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [focusTick, setFocusTick] = useState(0);
   usePageTitle(copy.deliveryTitle);
+
+  useEffect(() => {
+    if (focusTick === 0) return;
+    const first = [...FIELDS.map((f) => f.name), 'deliveryDate' as const].find((name) => errors[name]);
+    if (first) document.getElementById(`field-${first}`)?.focus();
+  }, [focusTick]);
 
   if (!cart && failed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!cart) return <p>{copy.loading}</p>;
@@ -62,6 +69,7 @@ export function Delivery() {
     }
     setErrors(result.errors);
     setMessage(result.message);
+    setFocusTick((n) => n + 1);
   }
 
   const set = (name: keyof DeliveryDetails, value: string): void => setValues((v) => ({ ...v, [name]: value }));

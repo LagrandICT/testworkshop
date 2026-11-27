@@ -47,7 +47,7 @@ export function setQuantity(key: string, input: string): Result {
   const { state } = readState();
   const quantity = __BUG_M2__ ? clampBulk(state, key, requested) : requested;
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
-  if (!line) return refuse(copy.unknownProduct);
+  if (!line) return refuse(copy.lineGone);
   const message = limitMessage(state, key, quantity);
   if (message) return refuse(message);
   line.quantity = quantity;
@@ -62,10 +62,12 @@ export function stockOf(productId: string): Record<string, number> {
   return Object.fromEntries(keys.map((key) => [key, state.stock[key] ?? 0]));
 }
 
-export function removeLine(key: string): void {
+export function removeLine(key: string): Result {
   const { state } = readState();
+  if (!state.cart.lines.some((l) => variantKey(l.productId, l.size) === key)) return refuse(copy.lineGone);
   state.cart.lines = state.cart.lines.filter((l) => variantKey(l.productId, l.size) !== key);
   writeState(state);
+  return ok;
 }
 
 export function applyCode(input: string): Result {

@@ -188,3 +188,13 @@ describe('http router', () => {
     expect(send('GET', 'zoeken?q=mok')).toEqual({ status: 500, body: { ok: false, message: copy.serverError } });
   });
 });
+
+describe('http router gaps', () => {
+  it('answers 404 for the stock of an unknown product', () => {
+    expect(send('GET', 'voorraad/bestaat-niet').status).toBe(404);
+  });
+
+  it('answers 422 for removing a line that is not in the basket', () => {
+    expect(send('DELETE', 'mandje/regels/mok-kampvuur')).toEqual({ status: 422, body: { ok: false, message: copy.lineGone } });
+  });
+});

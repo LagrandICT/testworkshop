@@ -1,7 +1,7 @@
 import { copy } from '../copy.ts';
 import { now } from './clock.ts';
 import { formatDay } from '../dates.ts';
-import { earliestDelivery, isDeliveryDay } from './delivery.ts';
+import { earliestDelivery, isDeliveryDay, isRealDate } from './delivery.ts';
 import { normalisePostcode } from './postcode.ts';
 import { priceBasket, priceLines, withCataloguePrice } from './pricing.ts';
 import { readState, resetState, writeState } from './store.ts';
@@ -29,7 +29,7 @@ function validate(d: DeliveryDetails, nowMs: number): { errors: FieldErrors; pos
   if (!errors.email && !validEmail(d.email.trim())) errors.email = copy.emailInvalid;
   const date = d.deliveryDate.trim();
   const earliest = earliestDelivery(nowMs);
-  if (!errors.deliveryDate && /^\d{4}-\d{2}-\d{2}$/.test(date) && date < earliest) errors.deliveryDate = copy.deliveryDateTooEarly(formatDay(earliest));
+  if (!errors.deliveryDate && isRealDate(date) && date < earliest) errors.deliveryDate = copy.deliveryDateTooEarly(formatDay(earliest));
   if (!errors.deliveryDate && !isDeliveryDay(date, nowMs)) errors.deliveryDate = copy.deliveryDateInvalid;
   return { errors, postcode };
 }
@@ -103,6 +103,16 @@ function reissue(state: ServerState, orderId: string, outcome: Outcome): string 
   return again.id;
 }
 
+function removeOrdered(state: ServerState, order: Order): void {
+  for (const ordered of order.lines) {
+    const key = variantKey(ordered.productId, ordered.size);
+    const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);
+    if (line) line.quantity -= ordered.quantity;
+  }
+  state.cart.lines = state.cart.lines.filter((l) => l.quantity > 0);
+  delete state.cart.code;
+}
+
 export function completePayment(orderId: string, outcome: Outcome): { outcome: Outcome; order: Order } {
   const { state } = readState();
   if (__BUG_B5__) orderId = reissue(state, orderId, outcome);
@@ -116,7 +126,7 @@ export function completePayment(orderId: string, outcome: Outcome): { outcome: O
       const key = variantKey(line.productId, line.size);
       state.stock[key] = Math.max(0, (state.stock[key] ?? 0) - line.quantity);
     }
-    state.cart = { lines: [] };
+    removeOrdered(state, order);
     if (order.totals.discount > 0) state.codeUsed = true;
   } else {
     order.status = outcome === 'geannuleerd' ? 'geannuleerd' : 'mislukt';

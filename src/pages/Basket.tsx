@@ -21,6 +21,7 @@ export function Basket() {
   const [applying, setApplying] = useState(false);
   const [catalogueFailed, setCatalogueFailed] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
+  const [lineMessage, setLineMessage] = useState<string>();
   const applyingNow = useRef(false);
   usePageTitle(copy.basketTitle);
 
@@ -31,11 +32,15 @@ export function Basket() {
 
   const guarded = (action: () => Promise<void>): void => {
     setActionFailed(false);
+    setLineMessage(undefined);
     action().catch(() => setActionFailed(true));
   };
   const changeQuantity = (key: string, input: string): Promise<Result> =>
     run(() => api.setQuantity(key, input)).catch(() => ({ ok: false as const, message: copy.apiFailed }));
-  const removeLine = (key: string): void => guarded(() => run(() => api.remove(key)));
+  const removeLine = (key: string): void => guarded(async () => {
+    const result = await run(() => api.remove(key));
+    if (!result.ok) setLineMessage(result.message);
+  });
   const removeCode = (): void => guarded(() => run(() => api.removeCode()));
 
   async function applyCode(event: FormEvent): Promise<void> {
@@ -77,6 +82,7 @@ export function Basket() {
     <section>
       <h1>{copy.basketTitle}</h1>
       {actionFailed && <Notice kind="error">{copy.apiFailed}</Notice>}
+      {lineMessage && <Notice kind="error">{lineMessage}</Notice>}
       <div className="basket-layout" {...(__BUG_S2__ && compact ? { style: { display: 'flex', overflow: 'hidden' } } : null)}>
         <ul className="lines" {...(__BUG_S2__ && compact ? { style: { flex: '0 0 100%' } } : null)}>
           {cart.lines.map((line) => {

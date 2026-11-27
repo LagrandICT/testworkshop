@@ -24,9 +24,14 @@ export function earliestDelivery(nowMs: number): string {
   return isoOf(day);
 }
 
-export function isDeliveryDay(isoDate: string, nowMs: number): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return false;
+export function isRealDate(isoDate: string): boolean {
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(isoDate)) return false;
   const day = dayNumber(isoDate);
-  if (Number.isNaN(day) || isoOf(day) !== isoDate) return false;
+  return !Number.isNaN(day) && isoOf(day) === isoDate;
+}
+
+export function isDeliveryDay(isoDate: string, nowMs: number): boolean {
+  if (!isRealDate(isoDate)) return false;
+  const day = dayNumber(isoDate);
   return (__BUG_B2__ || !isSunday(day)) && isoDate >= earliestDelivery(nowMs);
 }

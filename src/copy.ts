@@ -7,6 +7,7 @@ export const copy = {
   stockLeft: (n: number): string => `Nog ${n} op voorraad`,
   sizeRequired: 'Kies eerst een maat',
   unknownProduct: 'Dit product bestaat niet',
+  lineGone: 'Dit artikel staat niet meer in je winkelmandje',
   codeInvalid: 'Deze kortingscode is niet geldig',
   codeUsed: 'Deze kortingscode heb je al gebruikt',
   basketEmpty: 'Je winkelmandje is leeg',

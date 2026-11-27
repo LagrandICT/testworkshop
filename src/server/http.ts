@@ -77,10 +77,13 @@ const routes: Route[] = [
     const { lines, code } = state.cart;
     return json(200, { lines, code, totals: priceBasket(lines, code, state.codeUsed), recovered });
   } },
-  { method: 'GET', pattern: /^voorraad\/([^/]+)$/, run: ([id]) => json(200, cart.stockOf(id)) },
+  { method: 'GET', pattern: /^voorraad\/([^/]+)$/, run: ([id]) => (products.some((p) => p.id === id) ? json(200, cart.stockOf(id)) : notFound()) },
   { method: 'POST', pattern: /^mandje\/regels$/, run: (_p, req) => addRoute(req) },
   { method: 'PUT', pattern: /^mandje\/regels\/([^/]+)$/, run: ([key], req) => withInput(req, (input) => cart.setQuantity(key, input)) },
-  { method: 'DELETE', pattern: /^mandje\/regels\/([^/]+)$/, run: ([key]) => { cart.removeLine(key); return noContent(); } },
+  { method: 'DELETE', pattern: /^mandje\/regels\/([^/]+)$/, run: ([key]) => {
+    const result = cart.removeLine(key);
+    return result.ok ? noContent() : fromResult(result);
+  } },
   { method: 'PUT', pattern: /^mandje\/kortingscode$/, run: (_p, req) => withInput(req, (input) => cart.applyCode(input)) },
   { method: 'DELETE', pattern: /^mandje\/kortingscode$/, run: () => { cart.removeCode(); return noContent(); } },
   { method: 'POST', pattern: /^bezorging\/controle$/, run: (_p, req) => {

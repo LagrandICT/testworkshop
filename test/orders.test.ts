@@ -189,3 +189,29 @@ describe('displayStatus', () => {
     expect(displayStatus(order('mislukt'), after(600))).toBe('Betaling mislukt');
   });
 });
+
+describe('completePayment basket handling', () => {
+  it('keeps lines and quantities added after the order was created', () => {
+    addToCart('shirt-duin', 'M', 2);
+    const id = checkout();
+    addToCart('shirt-duin', 'M', 1);
+    addToCart('mok-kampvuur', undefined, 1);
+    completePayment(id, 'gelukt');
+    expect(readState().state.cart.lines).toEqual([{ productId: 'shirt-duin', size: 'M', quantity: 1 }, { productId: 'mok-kampvuur', quantity: 1 }]);
+  });
+
+  it('drops a line when its ordered quantity is all that was in the basket', () => {
+    addToCart('shirt-duin', 'M', 2);
+    completePayment(checkout(), 'gelukt');
+    expect(readState().state.cart.lines).toEqual([]);
+  });
+});
+
+describe('delivery date that does not exist', () => {
+  it('gets the invalid-date message, not the too-early one', () => {
+    addToCart('shirt-duin', 'M', 1);
+    const r = startCheckout(details({ deliveryDate: '2026-02-30' }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toEqual({ deliveryDate: copy.deliveryDateInvalid });
+  });
+});

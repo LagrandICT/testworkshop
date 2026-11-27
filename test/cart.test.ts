@@ -98,3 +98,10 @@ describe('stockOf', () => {
     expect(stockOf('matje-veld')).toEqual({ 'matje-veld': 2 });
   });
 });
+
+describe('a line that is no longer in the basket', () => {
+  it('answers its own message on edit and on remove', () => {
+    expect(setQuantity('muts-ijs', '2')).toEqual({ ok: false, message: copy.lineGone });
+    expect(removeLine('muts-ijs')).toEqual({ ok: false, message: copy.lineGone });
+  });
+});
