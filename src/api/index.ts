@@ -59,9 +59,12 @@ async function orRefusal<T>(method: string, path: string, body?: unknown): Promi
   return fail(s);
 }
 
+const isRouterBody = (b: unknown): boolean =>
+  typeof b === 'object' && b !== null && (b as { ok?: unknown }).ok === false && typeof (b as { message?: unknown }).message === 'string';
+
 async function orNull<T>(path: string): Promise<T | null> {
   const s = await send('GET', path);
-  if (s.status === 404) return null;
+  if (s.status === 404 && isRouterBody(s.body)) return null;
   if (s.status < 200 || s.status > 299) return fail(s);
   return s.body as T;
 }
@@ -76,7 +79,7 @@ export const api = {
   stock: (productId: string): Promise<Record<string, number>> => ok('GET', `voorraad/${enc(productId)}`),
   add: (productId: string, size?: Size, qty = 1): Promise<Result> => orRefusal('POST', 'mandje/regels', { productId, size, quantity: qty }),
   setQuantity: (key: string, input: string): Promise<Result> => orRefusal('PUT', `mandje/regels/${enc(key)}`, { input }),
-  remove: async (key: string): Promise<void> => void (await ok('DELETE', `mandje/regels/${enc(key)}`)),
+  remove: async (key: string): Promise<Result> => (await orRefusal<Result | undefined>('DELETE', `mandje/regels/${enc(key)}`)) ?? { ok: true },
   applyCode: (input: string): Promise<Result> => orRefusal('PUT', 'mandje/kortingscode', { input }),
   removeCode: async (): Promise<void> => void (await ok('DELETE', 'mandje/kortingscode')),
   validateDelivery: (d: DeliveryDetails): Promise<Validation> => orRefusal('POST', 'bezorging/controle', d),

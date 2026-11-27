@@ -1,24 +1,33 @@
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
 import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
+import { Notice } from './Notice.tsx';
 
 export function Footer() {
   const { run } = useBasket();
   const navigate = useNavigate();
+  const [failed, setFailed] = useState(false);
 
   async function reset(event: MouseEvent): Promise<void> {
     event.preventDefault();
     if (!window.confirm(copy.resetConfirm)) return;
-    await run(() => api.reset());
+    setFailed(false);
+    try {
+      await run(() => api.reset());
+    } catch {
+      setFailed(true);
+      return;
+    }
     clearCheckout();
     navigate('/');
   }
 
   return (
     <footer className="site-footer">
+      {failed && <Notice kind="error">{copy.apiFailed}</Notice>}
       <p>{copy.shopName}</p>
       <p>
         <a href="#/" onClick={(e) => void reset(e)}>

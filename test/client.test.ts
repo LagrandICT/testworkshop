@@ -61,3 +61,12 @@ describe('client', () => {
     posted?.lines.forEach((l, i) => expect(l.unitPrice).toBe(totals.lines[i].unitPrice));
   });
 });
+
+describe('client 404 handling', () => {
+  it('throws ApiError for a host 404 that is not the router JSON', async () => {
+    server.use(http.get(new URL('producten/x', apiBase()).href, () => new HttpResponse('Not found', { status: 404 })));
+    const err = await api.product('x').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(404);
+  });
+});
