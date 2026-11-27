@@ -41,12 +41,14 @@ export function ProductPage() {
     setFeedback(undefined);
     setStock({});
     setLoadFailed(false);
-    Promise.all([api.product(id), api.stock(id)]).then(
-      ([p, s]) => {
+    api.product(id).then(
+      async (p) => {
+        const s = p ? await api.stock(id) : {};
         if (!current) return;
         setStock(s);
         setProduct(p ?? null);
       },
+    ).catch(
       () => {
         if (current) setLoadFailed(true);
       },

@@ -10,3 +10,6 @@ Deze verschijnselen horen bij de opzet van de oefenwebshop en zijn geen fout. Te
 - **Gewicht bij kleding:** bij elk product staat onder Specificaties het gewicht, ook bij jassen, truien en shirts. Dat hoort bij een outdoorwinkel en is geen fout.
 - **Verzoeken aan de server:** de winkel praat met zijn server via verzoeken aan `api/...`. Die zijn zichtbaar in het tabblad Netwerk van de ontwikkelaarstools en kunnen daar worden gekopieerd, aangepast en opnieuw verstuurd. Dat mag en is op zich geen bevinding; het is er alleen een als de server iets onjuists accepteert. De service worker die deze verzoeken afhandelt hoort bij de oefenwebshop.
 - **Prijs bij de bestelling:** de winkel stuurt bij het plaatsen van een bestelling per artikel een stukprijs (`unitPrice`) mee. Die aanpassen is alleen een bevinding als het totaalbedrag van de bestelling de aangepaste prijs volgt.
+- **E-mailadres:** het e-mailadres wordt niet streng gecontroleerd; ook een adres met een spatie wordt geaccepteerd.
+- **Terug vanaf het overzicht:** wie met de knop Terug van de browser van Overzicht en betalen naar Bezorging gaat, ziet lege bezorgvelden.
+- **Verder winkelen in de afrekenstap:** Overzicht en betalen heeft geen knop Verder winkelen. Antwoord van de PO: "Bewust: in de afrekenstap houden we de klant bij het betalen; via het logo kom je terug in de winkel."

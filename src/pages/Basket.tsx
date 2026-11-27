@@ -35,8 +35,12 @@ export function Basket() {
     setLineMessage(undefined);
     action().catch(() => setActionFailed(true));
   };
-  const changeQuantity = (key: string, input: string): Promise<Result> =>
-    run(() => api.setQuantity(key, input)).catch(() => ({ ok: false as const, message: copy.apiFailed }));
+  const changeQuantity = async (key: string, input: string): Promise<Result> => {
+    setLineMessage(undefined);
+    const result = await run(() => api.setQuantity(key, input)).catch(() => ({ ok: false as const, message: copy.apiFailed }));
+    if (!result.ok && result.message === copy.lineGone) setLineMessage(result.message);
+    return result;
+  };
   const removeLine = (key: string): void => guarded(async () => {
     const result = await run(() => api.remove(key));
     if (!result.ok) setLineMessage(result.message);
@@ -67,6 +71,7 @@ export function Basket() {
     return (
       <section>
         <h1>{copy.basketTitle}</h1>
+        {lineMessage && <Notice kind="error">{lineMessage}</Notice>}
         <p>{copy.basketEmpty}</p>
         <p>
           <Link to="/" className="button">

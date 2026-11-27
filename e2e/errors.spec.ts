@@ -71,3 +71,22 @@ test('moves focus to the first invalid field after a failed submit', async ({ pa
   await page.getByRole('button', { name: 'Verder naar betalen' }).click();
   await expect(page.getByLabel('Straat en huisnummer')).toBeFocused();
 });
+
+test('shows Dit product bestaat niet for an unknown product', async ({ page }) => {
+  await page.goto('/#/product/bestaat-niet');
+  await expect(page.getByRole('alert')).toHaveText('Dit product bestaat niet');
+});
+
+test('says a basket line is gone when its quantity is edited after another tab removed it', async ({ page, context }) => {
+  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }, { productId: 'mok-kampvuur', quantity: 1 }]);
+  const stale = await context.newPage();
+  await stale.goto('/#/mandje');
+  const quantity = stale.getByRole('textbox', { name: /Aantal.*muts/i });
+  await expect(quantity).toBeVisible();
+  await page.getByRole('button', { name: /Verwijder.*muts/i }).click();
+  await expect(page.getByRole('button', { name: /Verwijder/ })).toHaveCount(1);
+  await quantity.fill('3');
+  await quantity.press('Enter');
+  await expect(stale.getByRole('alert')).toHaveText('Dit artikel staat niet meer in je winkelmandje');
+  await expect(stale.getByRole('button', { name: /Verwijder/ })).toHaveCount(1);
+});

@@ -42,7 +42,7 @@ export function Delivery() {
     if (focusTick === 0) return;
     const first = [...FIELDS.map((f) => f.name), 'deliveryDate' as const].find((name) => errors[name]);
     if (first) document.getElementById(`field-${first}`)?.focus();
-  }, [focusTick]);
+  }, [focusTick, errors]);
 
   if (!cart && failed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!cart) return <p>{copy.loading}</p>;
