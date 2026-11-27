@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.E2E_PORT ?? 4173);
-const outDir = process.env.E2E_OUT_DIR ?? 'dist-e2e';
+const outDir = process.env.E2E_OUT_DIR ?? '.builds/e2e';
 const bugSpec = process.env.E2E_BUG_SPEC;
 
 export default defineConfig({

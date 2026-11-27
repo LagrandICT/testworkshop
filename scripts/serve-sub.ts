@@ -46,6 +46,6 @@ export function serveSub(outDir: string, port: number): Promise<Server> {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const server = await serveSub(process.argv[2] ?? 'dist-e2e', Number(process.argv[3] ?? 4180));
+  const server = await serveSub(process.argv[2] ?? '.builds/e2e', Number(process.argv[3] ?? 4180));
   console.log('serving under /webshop/ on', (server.address() as { port: number }).port);
 }

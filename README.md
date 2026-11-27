@@ -42,12 +42,14 @@ This writes `out/antwoordsleutel.md` (Dutch, for the jury only) from the registr
 ## Tests and verification
 
 - `npm test`: unit tests (default profile `none`).
-- `npm run test:matrix`: runs the unit tests per bug and for the start set.
+- `npm run test:matrix`: runs the unit tests per bug and for the `start` and `build2` profiles.
 - `npm run e2e`: the full Playwright suite against a build with no bugs.
-- `npm run e2e:matrix`: runs Playwright per profile. Every profile builds into its own `dist-e2e-<profile>` directory and uses its own port. Each run has a 10-minute `globalTimeout`.
-  - `none` and `start`: the full suite (for `start`, the tests that a start bug legitimately breaks are skipped).
+- `npm run e2e:matrix`: runs Playwright per profile. Every profile builds into its own `.builds/e2e-<profile>` directory, removed when the run ends, and uses its own port. Each run has a 10-minute `globalTimeout`.
+  - `none`, `start` and `build2`: the full suite (the tests that an active bug legitimately breaks are skipped; for `build2`, tests tagged `@S1`, `@M4`, `@D3` and `@M1` must run and pass).
   - Per UI-bug profile: only the `@smoke` tests plus that bug's `e2e/bugs/<id>.spec.ts`.
 - `npm run verify-dist`: builds each profile and checks that the bundle contains exactly the active bugs, and that a build without bugs contains none.
+
+Throwaway builds go into the git-ignored `.builds/` folder; only `dist/` and `dist-build2/` are release builds.
 
 Run these one at a time, not in parallel: they share ports and build directories.
 

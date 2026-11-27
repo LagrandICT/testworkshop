@@ -130,7 +130,7 @@ test('a discount code can be refused and applied', async ({ page }) => {
 });
 
 for (const product of products) {
-  test(`@M1 ${product.id} can be added in every size`, async ({ page }) => {
+  test(`@M1${product.id === 'trui-heide' ? ' @R1' : ''} ${product.id} can be added in every size`, async ({ page }) => {
     await page.goto(`/#/product/${product.id}`);
     await expect(page.getByRole('heading', { name: product.name })).toBeVisible();
     let added = 0;

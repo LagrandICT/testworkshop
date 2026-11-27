@@ -1,15 +1,15 @@
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadRegistry } from './flags';
-import { startProofProblems, unitProof } from './start-proof';
+import { BUILD_PROFILES, loadRegistry, resolveActive } from './flags';
+import { BUILDS_DIR, FIXED_IN_BUILD2, profileProofProblems, uiBugs, unitProof } from './start-proof';
 
 const registry = loadRegistry();
-const starts = registry.filter((b) => b.set === 'start').map((b) => b.id);
 const vitestDir = dirname(fileURLToPath(import.meta.resolve('vitest/package.json')));
 const vitestBin = join(vitestDir, 'vitest.mjs');
+mkdirSync(BUILDS_DIR, { recursive: true });
+const reportDir = mkdtempSync(join(BUILDS_DIR, 'matrix-'));
 
 function run(label: string, bugs: string, skip: string[], report?: string): boolean {
   const args = [vitestBin, 'run'];
@@ -21,27 +21,49 @@ function run(label: string, bugs: string, skip: string[], report?: string): bool
   return r.status === 0;
 }
 
+type Assertion = { fullName?: string; title?: string; status: string };
 const failed: string[] = [];
-for (const p of startProofProblems(starts)) {
-  console.error(p.message);
-  failed.push(`start:${p.id}`);
-}
-if (!run('all off', 'none', [])) failed.push('none');
-for (const b of registry) if (!run(`bug ${b.id}`, b.id, [b.id])) failed.push(b.id);
-const report = join(mkdtempSync(join(tmpdir(), 'matrix-')), 'start.json');
-if (!run('start profile', 'start', starts, report)) failed.push('start');
-else {
-  const files = (JSON.parse(readFileSync(report, 'utf8')) as { testResults: { name: string; assertionResults: { status: string }[] }[] }).testResults;
-  let ran = 0;
-  for (const id of starts) {
-    if (!existsSync(unitProof(id))) continue;
-    const results = files.filter((f) => f.name.replaceAll('\\', '/').endsWith(`test/bugs/${id}.test.ts`)).flatMap((f) => f.assertionResults);
-    const passed = results.filter((r) => r.status === 'passed').length;
-    console.log(`Start bug ${id}: ${passed} of ${results.length} bug tests passed`);
-    if (passed === 0 || passed !== results.length) failed.push(`start:${id}`);
-    ran += passed;
+
+try {
+  const profiles = Object.keys(BUILD_PROFILES) as (keyof typeof BUILD_PROFILES)[];
+  for (const name of profiles) {
+    for (const p of profileProofProblems(resolveActive(name, registry))) {
+      console.error(p.message);
+      failed.push(`${name}:${p.id}`);
+    }
   }
-  console.log(`Start bug tests that ran: ${ran}`);
+  if (!run('all off', 'none', [])) failed.push('none');
+  for (const b of registry) if (!run(`bug ${b.id}`, b.id, [b.id])) failed.push(b.id);
+  for (const name of profiles) {
+    const ids = resolveActive(name, registry);
+    const report = join(reportDir, `${name}.json`);
+    if (!run(`${name} profile`, name, ids, report)) {
+      failed.push(name);
+      continue;
+    }
+    const files = (JSON.parse(readFileSync(report, 'utf8')) as { testResults: { name: string; assertionResults: Assertion[] }[] }).testResults;
+    let ran = 0;
+    for (const id of ids) {
+      if (!existsSync(unitProof(id))) continue;
+      const results = files.filter((f) => f.name.replaceAll('\\', '/').endsWith(`test/bugs/${id}.test.ts`)).flatMap((f) => f.assertionResults).filter((r) => r.status !== 'skipped' && r.status !== 'pending');
+      const passed = results.filter((r) => r.status === 'passed').length;
+      console.log(`Profile ${name} bug ${id}: ${passed} of ${results.length} bug tests passed`);
+      if (passed === 0 || passed !== results.length) failed.push(`${name}:${id}`);
+      ran += passed;
+    }
+    console.log(`Profile ${name} bug tests that ran: ${ran}`);
+    if (name === 'build2') {
+      const all = files.flatMap((f) => f.assertionResults);
+      for (const id of FIXED_IN_BUILD2.filter((x) => !uiBugs.includes(x))) {
+        const tagged = all.filter((r) => new RegExp(`@${id}\\b`).test(r.fullName ?? r.title ?? ''));
+        const passed = tagged.filter((r) => r.status === 'passed').length;
+        console.log(`Profile ${name} fixed bug ${id}: ${passed} of ${tagged.length} tagged tests passed`);
+        if (passed === 0 || passed !== tagged.length) failed.push(`${name}:fixed-${id}`);
+      }
+    }
+  }
+} finally {
+  rmSync(reportDir, { recursive: true, force: true });
 }
 
 if (failed.length) {

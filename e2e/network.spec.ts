@@ -65,7 +65,7 @@ test.describe('served from a subfolder', () => {
   let server: Server;
   let port = 0;
   test.beforeAll(async () => {
-    server = await serveSub(process.env.E2E_OUT_DIR ?? 'dist-e2e', 0);
+    server = await serveSub(process.env.E2E_OUT_DIR ?? '.builds/e2e', 0);
     port = (server.address() as AddressInfo).port;
   });
   test.afterAll(() => new Promise<void>((done) => { server.close(() => done()); }));

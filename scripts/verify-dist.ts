@@ -1,14 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadRegistry } from './flags.ts';
+import { loadRegistry, resolveActive } from './flags.ts';
 import type { BugId } from './flags.ts';
 
 // Bugs that have code behind them; each bug task appends its ids.
 export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7', 'R1'];
 
 const BUILD_ID = 'verify';
+const BUILDS_DIR = '.builds';
+const BUILD2_BUGS: BugId[] = ['S2', 'M2', 'M3', 'D1', 'D2', 'R1', 'B1', 'B2', 'B8'];
+const FIXED_IN_BUILD2: BugId[] = ['S1', 'M4', 'D3', 'M1'];
 const KEY_HEADINGS = ['Antwoordsleutel', 'Voorbeeldmandjes', 'Bekende artefacten'];
 const MIN_TEXT = 20;
 
@@ -30,9 +33,20 @@ type Files = Map<string, string>;
 
 const viteBin = join(dirname(fileURLToPath(import.meta.resolve('vite/package.json'))), 'bin', 'vite.js');
 
+const created: string[] = [];
+
+function cleanup(): void {
+  for (const dir of created) {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(`${BUILDS_DIR}/build-${dir.slice(BUILDS_DIR.length + 1)}.json`, { force: true });
+  }
+}
+
 function build(label: string, bugs: string, hooks = ''): { dir: string; files: Files } {
-  const dir = `dist-verify-${label}`;
+  const dir = `${BUILDS_DIR}/verify-${label}`;
+  mkdirSync(BUILDS_DIR, { recursive: true });
   rmSync(dir, { recursive: true, force: true });
+  created.push(dir);
   const env = { ...process.env, BUGS: bugs, BUILD_ID, OUT_DIR: dir, E2E_HOOKS: hooks };
   const r = spawnSync(process.execPath, [viteBin, 'build'], { env, shell: false, encoding: 'utf8' });
   if (r.error || r.status !== 0) throw new Error(`Build ${label} failed:\n${r.stdout}\n${r.stderr}`);
@@ -78,13 +92,25 @@ function main(): void {
   report('a', 'none', 'two builds of the same profile', same(none.files, again.files), 'two builds must be byte-identical');
   const builds: { label: string; bugs: string; dir: string; files: Files }[] = [{ label: 'none', bugs: 'none', ...none }];
   builds.push({ label: 'start', bugs: 'start', ...build('start', 'start') });
+  const build2 = build('build2', 'build2');
+  builds.push({ label: 'build2', bugs: 'build2', ...build2 });
   for (const id of IMPLEMENTED) {
     const b = build(id, id);
     builds.push({ label: id, bugs: id, ...b });
     const differs = !same(none.files, b.files);
     report('a', id, b.dir, differs, differs ? 'bundle differs from the none bundle' : 'bundle is byte-identical to the none bundle');
   }
-  for (const b of builds.filter((x) => x.label === 'none' || x.label === 'start')) {
+  const listed = resolveActive('build2', loadRegistry());
+  report('e', 'build2', 'bugs/active-build2.yaml', [...listed].sort().join() === [...BUILD2_BUGS].sort().join(), `lists ${listed.join(' ')}`);
+  const explicit = build('build2-explicit', BUILD2_BUGS.join(','));
+  report('e', 'build2', explicit.dir, same(build2.files, explicit.files), 'the build2 bundle must equal a build of exactly the nine build 2 bugs');
+  report('e', 'build2', build2.dir, !same(none.files, build2.files) && !same(builds[1].files, build2.files), 'must differ from the none and start bundles');
+  for (const id of FIXED_IN_BUILD2) {
+    const plus = build(`build2-plus-${id}`, [...BUILD2_BUGS, id].join(','));
+    const differs = !same(plus.files, build2.files);
+    report('e', id, build2.dir, differs, differs ? 'build2 lacks the code of this fixed bug' : 'build2 is byte-identical to a build that adds this bug');
+  }
+  for (const b of builds.filter((x) => ['none', 'start', 'build2'].includes(x.label))) {
     for (const [name, text] of b.files) {
       if (!isAppChunk(name)) continue;
       const hits = findRemnants(text);
@@ -106,7 +132,7 @@ function main(): void {
     }
     if (clean) report('c', b.label, b.dir, true);
   }
-  for (const b of builds.filter((x) => x.label === 'none' || x.label === 'start')) {
+  for (const b of builds.filter((x) => ['none', 'start', 'build2'].includes(x.label))) {
     const found = [...b.files].flatMap(([name, text]) => hookTraces(text).map((t) => `${name}: ${t}`));
     report('d', b.label, b.dir, found.length === 0, found[0] ?? '');
   }
@@ -115,9 +141,16 @@ function main(): void {
   report('d', 'hooks', hooked.dir, present, 'a build with E2E_HOOKS=1 must show the hook traces');
   if (failures.length) {
     console.error(`\nverify-dist failed: ${failures.length} problem(s)`);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   console.log('\nverify-dist green');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    main();
+  } finally {
+    cleanup();
+  }
+}
