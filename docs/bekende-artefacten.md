@@ -7,3 +7,4 @@ Deze verschijnselen horen bij de opzet van de oefenwebshop en zijn geen fout. Te
 - **Data per browser:** bestellingen en mandje zijn per browser. Twee laptops van hetzelfde team delen geen bestellingen.
 - **Gesimuleerde wachttijd:** acties duren bewust even, zoals bij een echte server.
 - **Bankpagina:** de betaalpagina van de bank maakt deel uit van dezelfde site en heeft dus hetzelfde adres als de shop.
+- **Gewicht bij kleding:** bij elk product staat onder Specificaties het gewicht, ook bij jassen, truien en shirts. Dat hoort bij een outdoorwinkel en is geen fout.
