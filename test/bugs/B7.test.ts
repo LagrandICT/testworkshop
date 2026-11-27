@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { addToCart, applyCode } from '../../src/server/cart.ts';
 import { earliestDelivery } from '../../src/server/delivery.ts';
 import { startCheckout } from '../../src/server/orders.ts';
-import { priceBasket } from '../../src/server/pricing.ts';
 import { readState, resetState } from '../../src/server/store.ts';
 import type { PostedLine } from '../../src/server/types.ts';
 
@@ -33,6 +32,12 @@ describe.skipIf(!__BUG_B7__)('B7 price taken from the client', () => {
     expect(orderTotals([{ productId: 'jas-fjord', size: 'L', quantity: 1, unitPrice: 1 }]).total).toBe(12900);
   });
 
+  it('matches a product without sizes on its id alone', () => {
+    resetState();
+    addToCart('mok-kampvuur', undefined);
+    expect(orderTotals([{ productId: 'mok-kampvuur', quantity: 1, unitPrice: 100 }])).toMatchObject({ subtotal: 100, total: 595 });
+  });
+
   it('keeps the code discount applying to the posted price', () => {
     applyCode('WELKOM10');
     expect(orderTotals([{ productId: 'jas-fjord', size: 'M', quantity: 1, unitPrice: 5000 }])).toMatchObject({ subtotal: 5000, discount: 500, total: 4500 + 495 });
@@ -45,9 +50,9 @@ describe.skipIf(__BUG_B7__)('B7 off: the server price is used', () => {
   });
 });
 
-describe.runIf(__BUG_D1__)('B7 prices with the four-unit rule of D1', () => {
-  it('applies the four-unit rule to the quoted prices', () => {
-    const quoted: PostedLine[] = [{ productId: 'jas-fjord', size: 'M', quantity: 4, unitPrice: 1000 }];
-    expect(priceBasket([{ productId: 'jas-fjord', size: 'M', quantity: 4 }], undefined, false, quoted).subtotal).toBe(3000);
+describe.runIf(__BUG_B7__ && __BUG_D1__)('B7 prices with the four-unit rule of D1', () => {
+  it('applies the four-unit rule to the posted prices', () => {
+    addToCart('jas-fjord', 'M', 3);
+    expect(orderTotals([{ productId: 'jas-fjord', size: 'M', quantity: 4, unitPrice: 1000 }]).subtotal).toBe(3000);
   });
 });

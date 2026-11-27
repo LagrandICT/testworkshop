@@ -3,10 +3,10 @@ import { now } from './clock.ts';
 import { formatDay } from '../dates.ts';
 import { earliestDelivery, isDeliveryDay } from './delivery.ts';
 import { normalisePostcode } from './postcode.ts';
-import { priceBasket } from './pricing.ts';
+import { priceBasket, priceLines, withCataloguePrice } from './pricing.ts';
 import { readState, resetState, writeState } from './store.ts';
 import { variantKey } from './types.ts';
-import type { DeliveryDetails, Order, Outcome, PostedLine, ServerState } from './types.ts';
+import type { CartLine, DeliveryDetails, Order, Outcome, PostedLine, ServerState } from './types.ts';
 
 type FieldErrors = Partial<Record<keyof DeliveryDetails, string>>;
 type CheckoutResult = { ok: true; orderId: string } | { ok: false; errors: FieldErrors; message?: string };
@@ -62,6 +62,10 @@ export function findOrder(orderId: string): Order | null {
   return readState().state.orders.find((o) => o.id === orderId) ?? null;
 }
 
+function withPostedPrice(lines: CartLine[], posted: PostedLine[] = []) {
+  return withCataloguePrice(lines).map((l) => ({ ...l, unitPrice: posted.find((p) => variantKey(p.productId, p.size) === variantKey(l.productId, l.size))?.unitPrice ?? l.unitPrice }));
+}
+
 export function startCheckout(d: DeliveryDetails, posted?: PostedLine[]): CheckoutResult {
   const nowMs = now();
   const checked = check(d, nowMs);
@@ -74,7 +78,7 @@ export function startCheckout(d: DeliveryDetails, posted?: PostedLine[]): Checko
     createdAt: nowMs,
     status: 'wacht',
     lines: state.cart.lines.map((l) => ({ ...l })),
-    totals: priceBasket(state.cart.lines, state.cart.code, state.codeUsed, __BUG_B7__ ? posted : undefined),
+    totals: __BUG_B7__ ? priceLines(withPostedPrice(state.cart.lines, posted), state.cart.code, state.codeUsed) : priceBasket(state.cart.lines, state.cart.code, state.codeUsed),
     delivery: {
       name: d.name.trim(), street: d.street.trim(), postcode, city: d.city.trim(),
       email: d.email.trim(), deliveryDate: d.deliveryDate.trim(),

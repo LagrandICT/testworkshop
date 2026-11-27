@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const uiBugs = ['S1', 'S2', 'M4', 'B5', 'B6'];
+export const uiBugs = ['S1', 'S2', 'M4', 'B5', 'B6', 'B7'];
 export const unitProof = (id: string): string => join('test', 'bugs', `${id}.test.ts`);
 export const e2eProof = (id: string): string => join('e2e', 'bugs', `${id}.spec.ts`);
 

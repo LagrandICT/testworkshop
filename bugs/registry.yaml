@@ -220,12 +220,13 @@
   poWish: De prijs van een bestelling bepaalt de winkel, niet de klant.
   repro:
     - Open de ontwikkelaarstools van de browser (F12) en ga naar het tabblad Netwerk.
-    - Zet een Jas Fjord (€ 129,00) in maat M in het winkelmandje, kies Afrekenen, vul de bezorggegevens in en kies Verder naar betalen.
-    - Kies Betalen en zoek in het tabblad Netwerk het POST-verzoek naar api/bestelling. Het verzoek bevat per regel een unitPrice (12900).
-    - Verstuur dat verzoek opnieuw met een lagere unitPrice, bijvoorbeeld 1. Dat kan in Firefox met Bewerken en opnieuw verzenden, of in de console met fetch en de gekopieerde body (de tekst van het verzoek) waarin je unitPrice aanpast.
-    - Open de nieuwe bestelling via de Oefenbank, kies Betaling gelukt en open Mijn bestellingen.
-  expected: De server rekent met de eigen prijzen. De bestelling heeft een totaal van € 129,00, wat je ook als unitPrice meestuurt.
-  actual: De server rekent met de meegestuurde unitPrice. Bij een unitPrice van 1 is het subtotaal € 0,01 en het totaal € 4,96 (met € 4,95 verzendkosten), en de bestelling staat als Betaald in Mijn bestellingen.
+    - Zet een Jas Fjord (â‚¬ 129,00) in maat M in het winkelmandje, kies Afrekenen, vul de bezorggegevens in en kies Verder naar betalen.
+    - Kies Betalen en doe op de Oefenbank nog niets. Klik in het tabblad Netwerk met de rechtermuisknop op het POST-verzoek naar api/bestelling en kies KopiÃ«ren als fetch (Copy as fetch).
+    - Plak dat in de console, verander "unitPrice":12900 in "unitPrice":1, voeg achteraan .then(r => r.json()).then(console.log) toe en druk op Enter. Noteer de orderId (KK-...) uit het antwoord. De bestelling uit de vorige stap bestaat daarna niet meer; dat is het normale gedrag van de winkel (Ã©Ã©n openstaande bestelling) en geen onderdeel van de fout.
+    - Vervang in de adresbalk het getal achter #/bank/ door die orderId en druk op Enter.
+    - Kies Betaling gelukt en open Mijn bestellingen.
+  expected: De server rekent met de eigen prijzen. De bestelling heeft een totaal van â‚¬ 129,00, wat je ook als unitPrice meestuurt.
+  actual: De server rekent met de meegestuurde unitPrice. Bij een unitPrice van 1 is het subtotaal â‚¬ 0,01 en het totaal â‚¬ 4,96 (met â‚¬ 4,95 verzendkosten), en de bestelling staat als Betaald in Mijn bestellingen. Een unitPrice van 0 geeft een gratis bestelling en is dezelfde fout.
 - id: B8
   set: reserve
   title: Postcodecontrole weigert kleine letters en laat 0 toe
