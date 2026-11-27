@@ -2,6 +2,12 @@
 
 A fictitious Dutch outdoor webshop for a manual test championship. The shop contains seeded bugs that are switched on or off at build time. Step A is a static build (a fake server in the browser's `localStorage`); step B puts the same fake server behind MSW handlers under `/webshop/api/*`.
 
+## Step B: network layer
+
+- The shop calls `fetch` on `api/*` relative to the page; a service worker (MSW) answers in the page, so the calls show up in the browser's Network tab and can be copied as fetch and replayed from the console (B7 is found that way).
+- A service worker needs https or localhost. The host is https, so this holds there; opening `dist/` from a file or plain http on another host does not work.
+- A failed call shows a Dutch notice in the shop.
+
 ## Requirements
 
 Node.js and npm. Install once with `npm install`; the e2e tests also need a Playwright browser (`npx playwright install chromium`). On Windows use PowerShell: there is no inline `VAR=x command`, so use `npx cross-env`.
