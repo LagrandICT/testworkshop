@@ -56,7 +56,7 @@ test('renders the shop without a loop when the worker cannot register', async ({
   page.on('framenavigated', (f) => { if (f === page.mainFrame()) navigations++; });
   await page.goto('/');
   await expect(page.getByRole('banner')).toBeVisible();
-  await expect(page.getByRole('alert').filter({ hasText: 'Er ging iets mis. Probeer het zo nog eens.' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Er ging iets mis. Probeer het later opnieuw.' })).toBeVisible();
   await page.waitForTimeout(2_000);
   expect(navigations).toBeLessThanOrEqual(2);
 });

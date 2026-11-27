@@ -4,7 +4,7 @@ import { seedBasket, toReview } from './helpers.ts';
 const failNext = (page: Page, part: string, count = 1) =>
   page.evaluate(([p, n]) => (window as unknown as { __failNext: (a: string, b: number) => void }).__failNext(p as string, n as number), [part, count]);
 
-const friendly = 'Er ging iets mis. Probeer het zo nog eens.';
+const friendly = 'Er ging iets mis. Probeer het later opnieuw.';
 
 test('shows a notice when the catalogue cannot load', async ({ page }) => {
   await page.goto('/');

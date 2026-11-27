@@ -225,7 +225,7 @@
     - Plak dat in de console, verander "unitPrice":12900 in "unitPrice":1, voeg achteraan .then(r => r.json()).then(console.log) toe en druk op Enter. Noteer de orderId (KK-...) uit het antwoord. De bestelling uit de vorige stap bestaat daarna niet meer; dat is het normale gedrag van de winkel (één openstaande bestelling) en geen onderdeel van de fout.
     - Vervang in de adresbalk het getal achter #/bank/ door die orderId en druk op Enter.
     - Kies Betaling gelukt en open Mijn bestellingen.
-  expected: De server rekent met de eigen prijzen. De bestelling heeft een totaal van € 129,00, wat je ook als unitPrice meestuurt.
+  expected: De server rekent met de eigen prijzen. De bestelling heeft een totaal van € 129,00, welke unitPrice je ook meestuurt.
   actual: De server rekent met de meegestuurde unitPrice. Bij een unitPrice van 1 is het subtotaal € 0,01 en het totaal € 4,96 (met € 4,95 verzendkosten), en de bestelling staat als Betaald in Mijn bestellingen. Een unitPrice van 0 geeft een gratis bestelling en is dezelfde fout.
 - id: B8
   set: reserve

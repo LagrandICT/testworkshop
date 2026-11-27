@@ -185,7 +185,7 @@ describe('http router', () => {
 
   it('answers 500 JSON when the server throws', () => {
     vi.mocked(searchProducts).mockImplementationOnce(() => { throw new Error('boom'); });
-    expect(send('GET', 'zoeken?q=mok')).toEqual({ status: 500, body: { ok: false, message: copy.serverError } });
+    expect(send('GET', 'zoeken?q=mok')).toEqual({ status: 500, body: { ok: false, message: copy.apiFailed } });
   });
 });
 

@@ -120,6 +120,6 @@ export function handle(req: ApiRequest): ApiResponse {
     }
     return notFound();
   } catch {
-    return json(500, { ok: false, message: copy.serverError });
+    return json(500, { ok: false, message: copy.apiFailed });
   }
 }
