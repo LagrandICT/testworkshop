@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { toBank } from './helpers.ts';
+import { expectBasketCount, toBank } from './helpers.ts';
 
 test('payment @S1: a failed payment shows the friendly message and no technical text', async ({ page }) => {
   await toBank(page);
@@ -30,7 +30,7 @@ test('payment @D3: cancelling keeps the items and shows Geannuleerd in the histo
   await expect(page.getByTestId('order')).toContainText('Geannuleerd');
   await page.goto('/#/mandje');
   await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Winkelmandje.*1/ })).toBeVisible();
+  await expectBasketCount(page, 1);
 });
 
 test('payment @B5: back after the confirmation does not create a second order', async ({ page }) => {
@@ -76,8 +76,8 @@ test('payment @B5: the bank page of a paid order shows the confirmation', async 
 test('payment: no reply still waits at 19 seconds, fails at 20 and lists the order as failed', async ({ page }) => {
   await page.clock.install();
   await toBank(page);
-  const orderId = (await page.getByRole('definition').first().textContent()) ?? '';
-  expect(orderId).toMatch(/^KK-\d{6}$/);
+  await expect(page).toHaveURL(/#\/bank\/KK-\d{6}$/);
+  const orderId = page.url().slice(-9);
   await page.getByRole('button', { name: 'Geen reactie' }).click();
   await page.clock.fastForward(19_000);
   await expect(page.getByText('We wachten op de bank')).toBeVisible();

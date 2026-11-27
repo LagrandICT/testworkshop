@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { addJasFjord, expectNoSidewaysScroll, fillDelivery, toBank, toReview } from './helpers.ts';
+import { addJasFjord, expectBasketCount, expectNoSidewaysScroll, fillDelivery, toBank, toReview } from './helpers.ts';
 import { copy } from '../src/copy.ts';
+import { formatEuro } from '../src/money.ts';
 
 test('the whole route from catalogue to a delivered order @smoke', async ({ page }) => {
   await page.clock.install();
@@ -19,7 +20,7 @@ test('the whole route from catalogue to a delivered order @smoke', async ({ page
   await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
   const orderId = (await page.getByTestId('order-id').textContent()) ?? '';
   expect(orderId).toMatch(/^KK-\d{6}$/);
-  await expect(page.getByRole('link', { name: /Winkelmandje.*0/ })).toBeVisible();
+  await expectBasketCount(page, 0);
   await page.getByRole('link', { name: 'Mijn bestellingen' }).click();
   const row = page.getByTestId('order').filter({ hasText: orderId });
   await expect(row).toContainText('Betaald');
@@ -98,28 +99,25 @@ test('a double click on Betalen gives one order', async ({ page }) => {
 
 test('a changed basket gives the same amount on review, bank, confirmation and history', async ({ page }) => {
   await toReview(page);
-  const before = (await page.getByTestId('summary-total').textContent()) ?? '';
+  await expect(page.getByTestId('summary-total')).toContainText(formatEuro(12900));
   await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
   const input = page.getByRole('textbox', { name: /Aantal/ });
   await input.fill('3');
   await input.blur();
-  await expect(page.getByRole('link', { name: /Winkelmandje.*3/ })).toBeVisible();
+  await expectBasketCount(page, 3);
   await page.getByRole('textbox', { name: 'Kortingscode' }).fill('WELKOM10');
   await page.getByRole('button', { name: 'Toepassen' }).click();
   await expect(page.getByTestId('summary-discount')).toBeVisible();
-  const expected = (await page.getByTestId('summary-total').textContent()) ?? '';
-  expect(expected).not.toBe(before);
+  const total = formatEuro(34830);
+  await expect(page.getByTestId('summary-total')).toContainText(total);
   await page.goto('/#/betalen');
-  await expect(page.getByTestId('summary-total')).toHaveText(expected);
+  await expect(page.getByTestId('summary-total')).toContainText(total);
   await page.getByRole('button', { name: 'Betalen', exact: true }).click();
-  const amount = page.getByTestId('bank-amount');
-  await expect(amount).toBeVisible();
-  const figure = (text: string | null): string => (text ?? '').replace(/^Totaal/, '');
-  await expect(page.getByTestId('bank-amount')).toHaveText(figure(expected));
+  await expect(page.getByTestId('bank-amount')).toHaveText(total);
   await page.getByRole('button', { name: 'Betaling gelukt' }).click();
-  await expect(page.getByTestId('summary-total')).toHaveText(expected);
+  await expect(page.getByTestId('summary-total')).toContainText(total);
   await page.getByRole('link', { name: 'Bekijk al je bestellingen' }).click();
-  await expect(page.getByTestId('order')).toContainText(figure(expected));
+  await expect(page.getByTestId('order')).toContainText(total);
 });
 
 test('the bank amount stays the order amount when the basket changes', async ({ page }) => {
@@ -130,7 +128,7 @@ test('the bank amount stays the order amount when the basket changes', async ({ 
   const input = page.getByRole('textbox', { name: /Aantal/ });
   await input.fill('4');
   await input.blur();
-  await expect(page.getByRole('link', { name: /Winkelmandje.*4/ })).toBeVisible();
+  await expectBasketCount(page, 4);
   await page.goto(url);
   await expect(page.getByTestId('bank-amount')).toHaveText(amount ?? '');
 });
@@ -147,7 +145,7 @@ test('starting the shop over clears the orders and the basket', async ({ page })
   await page.goto('/#/bestellingen');
   await expect(page.getByText(copy.noOrders)).toBeVisible();
   await expect(page.getByTestId('order')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Winkelmandje.*0/ })).toBeVisible();
+  await expectBasketCount(page, 0);
 });
 
 test('starting the shop over also forgets the delivery details', async ({ page }) => {

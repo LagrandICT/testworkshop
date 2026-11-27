@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
-import { buildId, expectNoSidewaysScroll, seedBasket } from './helpers.ts';
+import { buildId, expectBasketCount, expectNoSidewaysScroll, seedBasket } from './helpers.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
@@ -22,7 +22,7 @@ test('a product page shows sizes and adds size M @smoke', async ({ page }) => {
   await page.getByRole('radio', { name: 'M', exact: true }).check();
   await page.getByRole('button', { name: 'In winkelmandje' }).click();
   await expect(page.getByText('Toegevoegd')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Winkelmandje.*1/ })).toBeVisible();
+  await expectBasketCount(page, 1);
 });
 
 test('adding without a size asks for one', async ({ page }) => {

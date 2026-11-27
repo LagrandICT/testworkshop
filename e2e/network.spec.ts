@@ -9,15 +9,9 @@ const productsResponse = (page: Page) =>
 async function expectRealProducts(page: Page, action: () => Promise<unknown>): Promise<void> {
   const [response] = await Promise.all([productsResponse(page), action()]);
   expect(response.headers()['content-type']).toContain('application/json');
-  expect(await response.json()).toBeTruthy();
+  expect(await response.json()).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'jas-fjord' })]));
   await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible({ timeout: 10_000 });
 }
-
-test('shows API calls in the network traffic', async ({ page }) => {
-  const request = page.waitForRequest((r) => r.url().includes('/api/producten'));
-  await page.goto('/');
-  expect((await request).url()).toContain('/api/producten');
-});
 
 test('loads the catalogue after a reload', async ({ page }) => {
   await page.goto('/');

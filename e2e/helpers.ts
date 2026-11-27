@@ -22,6 +22,11 @@ export async function expectNoSidewaysScroll(page: Page, where = ''): Promise<vo
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: where }).toBeLessThanOrEqual(0);
 }
 
+export async function expectBasketCount(page: Page, count: number): Promise<void> {
+  const name = `Winkelmandje ${count} ${count === 1 ? 'artikel' : 'artikelen'}`;
+  await expect(page.getByRole('banner').getByRole('link', { name: /^Winkelmandje/ })).toHaveAccessibleName(name);
+}
+
 export async function addJasFjord(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('link', { name: /Jas Fjord/ }).click();

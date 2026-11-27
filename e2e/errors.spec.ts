@@ -34,7 +34,7 @@ test('restores In winkelmandje after a failed add', async ({ page }) => {
   const add = page.getByRole('button', { name: 'In winkelmandje' });
   await add.click();
   await expect(page.getByRole('alert')).toHaveText(friendly);
-  await expect(add).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(add).toBeEnabled();
   await expect(page.getByText('Even geduld...')).toHaveCount(0);
   await add.click();
   await expect(page.getByRole('link', { name: 'Bekijk winkelmandje' })).toBeVisible();
