@@ -118,7 +118,7 @@ export function Bank() {
       </dl>
       {(__BUG_S1__ ? phase === 'failed' || phase === 'declined' : phase === 'failed') &&
         (__BUG_S1__ && phase === 'declined' ? (
-          <pre className="notice notice-error" role="alert" style={{ fontFamily: 'monospace', fontSize: '0.85rem', overflowX: 'auto' }}>
+          <pre className="notice notice-error" role="alert" data-testid="gateway-trace" style={{ fontFamily: 'monospace', fontSize: '0.85rem', overflowX: 'auto' }}>
             {gatewayTrace(orderId)}
           </pre>
         ) : (

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { jasFjordAtReview } from './flows.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { Footer } from './pages/footer.ts';
 import { HomePage } from './pages/home-page.ts';
@@ -16,8 +17,7 @@ test('shows a notice when the catalogue cannot load', async ({ page }) => {
 });
 
 test('restores the Betalen button after a failed pay call', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  const review = await basket.checkoutWith();
+  const review = await jasFjordAtReview(page);
   await failNext(page, 'bestelling');
   await review.payButton.click();
   await expect(page.getByRole('alert')).toHaveText(friendly);

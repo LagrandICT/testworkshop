@@ -18,11 +18,10 @@ async function expectNoSeriousViolations(page: Page, where: string): Promise<voi
 }
 
 async function tabTo(page: Page, target: Locator): Promise<void> {
-  for (let i = 0; i < 60; i += 1) {
-    if (await target.evaluate((el) => el === document.activeElement)) return;
+  await expect(async () => {
     await page.keyboard.press('Tab');
-  }
-  throw new Error('The element never received focus by Tab');
+    await expect(target).toBeFocused({ timeout: 50 });
+  }).toPass({ timeout: 15_000, intervals: [0] });
 }
 
 test('axe finds no serious or critical violations on any route', async ({ page }) => {

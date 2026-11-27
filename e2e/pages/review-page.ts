@@ -5,9 +5,11 @@ import { PaymentPage } from './payment-page.ts';
 export class ReviewPage {
   readonly heading: Locator;
   readonly payButton: Locator;
+  readonly changeLink: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Overzicht en betalen', level: 1 });
+    this.changeLink = page.getByRole('link', { name: 'Wijzigen' });
     this.payButton = page.getByRole('button', { name: 'Betalen', exact: true });
   }
 

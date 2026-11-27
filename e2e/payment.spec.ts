@@ -1,14 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { jasFjordAtBank } from './flows.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { Header } from './pages/header.ts';
-import { HomePage } from './pages/home-page.ts';
 import { OrdersPage } from './pages/orders-page.ts';
-import type { PaymentPage } from './pages/payment-page.ts';
-
-async function jasFjordAtBank(page: Page): Promise<PaymentPage> {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  return (await basket.checkoutWith()).pay();
-}
 
 test('payment @S1: a failed payment shows the friendly message and no technical text', async ({ page }) => {
   const bank = await jasFjordAtBank(page);

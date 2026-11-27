@@ -3,6 +3,8 @@ import { BasketPage } from './basket-page.ts';
 
 export class DetailPage {
   readonly sizes: Locator;
+  readonly sizeOptions: Locator;
+  readonly image: Locator;
   readonly addButton: Locator;
   readonly added: Locator;
   readonly viewBasketLink: Locator;
@@ -15,6 +17,8 @@ export class DetailPage {
 
   constructor(readonly page: Page) {
     this.sizes = page.getByRole('group', { name: 'Maat' });
+    this.sizeOptions = page.getByTestId('size-option');
+    this.image = page.getByTestId('product-image');
     this.addButton = page.getByRole('button', { name: 'In winkelmandje' });
     this.added = page.getByText('Toegevoegd');
     this.viewBasketLink = page.getByRole('link', { name: 'Bekijk winkelmandje' });

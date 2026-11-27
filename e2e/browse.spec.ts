@@ -113,7 +113,7 @@ test('the basket link names the number of articles', async ({ page }) => {
   await header.expectCount(1);
   await basket.seed([{ productId: 'muts-ijs', quantity: 3 }]);
   await header.expectCount(3);
-  await expect(page.locator('.badge')).toHaveText('3');
+  await expect(header.badge).toHaveText('3');
 });
 
 test('header links, size options and the footer link are at least 44 px tall at 360 px', async ({ page }) => {
@@ -121,7 +121,7 @@ test('header links, size options and the footer link are at least 44 px tall at 
   const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
   const header = new Header(page);
   const headerLinks = header.banner.getByRole('link');
-  const sizes = detail.sizes.locator('label');
+  const sizes = detail.sizeOptions;
   await expect(headerLinks).toHaveCount(3);
   await expect(sizes).toHaveCount(5);
   const targets = [...(await headerLinks.all()), ...(await sizes.all()), new Footer(page).startOverLink];
@@ -145,12 +145,12 @@ test('product page messages disappear when the size changes', async ({ page }) =
 test('@B4 adding past the stock shows how many are left', async ({ page }) => {
   const detail = await new DetailPage(page).goto('matje-veld', 'Matje Veld');
   for (const units of ['1', '2']) {
-    await detail.addButton.click();
-    await expect(page.locator('.badge')).toHaveText(units);
+    await detail.add();
+    await expect(new Header(page).badge).toHaveText(units);
   }
   await detail.addButton.click();
   await expect(detail.stockLeft(2)).toBeVisible();
-  await expect(page.locator('.badge')).toHaveText('2');
+  await expect(new Header(page).badge).toHaveText('2');
 });
 
 test('a sold-out product shows Uitverkocht and cannot be added', async ({ page }) => {

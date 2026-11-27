@@ -21,7 +21,7 @@ export class BasketPage {
     this.heading = page.getByRole('heading', { name: 'Winkelmandje', level: 1 });
     this.empty = page.getByText('Je winkelmandje is leeg');
     this.lineTotals = page.getByTestId('line-total');
-    this.removeButtons = page.getByRole('button', { name: /^Verwijder / });
+    this.removeButtons = page.getByRole('listitem').getByRole('button', { name: /^Verwijder / });
     this.codeField = page.getByRole('textbox', { name: 'Kortingscode' });
     this.applyButton = page.getByRole('button', { name: 'Toepassen' });
     this.codeRefused = page.getByText('Deze kortingscode is niet geldig');

@@ -1,11 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { formatEuro } from '../src/money.ts';
 import type { CartLine } from '../src/server/types.ts';
 import { products } from '../src/server/catalogue.ts';
-import { copy } from '../src/copy.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { DetailPage } from './pages/detail-page.ts';
-import { Footer } from './pages/footer.ts';
 import { Header } from './pages/header.ts';
 
 interface Expected { subtotal: number; discount?: number; shipping: number; total: number; vat: number }
@@ -56,16 +54,6 @@ test('@D1 four units cost all four', async ({ page }) => {
   await expect(basket.lineTotals).toHaveText([995, 1250, 2495, 1999].map(formatEuro));
 });
 
-test('an invalid quantity shows the message and no NaN', async ({ page }) => {
-  const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 2 }]);
-  const input = basket.quantityFor('Muts IJs');
-  await input.fill('abc');
-  await input.press('Enter');
-  await expect(page.getByText('Kies een heel aantal vanaf 1')).toBeVisible();
-  await expect(page.locator('body')).not.toContainText('NaN');
-  await expect(basket.summary('subtotal')).toContainText(formatEuro(3998));
-});
-
 test('a valid quantity updates the totals on blur @smoke', async ({ page }) => {
   const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
   const input = basket.quantityFor('Muts IJs');
@@ -76,6 +64,7 @@ test('a valid quantity updates the totals on blur @smoke', async ({ page }) => {
 });
 
 test('quick quantity changes end on the last value with consistent totals @D1', async ({ page }) => {
+  await page.clock.install();
   const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
   const header = new Header(page);
   const input = basket.quantityFor('Muts IJs');
@@ -87,17 +76,23 @@ test('quick quantity changes end on the last value with consistent totals @D1', 
   await expect(basket.lineTotals).toHaveText(formatEuro(5 * 1999));
   await header.expectCount(5);
   await expect(input).toHaveValue('5');
-  await page.waitForTimeout(1500);
+  await page.clock.runFor(1500);
+  await expect(input).not.toHaveAttribute('aria-busy', 'true');
   await expect(basket.summary('subtotal')).toContainText(formatEuro(5 * 1999));
   await header.expectCount(5);
 });
 
 test('typing a quantity and then removing the line ends with an empty basket', async ({ page }) => {
+  await page.clock.install();
   const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
+  const answers: string[] = [];
+  page.on('response', (r) => { if (r.url().includes('/api/mandje')) answers.push(r.request().method()); });
   await basket.quantityFor('Muts IJs').fill('4');
   await basket.removeFor('Muts IJs').click();
   await expect(basket.empty).toBeVisible();
-  await page.waitForTimeout(1500);
+  await page.clock.runFor(1500);
+  // The quantity call, the removal and one cart reload after each have answered.
+  await expect.poll(() => answers.length).toBeGreaterThanOrEqual(4);
   await expect(basket.empty).toBeVisible();
   await new Header(page).expectCount(0);
 });
@@ -109,16 +104,6 @@ test('removing the last line shows the empty basket without checkout', async ({ 
   await expect(basket.empty).toBeVisible();
   await expect(basket.checkoutLink).toHaveCount(0);
   await expect(basket.summary('total')).toHaveCount(0);
-});
-
-test('starting the shop over clears the basket', async ({ page }) => {
-  await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
-  const header = new Header(page);
-  await header.expectCount(1);
-  await new Footer(page).startOver();
-  await header.expectCount(0);
-  const basket = await new BasketPage(page).goto();
-  await expect(basket.empty).toBeVisible();
 });
 
 test('a discount code can be refused and applied', async ({ page }) => {
@@ -138,7 +123,7 @@ for (const product of products) {
       if (size) await detail.size(size).check();
       await detail.addButton.click();
       added += 1;
-      await expect(page.locator('.badge'), `${product.id} ${size ?? ''}`).toHaveText(String(added));
+      await expect(new Header(page).badge, `${product.id} ${size ?? ''}`).toHaveText(String(added));
     }
   });
 }
@@ -150,27 +135,29 @@ test('@M2 @D1 a quantity of 99 is accepted and 100 is refused', async ({ page })
   await input.press('Enter');
   await expect(basket.summary('subtotal')).toContainText(formatEuro(99 * 1999));
   await new Header(page).expectCount(99);
-  await expect(page.getByText(copy.quantityMax)).toHaveCount(0);
+  await expect(page.getByText('Je kunt maximaal 99 stuks bestellen')).toHaveCount(0);
   await expect(input).toHaveValue('99');
   await input.fill('100');
   await input.press('Enter');
-  await expect(page.getByText(copy.quantityMax)).toBeVisible();
+  await expect(page.getByText('Je kunt maximaal 99 stuks bestellen')).toBeVisible();
   await expect(basket.summary('subtotal')).toContainText(formatEuro(99 * 1999));
   await expect(input).toHaveValue('99');
   await input.blur();
-  await expect(page.getByText(copy.quantityMax)).toBeVisible();
+  await expect(page.getByText('Je kunt maximaal 99 stuks bestellen')).toBeVisible();
 });
 
-test('a refused quantity returns the field to the valid amount and keeps the message', async ({ page }) => {
+test('an invalid quantity shows the message and no NaN, and returns the field to the valid amount', async ({ page }) => {
   const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 2 }]);
   const input = basket.quantityFor('Muts IJs');
   await input.fill('abc');
   await input.press('Enter');
-  await expect(page.getByText(copy.quantityInvalid)).toBeVisible();
+  await expect(page.getByText('Kies een heel aantal vanaf 1')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('NaN');
   await expect(input).toHaveValue('2');
   await input.blur();
-  await expect(page.getByText(copy.quantityInvalid)).toBeVisible();
+  await expect(page.getByText('Kies een heel aantal vanaf 1')).toBeVisible();
   await expect(input).toHaveValue('2');
+  await expect(basket.summary('subtotal')).toContainText(formatEuro(3998));
   await expect(basket.lineTotals).toHaveText(formatEuro(2 * 1999));
 });
 
@@ -183,30 +170,54 @@ test('a refused discount code message disappears when the code field changes', a
   await expect(basket.codeRefused).toHaveCount(0);
 });
 
-test('adding, applying a code and changing a quantity show a busy state while the shop answers', async ({ page }) => {
+const clockStart = new Date('2026-03-02T10:00:00');
+
+async function holdTime(page: Page): Promise<void> {
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 60_000));
+}
+
+test('adding shows a busy state and a double click adds once', async ({ page }) => {
+  await page.clock.install({ time: clockStart });
   const detail = await new DetailPage(page).goto('muts-ijs', 'Muts IJs');
-  const add = detail.addButton;
-  await add.dblclick();
-  await expect(add).toBeDisabled();
+  const adds: string[] = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/api/mandje/regels')) adds.push(r.url()); });
+  await holdTime(page);
+  await detail.addButton.dblclick();
+  await expect(detail.addButton).toBeDisabled();
   await expect(detail.busy).toBeVisible();
+  await page.clock.resume();
   await expect(detail.added).toBeVisible();
-  await expect(add).toBeEnabled();
+  await expect(detail.addButton).toBeEnabled();
   await expect(detail.busy).toHaveCount(0);
-  await page.waitForTimeout(1000);
-  await expect(page.locator('.badge')).toHaveText('1');
-  const basket = await detail.viewBasket();
+  await expect(new Header(page).badge).toHaveText('1');
+  expect(adds).toHaveLength(1);
+});
+
+test('applying a code shows a busy state while the shop answers', async ({ page }) => {
+  await page.clock.install({ time: clockStart });
+  const basket = await new BasketPage(page).seed([{ productId: 'trui-heide', size: 'L', quantity: 1 }]);
   await basket.codeField.fill('WELKOM10');
-  const apply = basket.applyButton;
-  await apply.click();
-  await expect(apply).toBeDisabled();
+  await holdTime(page);
+  await basket.applyButton.click();
+  await expect(basket.applyButton).toBeDisabled();
   await expect(basket.busy).toBeVisible();
+  await page.clock.resume();
   await expect(basket.summary('discount')).toBeVisible();
-  await expect(apply).toBeEnabled();
+  await expect(basket.applyButton).toBeEnabled();
+  await expect(basket.busy).toHaveCount(0);
+});
+
+test('changing a quantity shows a busy state on the field while the shop answers', async ({ page }) => {
+  await page.clock.install({ time: clockStart });
+  const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
   const input = basket.quantityFor('Muts IJs');
+  await holdTime(page);
   await input.fill('3');
   await input.press('Enter');
   await expect(basket.busy).toBeVisible();
   await expect(input).toHaveAttribute('aria-busy', 'true');
-  await expect(page.locator('.badge')).toHaveText('3');
+  await page.clock.resume();
+  await expect(new Header(page).badge).toHaveText('3');
+  await expect(input).not.toHaveAttribute('aria-busy', 'true');
   await expect(basket.busy).toHaveCount(0);
 });

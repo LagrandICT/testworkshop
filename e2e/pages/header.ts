@@ -9,6 +9,7 @@ export class Header {
   readonly ordersLink: Locator;
   readonly searchBox: Locator;
   readonly searchButton: Locator;
+  readonly badge: Locator;
 
   constructor(readonly page: Page) {
     this.banner = page.getByRole('banner');
@@ -16,6 +17,7 @@ export class Header {
     this.ordersLink = this.banner.getByRole('link', { name: 'Mijn bestellingen' });
     this.searchBox = this.banner.getByRole('searchbox', { name: 'Zoeken' });
     this.searchButton = this.banner.getByRole('button', { name: 'Zoek', exact: true });
+    this.badge = page.getByTestId('basket-count');
   }
 
   async expectCount(count: number): Promise<void> {

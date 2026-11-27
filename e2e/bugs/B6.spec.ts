@@ -9,11 +9,13 @@ async function searchTime(page: Page, term: string, shown: (results: SearchPage)
   await box.fill(term);
   const started = await page.evaluate(() => performance.timeOrigin + performance.now());
   await box.press('Enter');
+  // B6 delays search by 3 to 30 s, so the wait must cover the upper bound.
   await expect(shown(new SearchPage(page))).toBeVisible({ timeout: 40_000 });
   return page.evaluate((from) => performance.timeOrigin + performance.now() - from, started);
 }
 
 test('searching for tent or wintertent takes between three and thirty seconds', async ({ page }) => {
+  // Two searches of up to 30 s each, plus margin.
   test.setTimeout(90_000);
   const terms: [string, (results: SearchPage) => Locator][] = [
     ['tent', (results) => results.product('Tent Horizon')],

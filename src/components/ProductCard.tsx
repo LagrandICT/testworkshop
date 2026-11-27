@@ -10,7 +10,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="card-image" dangerouslySetInnerHTML={{ __html: product.image }} />
         <span className="card-name">{product.name}</span>
         <span className="card-price">{formatEuro(product.price)}</span>
-        {product.badge && <span className="card-label">{copy.badges[product.badge]}</span>}
+        {product.badge && <span className="card-label" data-testid="card-label">{copy.badges[product.badge]}</span>}
       </Link>
     </li>
   );

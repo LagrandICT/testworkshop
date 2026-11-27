@@ -12,6 +12,7 @@ export class PaymentPage {
   readonly cancelledMessage: Locator;
   readonly waitingMessage: Locator;
   readonly backToBasketLink: Locator;
+  readonly gatewayTrace: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Oefenbank', level: 1 });
@@ -23,6 +24,7 @@ export class PaymentPage {
     this.failedMessage = page.getByText('Je betaling is niet gelukt');
     this.cancelledMessage = page.getByText('Betaling geannuleerd');
     this.waitingMessage = page.getByText('We wachten op de bank');
+    this.gatewayTrace = page.getByTestId('gateway-trace');
     this.backToBasketLink = page.getByRole('link', { name: 'Terug naar winkelmandje' });
   }
 

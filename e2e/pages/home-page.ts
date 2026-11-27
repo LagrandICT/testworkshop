@@ -6,11 +6,13 @@ export class HomePage {
   readonly heading: Locator;
   readonly heroText: Locator;
   readonly categories: Locator;
+  readonly heroArt: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Alle producten', level: 1 });
     this.heroText = page.getByText('Klaar voor het kampeerseizoen');
     this.categories = page.getByRole('navigation', { name: 'Categorieën' });
+    this.heroArt = page.getByTestId('hero-art');
   }
 
   async goto(): Promise<this> {
@@ -25,6 +27,10 @@ export class HomePage {
 
   product(name: string): Locator {
     return this.page.getByRole('link', { name });
+  }
+
+  label(name: string): Locator {
+    return this.page.getByRole('listitem').filter({ has: this.product(name) }).getByTestId('card-label');
   }
 
   async filterBy(name: string): Promise<void> {

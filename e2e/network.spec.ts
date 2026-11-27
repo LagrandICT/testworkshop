@@ -12,7 +12,7 @@ async function expectRealProducts(page: Page, action: () => Promise<unknown>): P
   const [response] = await Promise.all([productsResponse(page), action()]);
   expect(response.headers()['content-type']).toContain('application/json');
   expect(await response.json()).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'jas-fjord' })]));
-  await expect(new HomePage(page).product('Jas Fjord')).toBeVisible({ timeout: 10_000 });
+  await expect(new HomePage(page).product('Jas Fjord')).toBeVisible();
 }
 
 test('loads the catalogue after a reload', async ({ page }) => {
@@ -39,7 +39,7 @@ test('loads data after a hard reload while a second tab is open', async ({ conte
   const cdp = await context.newCDPSession(b);
   const [response] = await Promise.all([productsResponse(b), cdp.send('Page.reload', { ignoreCache: true })]);
   expect(response.headers()['content-type']).toContain('application/json');
-  await expect(jas(b)).toBeVisible({ timeout: 10_000 });
+  await expect(jas(b)).toBeVisible();
   expect(await apiJson(a)).toContain('application/json');
 });
 
@@ -53,6 +53,7 @@ test('renders the shop without a loop when the worker cannot register', async ({
   await page.goto('/');
   await expect(new Header(page).banner).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Er ging iets mis. Probeer het later opnieuw.' })).toBeVisible();
+  // A reload loop has no event to wait for, so a short fixed window stays.
   await page.waitForTimeout(2_000);
   expect(navigations).toBeLessThanOrEqual(2);
 });

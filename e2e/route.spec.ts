@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { formatEuro } from '../src/money.ts';
+import { jasFjordAtBank, jasFjordAtReview } from './flows.ts';
 import { expectNoSidewaysScroll } from './helpers.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { Footer } from './pages/footer.ts';
@@ -61,8 +62,7 @@ test('empty basket and unknown orders show friendly pages', async ({ page }) => 
 });
 
 test('an expired payment shows a friendly message', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  const bank = await (await basket.checkoutWith()).pay();
+  const bank = await jasFjordAtBank(page);
   await changeState(page, (state) => ({ ...state, orders: [] }));
   await bank.successButton.click();
   await expect(page.getByText('Deze betaling is verlopen')).toBeVisible();
@@ -84,8 +84,7 @@ test('the new pages do not scroll sideways at 320 px', async ({ page }) => {
 });
 
 test('a double click on Betalen gives one order', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  const review = await basket.checkoutWith();
+  const review = await jasFjordAtReview(page);
   await review.payButton.dblclick();
   await new PaymentPage(page).succeed();
   const orders = await new Header(page).viewOrders();
@@ -116,11 +115,10 @@ test('a changed basket gives the same amount on review, bank, confirmation and h
 });
 
 test('the bank amount stays the order amount when the basket changes', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  const bank = await (await basket.checkoutWith()).pay();
+  const bank = await jasFjordAtBank(page);
   const amount = await bank.amount.textContent();
   const url = page.url();
-  const input = (await basket.goto()).quantityFor('Jas Fjord');
+  const input = (await new BasketPage(page).goto()).quantityFor('Jas Fjord');
   await input.fill('4');
   await input.blur();
   await new Header(page).expectCount(4);
@@ -130,22 +128,23 @@ test('the bank amount stays the order amount when the basket changes', async ({ 
 
 test('starting the shop over clears the orders and the basket', async ({ page }) => {
   const header = new Header(page);
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  await (await (await basket.checkoutWith()).pay()).succeed();
+  await (await jasFjordAtBank(page)).succeed();
   const orders = await header.viewOrders();
   await expect(orders.orders).toHaveCount(1);
+  await (await new HomePage(page).goto()).addToBasket('Muts IJs');
+  await header.expectCount(1);
   await new Footer(page).startOver();
   await orders.goto();
   await expect(orders.noOrders).toBeVisible();
   await expect(orders.orders).toHaveCount(0);
   await header.expectCount(0);
+  await expect((await new BasketPage(page).goto()).empty).toBeVisible();
 });
 
 test('starting the shop over also forgets the delivery details', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  await basket.checkoutWith();
+  await jasFjordAtReview(page);
   const home = await new Footer(page).startOver();
-  const delivery = await (await (await home.goto()).addToBasket('Jas Fjord', 'M')).checkout();
+  const delivery = await (await home.addToBasket('Jas Fjord', 'M')).checkout();
   await expect(delivery.name).toHaveValue('');
   await expect(delivery.postcode).toHaveValue('');
 });
@@ -158,10 +157,9 @@ test('basket and review never show a product id while the catalogue loads', asyn
       if (/jas-fjord/.test(document.body?.innerText ?? '')) w.sawId = true;
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  await basket.checkoutWith();
+  await jasFjordAtReview(page);
   await expect(page.getByText(/1 x Jas Fjord/)).toBeVisible();
-  await new Header(page).viewBasket();
+  const basket = await new Header(page).viewBasket();
   await expect(basket.product('Jas Fjord')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { sawId: boolean }).sawId)).toBe(false);
 });

@@ -83,7 +83,7 @@ export function ProductPage() {
   return (
     <article className="product-page">
       <div className="product">
-        <div className="product-image" dangerouslySetInnerHTML={{ __html: product.image }} />
+        <div className="product-image" data-testid="product-image" dangerouslySetInnerHTML={{ __html: product.image }} />
         <div className="product-info">
           <p className="crumb">{product.category}</p>
           <h1>{product.name}</h1>
@@ -95,7 +95,7 @@ export function ProductPage() {
             <fieldset className="sizes">
               <legend>{copy.sizeLegend}</legend>
               {product.sizes.map((s) => (
-                <label key={s} className="size-option">
+                <label key={s} className="size-option" data-testid="size-option">
                   <input type="radio" name="size" value={s} checked={size === s} onChange={() => {
                       setSize(s);
                       setFeedback(undefined);
