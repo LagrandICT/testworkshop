@@ -65,7 +65,8 @@
 - [ ] **Step 2: Implement.**
   - The unit and e2e matrices run each of `BUILD_PROFILES` the way they run `start` today. Each skips its own bugs' tags, checks proofs for its bugs, and reports per-bug proof counts.
   - For `build2`, also assert that at least one test tagged `@S1`, `@M4`, `@D3` and `@M1` ran and passed. This is Review Focus 4.
-  - `verify-dist` builds `build2` into `dist-verify-build2` and checks that its bundle contains exactly the build 2 bugs: the same differ/remnant checks as for single bugs, and no remnant of S1, M4, D3 or M1.
+  - `verify-dist` builds `build2` and checks that its bundle contains exactly the build 2 bugs: the same differ/remnant checks as for single bugs, and no remnant of S1, M4, D3 or M1.
+  - Throwaway builds (Martijn, 2026-11-27): every test and verification build goes into a subfolder of one git-ignored folder `.builds/`. That covers the unit matrix, the e2e matrix and its profiles, `verify-dist`, the default Playwright run and the subfolder test. Each script writes its `out/build-<name>.json` under `.builds/` too, and removes its own build folders when it ends, pass or fail. Only `dist/` and `dist-build2/` stay in the project root. Add `.builds/` to `.gitignore`. Check that `ls -d dist*` after a full matrix and verify run shows only `dist` (and `dist-build2` if built).
 - [ ] **Step 3:** Run `npm run test:matrix`, `npm run e2e:matrix` and `npm run verify-dist`, one at a time. Expected: each exits 0 and names a `build2` profile with its counts.
 - [ ] **Step 4:** Commit: `feat: run the matrices and verify-dist for build 2`.
 
