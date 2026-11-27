@@ -21,6 +21,9 @@ function run(label: string, bugs: string, skip: string[], report?: string): bool
   return r.status === 0;
 }
 
+// Mirror tests that skipIf the bug is on; they are the only skips a proof file may have in a profile.
+const MIRRORS: Record<string, string[]> = { R1: ['adds Trui Heide XL'], B1: ['refuses WELKOM10 on a state with the code used'] };
+
 type Assertion = { fullName?: string; title?: string; status: string };
 const failed: string[] = [];
 
@@ -45,7 +48,7 @@ try {
     let ran = 0;
     for (const id of ids) {
       if (!existsSync(unitProof(id))) continue;
-      const results = files.filter((f) => f.name.replaceAll('\\', '/').endsWith(`test/bugs/${id}.test.ts`)).flatMap((f) => f.assertionResults).filter((r) => r.status !== 'skipped' && r.status !== 'pending');
+      const results = files.filter((f) => f.name.replaceAll('\\', '/').endsWith(`test/bugs/${id}.test.ts`)).flatMap((f) => f.assertionResults).filter((r) => !(r.status === 'skipped' && (MIRRORS[id] ?? []).some((t) => (r.fullName ?? r.title ?? '').includes(t))));
       const passed = results.filter((r) => r.status === 'passed').length;
       console.log(`Profile ${name} bug ${id}: ${passed} of ${results.length} bug tests passed`);
       if (passed === 0 || passed !== results.length) failed.push(`${name}:${id}`);

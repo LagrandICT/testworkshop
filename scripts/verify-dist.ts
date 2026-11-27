@@ -4,14 +4,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadRegistry, resolveActive } from './flags.ts';
 import type { BugId } from './flags.ts';
+import { BUILDS_DIR, FIXED_IN_BUILD2 } from './start-proof.ts';
 
 // Bugs that have code behind them; each bug task appends its ids.
 export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7', 'R1'];
 
 const BUILD_ID = 'verify';
-const BUILDS_DIR = '.builds';
 const BUILD2_BUGS: BugId[] = ['S2', 'M2', 'M3', 'D1', 'D2', 'R1', 'B1', 'B2', 'B8'];
-const FIXED_IN_BUILD2: BugId[] = ['S1', 'M4', 'D3', 'M1'];
 const KEY_HEADINGS = ['Antwoordsleutel', 'Voorbeeldmandjes', 'Bekende artefacten'];
 const MIN_TEXT = 20;
 
@@ -104,7 +103,7 @@ function main(): void {
   report('e', 'build2', 'bugs/active-build2.yaml', [...listed].sort().join() === [...BUILD2_BUGS].sort().join(), `lists ${listed.join(' ')}`);
   const explicit = build('build2-explicit', BUILD2_BUGS.join(','));
   report('e', 'build2', explicit.dir, same(build2.files, explicit.files), 'the build2 bundle must equal a build of exactly the nine build 2 bugs');
-  report('e', 'build2', build2.dir, !same(none.files, build2.files) && !same(builds[1].files, build2.files), 'must differ from the none and start bundles');
+  report('e', 'build2', build2.dir, !same(none.files, build2.files) && !same(builds.find((x) => x.label === 'start')!.files, build2.files), 'must differ from the none and start bundles');
   for (const id of FIXED_IN_BUILD2) {
     const plus = build(`build2-plus-${id}`, [...BUILD2_BUGS, id].join(','));
     const differs = !same(plus.files, build2.files);
