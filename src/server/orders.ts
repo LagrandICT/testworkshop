@@ -6,7 +6,7 @@ import { normalisePostcode } from './postcode.ts';
 import { priceBasket } from './pricing.ts';
 import { readState, resetState, writeState } from './store.ts';
 import { variantKey } from './types.ts';
-import type { DeliveryDetails, Order, Outcome, ServerState } from './types.ts';
+import type { DeliveryDetails, Order, Outcome, PostedLine, ServerState } from './types.ts';
 
 type FieldErrors = Partial<Record<keyof DeliveryDetails, string>>;
 type CheckoutResult = { ok: true; orderId: string } | { ok: false; errors: FieldErrors; message?: string };
@@ -62,7 +62,8 @@ export function findOrder(orderId: string): Order | null {
   return readState().state.orders.find((o) => o.id === orderId) ?? null;
 }
 
-export function startCheckout(d: DeliveryDetails): CheckoutResult {
+// posted is accepted for the HTTP contract and ignored for now
+export function startCheckout(d: DeliveryDetails, _posted?: PostedLine[]): CheckoutResult {
   const nowMs = now();
   const checked = check(d, nowMs);
   if (!checked.ok) return checked;

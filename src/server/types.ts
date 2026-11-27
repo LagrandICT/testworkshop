@@ -8,6 +8,7 @@ export interface Product extends ProductDetails { id: string; name: string; cate
 export interface CartLine { productId: string; size?: Size; quantity: number }
 export interface Totals { lines: { key: string; unitPrice: number; quantity: number; lineTotal: number }[]; subtotal: number; discount: number; goodsTotal: number; shipping: number; total: number; vat: number; units: number }
 export interface DeliveryDetails { name: string; street: string; postcode: string; city: string; email: string; deliveryDate: string }
+export interface PostedLine { productId: string; size?: Size; quantity: number; unitPrice: number }
 export type OrderStatus = 'wacht'|'betaald'|'mislukt'|'geannuleerd';
 export type Outcome = 'gelukt'|'mislukt'|'geannuleerd'|'timeout';
 export interface Order { id: string; createdAt: number; paidAt?: number; status: OrderStatus; lines: CartLine[]; totals: Totals; delivery: DeliveryDetails }

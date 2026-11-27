@@ -22,6 +22,8 @@ export const copy = {
   statusDelivered: 'Bezorgd',
   statusFailed: 'Betaling mislukt',
   statusCancelled: 'Geannuleerd',
+  badRequest: 'Deze aanvraag klopt niet',
+  serverError: 'Er ging iets mis aan onze kant, probeer het later opnieuw',
 
   shopName: 'Koninklijke Kampert Shop',
   pageTitle: (page: string): string => `${page} - Koninklijke Kampert Shop`,
