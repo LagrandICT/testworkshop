@@ -32,7 +32,14 @@ async function send(method: string, path: string, body?: unknown, query?: Record
     throw new ApiError(0, e instanceof Error ? e.message : String(e));
   }
   const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : undefined };
+  let parsed: unknown;
+  try {
+    parsed = text ? JSON.parse(text) : undefined;
+  } catch {
+    if (res.ok) throw new ApiError(res.status, 'Invalid JSON in response');
+    parsed = undefined;
+  }
+  return { status: res.status, body: parsed };
 }
 
 const fail = (s: Sent): never => {
@@ -77,7 +84,7 @@ export const api = {
 
   async startCheckout(d: DeliveryDetails): Promise<CheckoutResult> {
     const { lines, totals } = await api.cart();
-    const posted = lines.map((l, i) => ({ productId: l.productId, size: l.size, quantity: l.quantity, unitPrice: totals.lines[i]?.unitPrice ?? 0 }));
+    const posted = lines.map((l, i) => ({ productId: l.productId, size: l.size, quantity: l.quantity, unitPrice: totals.lines[i].unitPrice }));
     return orRefusal('POST', 'bestelling', { delivery: d, lines: posted });
   },
 
