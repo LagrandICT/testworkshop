@@ -32,15 +32,18 @@ test('a first visit without a registration gets API answers', async ({ page }) =
   await expectRealProducts(page, () => page.goto('/'));
 });
 
-// Covers no hang and no loop when the worker cannot register; the shop renders and the calls fail.
-test('does not reload in a loop when the worker cannot take control', async ({ page }) => {
-  await page.route('**/mockServiceWorker.js', (r) => r.abort());
+// Covers a rejected worker registration: no white page, no reload loop, the calls fail with the notice.
+test('renders the shop without a loop when the worker cannot register', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.serviceWorker.register = () => Promise.reject(new Error('registration blocked'));
+  });
   let navigations = 0;
   page.on('framenavigated', (f) => { if (f === page.mainFrame()) navigations++; });
-  await page.goto('/').catch(() => undefined);
-  await page.waitForTimeout(5_000);
+  await page.goto('/');
+  await expect(page.getByRole('banner')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Er ging iets mis. Probeer het zo nog eens.' })).toBeVisible();
+  await page.waitForTimeout(2_000);
   expect(navigations).toBeLessThanOrEqual(2);
-  await expect(page.locator('#root > *').first()).toBeVisible();
 });
 
 test.describe('served from a subfolder', () => {
