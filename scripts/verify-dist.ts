@@ -116,6 +116,11 @@ function main(): void {
       report('b', b.label, `${b.dir}/${name}`, hits.length === 0, hits.length ? `remnant: ${hits[0].replace(/\s+/g, ' ')}` : '');
     }
   }
+  for (const [label, other] of [['M1', 'trui-heide'], ['R1', 'jas-fjord']] as const) {
+    const b = builds.find((x) => x.label === label)!;
+    const leak = [...b.files].filter(([name, text]) => isAppChunk(name) && text.includes(`"${other}":[`)).map(([name]) => name);
+    report('f', label, b.dir, leak.length === 0, leak.length ? `size run of ${other} in ${leak[0]}` : `no size run of ${other}`);
+  }
   const texts = registryTexts();
   for (const b of builds) {
     let clean = true;
