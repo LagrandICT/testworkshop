@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
 import type { CartLine } from '../src/server/types.ts';
 
@@ -13,6 +13,8 @@ export async function seedBasket(page: Page, lines: CartLine[], code?: string): 
   await page.evaluate((s) => localStorage.setItem('server:state', JSON.stringify(s)), state);
   await page.goto('/#/mandje');
   await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await expect(page.getByRole('heading', { name: 'Winkelmandje', level: 1 })).toBeVisible();
 }
 
 export async function addJasFjord(page: Page): Promise<void> {

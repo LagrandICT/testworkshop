@@ -32,6 +32,21 @@ test('a first visit without a registration gets API answers', async ({ page }) =
   await expectRealProducts(page, () => page.goto('/'));
 });
 
+test('loads data after a hard reload while a second tab is open', async ({ context, page: a }) => {
+  const jas = (p: Page) => p.getByRole('link', { name: /Jas Fjord/ });
+  const apiJson = (p: Page) => p.evaluate(async () => (await fetch('api/producten')).headers.get('content-type'));
+  await a.goto('/');
+  await expect(jas(a)).toBeVisible();
+  const b = await context.newPage();
+  await b.goto('/');
+  await expect(jas(b)).toBeVisible();
+  const cdp = await context.newCDPSession(b);
+  const [response] = await Promise.all([productsResponse(b), cdp.send('Page.reload', { ignoreCache: true })]);
+  expect(response.headers()['content-type']).toContain('application/json');
+  await expect(jas(b)).toBeVisible({ timeout: 10_000 });
+  expect(await apiJson(a)).toContain('application/json');
+});
+
 // Covers a rejected worker registration: no white page, no reload loop, the calls fail with the notice.
 test('renders the shop without a loop when the worker cannot register', async ({ page }) => {
   await page.addInitScript(() => {
