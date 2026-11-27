@@ -30,7 +30,7 @@ const isDelivery = (v: unknown): v is DeliveryDetails => isObject(v) && DELIVERY
 
 function isPostedLine(v: unknown): v is PostedLine {
   return isObject(v) && typeof v.productId === 'string' && (v.size === undefined || isSize(v.size)) &&
-    typeof v.quantity === 'number' && typeof v.unitPrice === 'number';
+    Number.isInteger(v.quantity) && Number.isInteger(v.unitPrice) && (v.unitPrice as number) >= 0;
 }
 
 function addRoute(req: ApiRequest): ApiResponse {

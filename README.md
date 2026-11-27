@@ -10,7 +10,7 @@ Node.js and npm. Install once with `npm install`; the e2e tests also need a Play
 
 - The bugs live in `bugs/registry.yaml` (text, steps to reproduce, expected and actual behaviour); the active set lives in `bugs/active.yaml`.
 - The start set has 9 bugs: S1, S2, M1, M2, M3, M4, D1, D2, D3.
-- The reserve set in step A has 7 bugs: B1 to B6 and B8. B7 (price taken from the client) is deferred and follows after step B.
+- The reserve set has 8 bugs: B1 to B8. B7 (price taken from the client) needs the network layer of step B: the shop posts the unit prices and the fake server can be switched to trust them.
 - M2 caps the quantity at 67. That number follows from the number of variants (48): the cap is 99 minus two thirds of the variant count, rounded down. Adding products or sizes changes it, so update the M2 registry entry and its tests when you do.
 
 ## Build with a profile

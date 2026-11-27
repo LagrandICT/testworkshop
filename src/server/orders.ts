@@ -62,8 +62,7 @@ export function findOrder(orderId: string): Order | null {
   return readState().state.orders.find((o) => o.id === orderId) ?? null;
 }
 
-// posted is accepted for the HTTP contract and ignored for now
-export function startCheckout(d: DeliveryDetails, _posted?: PostedLine[]): CheckoutResult {
+export function startCheckout(d: DeliveryDetails, posted?: PostedLine[]): CheckoutResult {
   const nowMs = now();
   const checked = check(d, nowMs);
   if (!checked.ok) return checked;
@@ -75,7 +74,7 @@ export function startCheckout(d: DeliveryDetails, _posted?: PostedLine[]): Check
     createdAt: nowMs,
     status: 'wacht',
     lines: state.cart.lines.map((l) => ({ ...l })),
-    totals: priceBasket(state.cart.lines, state.cart.code, state.codeUsed),
+    totals: priceBasket(state.cart.lines, state.cart.code, state.codeUsed, __BUG_B7__ ? posted : undefined),
     delivery: {
       name: d.name.trim(), street: d.street.trim(), postcode, city: d.city.trim(),
       email: d.email.trim(), deliveryDate: d.deliveryDate.trim(),

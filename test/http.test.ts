@@ -127,6 +127,10 @@ describe('http router', () => {
     expect(r.body).toMatchObject({ ok: true, orderId: expect.stringMatching(/^KK-/) });
     expect(send('POST', 'bestelling', { delivery: details(), lines: [{ productId: 1 }] }).status).toBe(400);
     expect(send('POST', 'bestelling', { lines: [] }).status).toBe(400);
+    for (const unitPrice of [-1, 9.5, Number.NaN, Infinity, '995']) {
+      expect(send('POST', 'bestelling', { delivery: details(), lines: [{ productId: 'mok-kampvuur', quantity: 1, unitPrice }] }).status).toBe(400);
+    }
+    expect(send('POST', 'bestelling', { delivery: details(), lines: [{ productId: 'mok-kampvuur', quantity: 1.5, unitPrice: 995 }] }).status).toBe(400);
   });
 
   it('returns an order, 404 for an unknown one, and the paid orders list', () => {

@@ -1,15 +1,15 @@
 import { products } from './catalogue.ts';
 import { variantKey } from './types.ts';
-import type { CartLine, Totals } from './types.ts';
+import type { CartLine, PostedLine, Totals } from './types.ts';
 
 export const SHIPPING = 495;
 export const FREE_SHIPPING_FROM = 5000;
 export const MAX_QUANTITY = 99;
 export const DISCOUNT_CODE = 'WELKOM10';
 
-export function priceBasket(lines: CartLine[], code: string | undefined, codeUsed: boolean): Totals {
+export function priceBasket(lines: CartLine[], code: string | undefined, codeUsed: boolean, quoted?: PostedLine[]): Totals {
   const priced = lines.map((l) => {
-    const unitPrice = products.find((p) => p.id === l.productId)?.price ?? 0;
+    const unitPrice = quoted?.find((q) => q.productId === l.productId && q.size === l.size)?.unitPrice ?? products.find((p) => p.id === l.productId)?.price ?? 0;
     return { key: variantKey(l.productId, l.size), unitPrice, quantity: l.quantity, lineTotal: unitPrice * l.quantity };
   });
   let subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0);
