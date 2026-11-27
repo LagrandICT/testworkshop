@@ -67,7 +67,7 @@ All bodies are JSON. A refusal is `422 {ok:false, message}`. Malformed input is 
 **Interfaces:**
 - Produces: the notes file, which later tasks read before they touch MSW.
 
-- [ ] **Step 1:** `git switch -c step-b`, then `npm install msw@3.0.5 --save-exact`, then generate the worker script into `public/` with the CLI command from MSW's README.
+- [ ] **Step 1:** On branch `step-b` (it exists), run `npm install msw@3.0.5 --save-exact`, then generate the worker script into `public/` with the CLI command from MSW's README.
 - [ ] **Step 2:** Answer these questions in the notes file, one short paragraph each, citing the file in `node_modules/msw` you read:
   1. Do browser handlers run in the page's JavaScript context, so that `localStorage` is available? If not, stop and report: the store design depends on it.
   2. Which imports and calls start the browser worker, with options for the script URL, the scope, a quiet start and passing unhandled requests through without warnings?
