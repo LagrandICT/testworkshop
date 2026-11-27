@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { serveSub } from '../scripts/serve-sub.ts';
 
 const productsResponse = (page: Page) =>
@@ -24,30 +25,31 @@ test('loads the catalogue after a reload', async ({ page }) => {
   await expectRealProducts(page, () => page.reload());
 });
 
-test('loads the catalogue in a fresh browser context', async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
+test('a first visit without a registration gets API answers', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto('/robots.txt');
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
   await expectRealProducts(page, () => page.goto('/'));
-  await context.close();
 });
 
-test('does not reload in a loop when the worker cannot take control', async ({ browser }) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
+// Covers no hang and no loop when the worker cannot register; the shop renders and the calls fail.
+test('does not reload in a loop when the worker cannot take control', async ({ page }) => {
   await page.route('**/mockServiceWorker.js', (r) => r.abort());
   let navigations = 0;
   page.on('framenavigated', (f) => { if (f === page.mainFrame()) navigations++; });
   await page.goto('/').catch(() => undefined);
   await page.waitForTimeout(5_000);
   expect(navigations).toBeLessThanOrEqual(2);
-  console.log('navigations:', navigations, 'root children:', await page.locator('#root > *').count());
-  await context.close();
+  await expect(page.locator('#root > *').first()).toBeVisible();
 });
 
 test.describe('served from a subfolder', () => {
   let server: Server;
-  const port = 4181;
-  test.beforeAll(async () => { server = await serveSub(process.env.E2E_OUT_DIR ?? 'dist-e2e', port); });
+  let port = 0;
+  test.beforeAll(async () => {
+    server = await serveSub(process.env.E2E_OUT_DIR ?? 'dist-e2e', 0);
+    port = (server.address() as AddressInfo).port;
+  });
   test.afterAll(() => new Promise<void>((done) => { server.close(() => done()); }));
 
   test('calls /webshop/api/ when served from /webshop/', async ({ page }) => {
@@ -58,16 +60,22 @@ test.describe('served from a subfolder', () => {
   });
 });
 
-test('answers a JSON 404 for an unknown api path', async ({ page }) => {
+test('answers a JSON 404 for an unknown api path and a wrong method', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
-  const result = await page.evaluate(async () => {
-    const r = await fetch('api/onbekend');
-    return { status: r.status, type: r.headers.get('content-type'), body: await r.json() as unknown };
+  const calls = await page.evaluate(async () => {
+    const out = [];
+    for (const [url, method] of [['api/onbekend', 'GET'], ['api/producten', 'POST']]) {
+      const r = await fetch(url, { method, body: method === 'POST' ? '{}' : undefined });
+      out.push({ status: r.status, type: r.headers.get('content-type'), body: await r.json() as unknown });
+    }
+    return out;
   });
-  expect(result.status).toBe(404);
-  expect(result.type).toContain('application/json');
-  expect(result.body).toBeTruthy();
+  for (const c of calls) {
+    expect(c.status).toBe(404);
+    expect(c.type).toContain('application/json');
+    expect(c.body).toEqual({ ok: false, message: expect.any(String) });
+  }
 });
 
 test('keeps the console free of MSW messages', async ({ page }) => {

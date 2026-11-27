@@ -16,7 +16,13 @@ const types: Record<string, string> = {
 export function serveSub(outDir: string, port: number): Promise<Server> {
   const root = resolve(outDir);
   const server = createServer((req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    let path: string;
+    try {
+      path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+    } catch {
+      res.writeHead(400).end('bad request');
+      return;
+    }
     if (path === '/webshop') {
       res.writeHead(301, { location: '/webshop/' }).end();
       return;
@@ -27,13 +33,16 @@ export function serveSub(outDir: string, port: number): Promise<Server> {
     }
     const rel = normalize(path.slice('/webshop/'.length) || 'index.html');
     const file = join(root, rel.endsWith(sep) || rel === '.' ? 'index.html' : rel);
-    if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+    if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end('not found');
       return;
     }
     res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
   });
-  return new Promise((done) => server.listen(port, () => done(server)));
+  return new Promise((done, fail) => {
+    server.once('error', fail);
+    server.listen(port, () => done(server));
+  });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
