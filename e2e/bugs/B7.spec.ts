@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { HomePage } from '../pages/home-page.ts';
+import { jasFjordAtReview } from '../flows.ts';
 import { OrdersPage } from '../pages/orders-page.ts';
 import { PaymentPage } from '../pages/payment-page.ts';
 
 test('a resent order request with a lower unit price gives an order at that price', async ({ page }) => {
-  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
-  const review = await basket.checkoutWith();
+  const review = await jasFjordAtReview(page);
   const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/api/bestelling'));
   await review.pay();
   const request = await posted;

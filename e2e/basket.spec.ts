@@ -87,12 +87,14 @@ test('typing a quantity and then removing the line ends with an empty basket', a
   const basket = await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
   const answers: string[] = [];
   page.on('response', (r) => { if (r.url().includes('/api/mandje')) answers.push(r.request().method()); });
+  const lateAnswer = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/api/mandje/regels/'));
   await basket.quantityFor('Muts IJs').fill('4');
   await basket.removeFor('Muts IJs').click();
   await expect(basket.empty).toBeVisible();
   await page.clock.runFor(1500);
-  // The quantity call, the removal and one cart reload after each have answered.
-  await expect.poll(() => answers.length).toBeGreaterThanOrEqual(4);
+  await lateAnswer;
+  // The app reloads the cart after the quantity answer; that reload is what would show a resurrected line.
+  await expect.poll(() => answers.slice(answers.lastIndexOf('PUT') + 1).includes('GET')).toBe(true);
   await expect(basket.empty).toBeVisible();
   await new Header(page).expectCount(0);
 });

@@ -9,7 +9,7 @@ export class ReviewPage {
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Overzicht en betalen', level: 1 });
-    this.changeLink = page.getByRole('link', { name: 'Wijzigen' });
+    this.changeLink = page.getByRole('paragraph').getByRole('link', { name: 'Wijzigen' });
     this.payButton = page.getByRole('button', { name: 'Betalen', exact: true });
   }
 

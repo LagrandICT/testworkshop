@@ -19,6 +19,7 @@ async function expectNoSeriousViolations(page: Page, where: string): Promise<voi
 
 async function tabTo(page: Page, target: Locator): Promise<void> {
   await expect(async () => {
+    if (await target.evaluate((el) => el === document.activeElement)) return;
     await page.keyboard.press('Tab');
     await expect(target).toBeFocused({ timeout: 50 });
   }).toPass({ timeout: 15_000, intervals: [0] });
