@@ -153,10 +153,11 @@ describe('two builds in one key', () => {
     const wrong = (await pricingFor(real.two.active))(b.lines, b.code, true);
     const right = (await pricingFor([]))(b.lines, b.code, true);
     const block = basketBlock(await generateKey(real, artefacts), b.name);
-    expect(cells(rowOf(block, 'build 2'))[5]).toBe(formatEuro(wrong.total));
-    expect(cells(rowOf(block, 'juist'))[5]).toBe(formatEuro(right.total));
-    expect(wrong.discount).toBeGreaterThan(0);
-    expect(right.discount).toBe(0);
+    expect(cells(rowOf(block, 'build 2'))[5]).toBe(formatEuro(4940));
+    expect(cells(rowOf(block, 'juist'))[5]).toBe(formatEuro(6484));
+    const pick = (t: typeof wrong) => ({ subtotal: t.subtotal, discount: t.discount, shipping: t.shipping, total: t.total });
+    expect(pick(wrong)).toEqual({ subtotal: 5489, discount: 549, shipping: 0, total: 4940 });
+    expect(pick(right)).toEqual({ subtotal: 6484, discount: 0, shipping: 0, total: 6484 });
   });
 });
 
@@ -182,11 +183,11 @@ describe('build id of dist', () => {
 });
 
 describe('reading both builds', () => {
-  const release = (root: string, dir: string, json: string, id: string, shown = id): void => {
+  const release = (root: string, dir: string, json: string, id: string, shown = id, active: string[] = resolveActive(dir === 'dist' ? 'start' : 'build2', registry)): void => {
     mkdirSync(join(root, dir, 'assets'), { recursive: true });
     writeFileSync(join(root, dir, 'assets', 'index-x.js'), `m.version(\`${shown}\`)`);
     mkdirSync(join(root, 'out'), { recursive: true });
-    writeFileSync(join(root, 'out', json), JSON.stringify({ buildId: id, active: [], builtAt: 'x' }));
+    writeFileSync(join(root, 'out', json), JSON.stringify({ buildId: id, active, builtAt: 'x' }));
   };
   const root = (): string => mkdtempSync(join(tmpdir(), 'sleutel-'));
 
@@ -216,5 +217,26 @@ describe('reading both builds', () => {
     release(r, 'dist', 'build.json', 'aaa111', 'zzz999');
     release(r, 'dist-build2', 'build-dist-build2.json', 'bbb222');
     expect(() => readBuilds(r)).toThrow(/aaa111.*zzz999.*npm run build\b/);
+  });
+
+  it('stops when out/build.json was built with another profile than start', () => {
+    const r = root();
+    release(r, 'dist', 'build.json', 'aaa111', 'aaa111', []);
+    release(r, 'dist-build2', 'build-dist-build2.json', 'bbb222');
+    expect(() => readBuilds(r)).toThrow(/out\/build\.json.*profile start.*npm run build$/);
+  });
+
+  it('stops when out/build-dist-build2.json was built with another profile than build2', () => {
+    const r = root();
+    release(r, 'dist', 'build.json', 'aaa111');
+    release(r, 'dist-build2', 'build-dist-build2.json', 'bbb222', 'bbb222', resolveActive('start', registry));
+    expect(() => readBuilds(r)).toThrow(/out\/build-dist-build2\.json.*profile build2.*npm run build:build2/);
+  });
+
+  it('accepts the same bugs in another order', () => {
+    const r = root();
+    release(r, 'dist', 'build.json', 'aaa111', 'aaa111', [...resolveActive('start', registry)].reverse());
+    release(r, 'dist-build2', 'build-dist-build2.json', 'bbb222');
+    expect(readBuilds(r).one.buildId).toBe('aaa111');
   });
 });

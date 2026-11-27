@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { formatEuro } from '../src/money.ts';
 import type { Totals } from '../src/server/types.ts';
 import { EXAMPLE_BASKETS } from './baskets.ts';
-import { loadRegistry } from './flags.ts';
+import { loadRegistry, resolveActive } from './flags.ts';
 import type { BugEntry, BugId } from './flags.ts';
 import { pricingFor } from './pricing-for.ts';
 
@@ -119,11 +119,18 @@ function readBuild(root: string, dir: string, jsonFile: string, command: string)
   return info;
 }
 
-export function readBuilds(root = '.'): { one: BuildInfo; two: BuildInfo } {
-  return {
-    one: readBuild(root, 'dist', 'out/build.json', 'npm run build'),
-    two: readBuild(root, 'dist-build2', 'out/build-dist-build2.json', 'npm run build:build2'),
-  };
+function checkProfile(info: BuildInfo, profile: string, jsonFile: string, command: string, registry: BugEntry[]): void {
+  const want = [...resolveActive(profile, registry)].sort().join(',');
+  const got = [...info.active].sort().join(',');
+  if (got !== want) throw new Error(`${jsonFile} was built with bugs [${got}] but profile ${profile} has [${want}]; build again with ${command}`);
+}
+
+export function readBuilds(root = '.', registry: BugEntry[] = loadRegistry()): { one: BuildInfo; two: BuildInfo } {
+  const one = readBuild(root, 'dist', 'out/build.json', 'npm run build');
+  const two = readBuild(root, 'dist-build2', 'out/build-dist-build2.json', 'npm run build:build2');
+  checkProfile(one, 'start', 'out/build.json', 'npm run build', registry);
+  checkProfile(two, 'build2', 'out/build-dist-build2.json', 'npm run build:build2', registry);
+  return { one, two };
 }
 
 async function main(): Promise<void> {
