@@ -39,7 +39,7 @@ describe('http router', () => {
     const r = send('GET', 'producten/mok-kampvuur');
     expect(r.status).toBe(200);
     expect((r.body as { id: string }).id).toBe('mok-kampvuur');
-    expect(send('GET', 'producten/bestaat-niet')).toEqual({ status: 404, body: { ok: false, message: copy.notFound } });
+    expect(send('GET', 'producten/bestaat-niet')).toEqual({ status: 404, body: { ok: false, message: copy.apiNotFound } });
   });
 
   it('searches with q', () => {
@@ -132,7 +132,7 @@ describe('http router', () => {
   it('returns an order, 404 for an unknown one, and the paid orders list', () => {
     const id = checkout();
     expect(send('GET', `bestellingen/${id}`).status).toBe(200);
-    expect(send('GET', 'bestellingen/KK-000000')).toEqual({ status: 404, body: { ok: false, message: copy.notFound } });
+    expect(send('GET', 'bestellingen/KK-000000')).toEqual({ status: 404, body: { ok: false, message: copy.apiNotFound } });
     expect(send('GET', 'bestellingen')).toEqual({ status: 200, body: [] });
     send('POST', `bestellingen/${id}/betaling`, { outcome: 'gelukt' });
     const list = send('GET', 'bestellingen').body as { id: string; label: string }[];
@@ -148,7 +148,7 @@ describe('http router', () => {
   });
 
   it('answers 404 for paying an unknown order', () => {
-    expect(send('POST', 'bestellingen/KK-000000/betaling', { outcome: 'gelukt' })).toEqual({ status: 404, body: { ok: false, message: copy.notFound } });
+    expect(send('POST', 'bestellingen/KK-000000/betaling', { outcome: 'gelukt' })).toEqual({ status: 404, body: { ok: false, message: copy.apiNotFound } });
   });
 
   it('@B5 pays an already-paid order idempotently', () => {
@@ -175,8 +175,8 @@ describe('http router', () => {
   });
 
   it('answers 404 JSON for an unknown path and for a wrong method', () => {
-    expect(send('GET', 'onbekend')).toEqual({ status: 404, body: { ok: false, message: copy.notFound } });
-    expect(send('PATCH', 'mandje')).toEqual({ status: 404, body: { ok: false, message: copy.notFound } });
+    expect(send('GET', 'onbekend')).toEqual({ status: 404, body: { ok: false, message: copy.apiNotFound } });
+    expect(send('PATCH', 'mandje')).toEqual({ status: 404, body: { ok: false, message: copy.apiNotFound } });
   });
 
   it('answers 500 JSON when the server throws', () => {

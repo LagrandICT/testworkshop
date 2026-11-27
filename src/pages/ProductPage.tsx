@@ -9,7 +9,7 @@ import { formatEuro } from '../money.ts';
 import { variantKey } from '../server/types.ts';
 import type { Product, Review, Size } from '../server/types.ts';
 
-type Feedback = { kind: 'added' } | { kind: 'refused'; message: string };
+type Feedback = { kind: 'added' } | { kind: 'failed' } | { kind: 'refused'; message: string };
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -30,6 +30,7 @@ export function ProductPage() {
   const [feedback, setFeedback] = useState<Feedback>();
   const [stock, setStock] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const adding = useRef(false);
   usePageTitle(product === null ? copy.unknownProduct : product?.name);
 
@@ -39,11 +40,17 @@ export function ProductPage() {
     setSize(undefined);
     setFeedback(undefined);
     setStock({});
-    void Promise.all([api.product(id), api.stock(id)]).then(([p, s]) => {
-      if (!current) return;
-      setStock(s);
-      setProduct(p ?? null);
-    });
+    setLoadFailed(false);
+    Promise.all([api.product(id), api.stock(id)]).then(
+      ([p, s]) => {
+        if (!current) return;
+        setStock(s);
+        setProduct(p ?? null);
+      },
+      () => {
+        if (current) setLoadFailed(true);
+      },
+    );
     return () => {
       current = false;
     };
@@ -56,12 +63,15 @@ export function ProductPage() {
     try {
       const result = await run(() => api.add(product.id, size));
       setFeedback(result.ok ? { kind: 'added' } : { kind: 'refused', message: result.message });
+    } catch {
+      setFeedback({ kind: 'failed' });
     } finally {
       adding.current = false;
       setBusy(false);
     }
   }
 
+  if (product === undefined && loadFailed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (product === undefined) return <p>{copy.loading}</p>;
   if (product === null) return <Notice kind="error">{copy.unknownProduct}</Notice>;
 
@@ -107,6 +117,7 @@ export function ProductPage() {
               {copy.added} <Link to="/mandje">{copy.viewBasket}</Link>
             </p>
           )}
+          {feedback?.kind === 'failed' && <Notice kind="error">{copy.apiFailed}</Notice>}
           {feedback?.kind === 'refused' && <Notice kind="error">{feedback.message}</Notice>}
           <section aria-labelledby="features-title" className="features-block">
             <h2 id="features-title">{copy.featuresTitle}</h2>

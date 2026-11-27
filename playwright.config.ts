@@ -18,6 +18,6 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { BUGS: process.env.BUGS ?? 'none', OUT_DIR: outDir },
+    env: { BUGS: process.env.BUGS ?? 'none', OUT_DIR: outDir, E2E_HOOKS: '1' },
   },
 });

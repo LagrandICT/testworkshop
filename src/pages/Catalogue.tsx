@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { Hero } from '../components/Hero.tsx';
+import { Notice } from '../components/Notice.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { copy } from '../copy.ts';
 import { usePageTitle } from '../page-title.ts';
@@ -14,13 +15,20 @@ export function Catalogue() {
   const requested = params.get('categorie');
   const category = categories.find((c) => c === requested);
   const [items, setItems] = useState<Product[]>();
+  const [failed, setFailed] = useState(false);
   usePageTitle(copy.catalogueTitle);
 
   useEffect(() => {
     let current = true;
-    void api.products(category).then((list) => {
-      if (current) setItems(list);
-    });
+    setFailed(false);
+    api.products(category).then(
+      (list) => {
+        if (current) setItems(list);
+      },
+      () => {
+        if (current) setFailed(true);
+      },
+    );
     return () => {
       current = false;
     };
@@ -44,9 +52,10 @@ export function Catalogue() {
           </button>
         ))}
       </nav>
-      {!items && <p>{copy.loading}</p>}
-      {items && items.length === 0 && <p>{copy.noProducts}</p>}
-      {items && items.length > 0 && (
+      {failed && <Notice kind="error">{copy.apiFailed}</Notice>}
+      {!items && !failed && <p>{copy.loading}</p>}
+      {items && !failed && items.length === 0 && <p>{copy.noProducts}</p>}
+      {items && !failed && items.length > 0 && (
         <ul className="grid">
           {items.map((p) => (
             <ProductCard key={p.id} product={p} />

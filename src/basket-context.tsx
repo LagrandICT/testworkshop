@@ -7,6 +7,7 @@ interface BasketContextValue {
   cart?: Cart;
   units: number;
   recovered: boolean;
+  failed: boolean;
   refresh: () => Promise<void>;
   run: <T>(action: () => Promise<T>) => Promise<T>;
 }
@@ -14,19 +15,27 @@ interface BasketContextValue {
 const BasketContext = createContext<BasketContextValue>({
   units: 0,
   recovered: false,
+  failed: false,
   refresh: () => Promise.resolve(),
   run: (action) => action(),
 });
 
 export function BasketProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart>();
+  const [failed, setFailed] = useState(false);
   const latest = useRef(0);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const refresh = useCallback(async () => {
     const ticket = ++latest.current;
-    const next = await api.cart();
-    if (ticket === latest.current) setCart(next);
+    try {
+      const next = await api.cart();
+      if (ticket !== latest.current) return;
+      setCart(next);
+      setFailed(false);
+    } catch {
+      if (ticket === latest.current) setFailed(true);
+    }
   }, []);
 
   const run = useCallback(
@@ -47,8 +56,8 @@ export function BasketProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo(
-    () => ({ cart, units: cart?.totals.units ?? 0, recovered: cart?.recovered ?? false, refresh, run }),
-    [cart, refresh, run],
+    () => ({ cart, units: cart?.totals.units ?? 0, recovered: cart?.recovered ?? false, failed, refresh, run }),
+    [cart, failed, refresh, run],
   );
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }

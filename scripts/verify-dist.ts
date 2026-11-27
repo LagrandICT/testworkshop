@@ -30,10 +30,10 @@ type Files = Map<string, string>;
 
 const viteBin = join(dirname(fileURLToPath(import.meta.resolve('vite/package.json'))), 'bin', 'vite.js');
 
-function build(label: string, bugs: string): { dir: string; files: Files } {
+function build(label: string, bugs: string, hooks = ''): { dir: string; files: Files } {
   const dir = `dist-verify-${label}`;
   rmSync(dir, { recursive: true, force: true });
-  const env = { ...process.env, BUGS: bugs, BUILD_ID, OUT_DIR: dir };
+  const env = { ...process.env, BUGS: bugs, BUILD_ID, OUT_DIR: dir, E2E_HOOKS: hooks };
   const r = spawnSync(process.execPath, [viteBin, 'build'], { env, shell: false, encoding: 'utf8' });
   if (r.error || r.status !== 0) throw new Error(`Build ${label} failed:\n${r.stdout}\n${r.stderr}`);
   const files: Files = new Map();
@@ -61,6 +61,10 @@ function registryTexts(): { source: string; text: string }[] {
   }
   return texts.filter((t) => KEY_HEADINGS.includes(t.text) || (t.text ?? '').length >= MIN_TEXT);
 }
+
+// Strings only the e2e failure hook contains.
+const HOOK_TRACES = ['__failNext', 'Injected failure'];
+export const hookTraces = (text: string): string[] => HOOK_TRACES.filter((t) => text.includes(t));
 
 const failures: string[] = [];
 function report(check: string, bug: string, file: string, ok: boolean, detail = ''): void {
@@ -102,6 +106,13 @@ function main(): void {
     }
     if (clean) report('c', b.label, b.dir, true);
   }
+  for (const b of builds.filter((x) => x.label === 'none' || x.label === 'start')) {
+    const found = [...b.files].flatMap(([name, text]) => hookTraces(text).map((t) => `${name}: ${t}`));
+    report('d', b.label, b.dir, found.length === 0, found[0] ?? '');
+  }
+  const hooked = build('hooks', 'none', '1');
+  const present = [...hooked.files.values()].some((text) => hookTraces(text).length === HOOK_TRACES.length);
+  report('d', 'hooks', hooked.dir, present, 'a build with E2E_HOOKS=1 must show the hook traces');
   if (failures.length) {
     console.error(`\nverify-dist failed: ${failures.length} problem(s)`);
     process.exit(1);

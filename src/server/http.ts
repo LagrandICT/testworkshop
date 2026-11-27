@@ -21,7 +21,7 @@ const DELIVERY_FIELDS: (keyof DeliveryDetails)[] = ['name', 'street', 'postcode'
 const json = (status: number, body: unknown): ApiResponse => ({ status, body });
 const noContent = (): ApiResponse => ({ status: 204 });
 const badRequest = (): ApiResponse => json(400, { ok: false, message: copy.badRequest });
-const notFound = (): ApiResponse => json(404, { ok: false, message: copy.notFound });
+const notFound = (): ApiResponse => json(404, { ok: false, message: copy.apiNotFound });
 const fromResult = (r: { ok: boolean }): ApiResponse => json(r.ok ? 200 : 422, r);
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);

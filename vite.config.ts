@@ -24,7 +24,7 @@ export default defineConfig({
       },
     },
   ],
-  define: { ...defineFor(active, registry), __BUILD_ID__: JSON.stringify(buildId) },
+  define: { ...defineFor(active, registry), __BUILD_ID__: JSON.stringify(buildId), __E2E_HOOKS__: JSON.stringify(process.env.E2E_HOOKS === '1') },
   build: {
     outDir,
     sourcemap: false,

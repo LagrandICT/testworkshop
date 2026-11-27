@@ -22,7 +22,7 @@ const FIELDS: { name: keyof DeliveryDetails; label: string; type: string; autoCo
 ];
 
 export function Delivery() {
-  const { cart } = useBasket();
+  const { cart, failed } = useBasket();
   const navigate = useNavigate();
   const earliest = earliestDelivery(now());
   const [values, setValues] = useState<DeliveryDetails>(
@@ -37,6 +37,7 @@ export function Delivery() {
   const [busy, setBusy] = useState(false);
   usePageTitle(copy.deliveryTitle);
 
+  if (!cart && failed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!cart) return <p>{copy.loading}</p>;
   if (cart.lines.length === 0) return <EmptyBasket />;
 
@@ -44,7 +45,15 @@ export function Delivery() {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    const result = await api.validateDelivery(values);
+    let result: Awaited<ReturnType<typeof api.validateDelivery>>;
+    try {
+      result = await api.validateDelivery(values);
+    } catch {
+      setBusy(false);
+      setErrors({});
+      setMessage(copy.apiFailed);
+      return;
+    }
     setBusy(false);
     if (result.ok) {
       writeCheckout({ details: values });

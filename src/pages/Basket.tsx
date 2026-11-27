@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
+import { Notice } from '../components/Notice.tsx';
 import { SummaryRows } from '../components/SummaryRows.tsx';
 import { QuantityInput } from '../components/QuantityInput.tsx';
 import { copy } from '../copy.ts';
@@ -9,26 +10,33 @@ import { usePageTitle } from '../page-title.ts';
 import { formatEuro } from '../money.ts';
 import { useCompactViewport } from '../viewport.ts';
 import { variantKey } from '../server/types.ts';
-import type { Product } from '../server/types.ts';
+import type { Product, Result } from '../server/types.ts';
 
 export function Basket() {
-  const { cart, refresh, run } = useBasket();
+  const { cart, failed, refresh, run } = useBasket();
   const compact = __BUG_S2__ ? useCompactViewport() : false;
   const [catalogue, setCatalogue] = useState<Product[]>();
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState<string>();
   const [applying, setApplying] = useState(false);
+  const [catalogueFailed, setCatalogueFailed] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
   const applyingNow = useRef(false);
   usePageTitle(copy.basketTitle);
 
   useEffect(() => {
-    void api.products().then(setCatalogue);
+    api.products().then(setCatalogue, () => setCatalogueFailed(true));
     void refresh();
   }, [refresh]);
 
-  const changeQuantity = (key: string, input: string) => run(() => api.setQuantity(key, input));
-  const removeLine = (key: string) => run(() => api.remove(key));
-  const removeCode = () => run(() => api.removeCode());
+  const guarded = (action: () => Promise<void>): void => {
+    setActionFailed(false);
+    action().catch(() => setActionFailed(true));
+  };
+  const changeQuantity = (key: string, input: string): Promise<Result> =>
+    run(() => api.setQuantity(key, input)).catch(() => ({ ok: false as const, message: copy.apiFailed }));
+  const removeLine = (key: string): void => guarded(() => run(() => api.remove(key)));
+  const removeCode = (): void => guarded(() => run(() => api.removeCode()));
 
   async function applyCode(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -39,12 +47,15 @@ export function Basket() {
       const result = await run(() => api.applyCode(codeInput));
       setCodeMessage(result.ok ? undefined : result.message);
       if (result.ok) setCodeInput('');
+    } catch {
+      setCodeMessage(copy.apiFailed);
     } finally {
       applyingNow.current = false;
       setApplying(false);
     }
   }
 
+  if ((!cart && failed) || (!catalogue && catalogueFailed)) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!cart || !catalogue) return <p>{copy.loading}</p>;
 
   if (cart.lines.length === 0) {
@@ -65,6 +76,7 @@ export function Basket() {
   return (
     <section>
       <h1>{copy.basketTitle}</h1>
+      {actionFailed && <Notice kind="error">{copy.apiFailed}</Notice>}
       <div className="basket-layout" {...(__BUG_S2__ && compact ? { style: { display: 'flex', overflow: 'hidden' } } : null)}>
         <ul className="lines" {...(__BUG_S2__ && compact ? { style: { flex: '0 0 100%' } } : null)}>
           {cart.lines.map((line) => {
@@ -89,7 +101,7 @@ export function Basket() {
                   <p className="line-total" data-testid="line-total">
                     {priced && formatEuro(priced.lineTotal)}
                   </p>
-                  <button type="button" className="link-button" onClick={() => void removeLine(key)}>
+                  <button type="button" className="link-button" onClick={() => removeLine(key)}>
                     {copy.remove(name)}
                   </button>
                 </div>
@@ -120,7 +132,7 @@ export function Basket() {
           {cart.code && (
             <p className="notice notice-info" role="status">
               {copy.codeApplied(cart.code)}{' '}
-              <button type="button" className="link-button" onClick={() => void removeCode()}>
+              <button type="button" className="link-button" onClick={() => removeCode()}>
                 {copy.removeCode}
               </button>
             </p>

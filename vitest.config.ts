@@ -5,7 +5,7 @@ const registry = loadRegistry();
 const active = resolveActive(process.env.BUGS ?? 'none', registry);
 
 export default defineConfig({
-  define: { ...defineFor(active, registry), __BUILD_ID__: JSON.stringify('test') },
+  define: { ...defineFor(active, registry), __BUILD_ID__: JSON.stringify('test'), __E2E_HOOKS__: JSON.stringify(false) },
   test: {
     // Default is node; files needing DOM or storage opt in with // @vitest-environment jsdom
     environment: 'node',

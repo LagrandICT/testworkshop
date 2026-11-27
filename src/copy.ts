@@ -128,4 +128,6 @@ export const copy = {
   orderTotal: 'Totaal',
   orderStatus: 'Status',
   notFound: 'Deze pagina bestaat niet',
+  apiNotFound: 'Dit onderdeel bestaat niet',
+  apiFailed: 'Er ging iets mis. Probeer het zo nog eens.',
 };

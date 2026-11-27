@@ -16,3 +16,4 @@ declare const __BUG_B6__: boolean;
 declare const __BUG_B7__: boolean;
 declare const __BUG_B8__: boolean;
 declare const __BUILD_ID__: string;
+declare const __E2E_HOOKS__: boolean;

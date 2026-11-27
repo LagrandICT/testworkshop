@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
+import { Notice } from '../components/Notice.tsx';
 import { copy } from '../copy.ts';
 import { usePageTitle } from '../page-title.ts';
 import { formatStamp } from '../dates.ts';
@@ -12,14 +13,22 @@ const REFRESH_MS = 15_000;
 
 export function Orders() {
   const [orders, setOrders] = useState<OrderRow[]>();
+  const [failed, setFailed] = useState(false);
   usePageTitle(copy.ordersTitle);
 
   useEffect(() => {
     let live = true;
     const load = (): void => {
-      void api.orders().then((list) => {
-        if (live) setOrders(list);
-      });
+      api.orders().then(
+        (list) => {
+          if (!live) return;
+          setOrders(list);
+          setFailed(false);
+        },
+        () => {
+          if (live) setFailed(true);
+        },
+      );
     };
     load();
     const timer = setInterval(load, REFRESH_MS);
@@ -29,6 +38,7 @@ export function Orders() {
     };
   }, []);
 
+  if (!orders && failed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!orders) return <p>{copy.loading}</p>;
 
   return (

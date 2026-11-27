@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../api/index.ts';
+import { ApiError, api } from '../api/index.ts';
+import { Notice } from '../components/Notice.tsx';
 import { useBasket } from '../basket-context.tsx';
 import { clearCheckout } from '../checkout-store.ts';
 import { copy } from '../copy.ts';
@@ -46,18 +47,24 @@ export function Bank() {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('choose');
   const [order, setOrder] = useState<Order | null>();
+  const [callFailed, setCallFailed] = useState(false);
   usePageTitle(copy.bankTitle);
 
   useEffect(() => {
     let live = true;
-    void api.order(orderId).then((found) => {
-      if (!live) return;
-      if (!__BUG_B5__ && found?.status === 'betaald') navigate(`/bevestiging/${orderId}`, { replace: true });
-      else {
-        setPhase((found && SETTLED[found.status]) ?? 'choose');
-        setOrder(found);
-      }
-    });
+    api.order(orderId).then(
+      (found) => {
+        if (!live) return;
+        if (!__BUG_B5__ && found?.status === 'betaald') navigate(`/bevestiging/${orderId}`, { replace: true });
+        else {
+          setPhase((found && SETTLED[found.status]) ?? 'choose');
+          setOrder(found);
+        }
+      },
+      () => {
+        if (live) setCallFailed(true);
+      },
+    );
     return () => {
       live = false;
     };
@@ -65,13 +72,19 @@ export function Bank() {
 
   async function settle(outcome: Outcome): Promise<void> {
     setPhase('paying');
+    setCallFailed(false);
     try {
       const result = await run(() => api.pay(orderId, outcome));
       clearCheckout();
       if (result.outcome === 'gelukt') navigate(`/bevestiging/${orderId}`, { replace: !__BUG_B5__ });
       else if (result.outcome === 'geannuleerd') setPhase('cancelled');
       else setPhase(__BUG_S1__ && result.outcome === 'mislukt' ? 'declined' : 'failed');
-    } catch {
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+        setCallFailed(true);
+        setPhase('choose');
+        return;
+      }
       clearCheckout();
       setPhase('expired');
     }
@@ -83,6 +96,7 @@ export function Bank() {
     return () => clearTimeout(timer);
   }, [phase]);
 
+  if (order === undefined && callFailed) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (order === undefined) return <p>{copy.loading}</p>;
   if (order === null) return <p>{copy.orderNotFound}</p>;
 
@@ -122,6 +136,7 @@ export function Bank() {
           {copy.paymentExpired}
         </p>
       )}
+      {callFailed && <Notice kind="error">{copy.apiFailed}</Notice>}
       {phase === 'waiting' && <p role="status">{copy.bankWaiting}</p>}
       {finished ? (
         <BackToBasket />

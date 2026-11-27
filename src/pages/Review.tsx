@@ -14,18 +14,20 @@ import { variantKey } from '../server/types.ts';
 import type { Product } from '../server/types.ts';
 
 export function Review() {
-  const { cart } = useBasket();
+  const { cart, failed } = useBasket();
   const navigate = useNavigate();
   const [catalogue, setCatalogue] = useState<Product[]>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
+  const [callFailed, setCallFailed] = useState(false);
   const checkout = readCheckout();
   usePageTitle(copy.reviewTitle);
 
   useEffect(() => {
-    void api.products().then(setCatalogue);
+    api.products().then(setCatalogue, () => setCallFailed(true));
   }, []);
 
+  if ((!cart && failed) || (!catalogue && callFailed)) return <Notice kind="error">{copy.apiFailed}</Notice>;
   if (!cart || !catalogue) return <p>{copy.loading}</p>;
   if (cart.lines.length === 0) return <EmptyBasket />;
   if (!checkout) return <Navigate to="/bezorging" replace />;
@@ -34,7 +36,15 @@ export function Review() {
   async function pay(): Promise<void> {
     if (busy) return;
     setBusy(true);
-    const result = await api.startCheckout(details);
+    setCallFailed(false);
+    let result: Awaited<ReturnType<typeof api.startCheckout>>;
+    try {
+      result = await api.startCheckout(details);
+    } catch {
+      setBusy(false);
+      setCallFailed(true);
+      return;
+    }
     if (result.ok) {
       navigate(`/bank/${result.orderId}`, { replace: true });
       return;
@@ -46,6 +56,7 @@ export function Review() {
   return (
     <section>
       <h1>{copy.reviewTitle}</h1>
+      {callFailed && <Notice kind="error">{copy.apiFailed}</Notice>}
       {message && (
         <Notice kind="error">
           {message} <Link to="/bezorging">{copy.change}</Link>
