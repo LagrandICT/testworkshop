@@ -1,20 +1,16 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import type { BasketPage } from './basket-page.ts';
 import { DetailPage } from './detail-page.ts';
-import { SearchPage } from './search-page.ts';
 
 export class HomePage {
   readonly heading: Locator;
   readonly heroText: Locator;
   readonly categories: Locator;
-  readonly searchBox: Locator;
-  readonly searchButton: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Alle producten', level: 1 });
     this.heroText = page.getByText('Klaar voor het kampeerseizoen');
     this.categories = page.getByRole('navigation', { name: 'Categorieën' });
-    this.searchBox = page.getByRole('searchbox', { name: 'Zoeken' });
-    this.searchButton = page.getByRole('button', { name: 'Zoek', exact: true });
   }
 
   async goto(): Promise<this> {
@@ -43,11 +39,9 @@ export class HomePage {
     return detail;
   }
 
-  async search(term: string): Promise<SearchPage> {
-    await this.searchBox.fill(term);
-    await this.searchButton.click();
-    const results = new SearchPage(this.page);
-    await expect(results.heading(term)).toBeVisible();
-    return results;
+  async addToBasket(name: string, size?: string): Promise<BasketPage> {
+    const detail = await this.open(name);
+    await detail.add(size);
+    return detail.viewBasket();
   }
 }

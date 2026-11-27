@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
-import { buildId, expectNoSidewaysScroll, seedBrokenState, seedState } from './helpers.ts';
+import { buildId, expectNoSidewaysScroll } from './helpers.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { DetailPage } from './pages/detail-page.ts';
+import { Footer } from './pages/footer.ts';
 import { Header } from './pages/header.ts';
 import { HomePage } from './pages/home-page.ts';
 import { SearchPage } from './pages/search-page.ts';
+import { seedBrokenState, seedState } from './state.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
@@ -33,14 +35,15 @@ test('adding without a size asks for one', async ({ page }) => {
 });
 
 test('search finds a product by name', async ({ page }) => {
-  const results = await (await new HomePage(page).goto()).search('TENT');
+  await new HomePage(page).goto();
+  const results = await new Header(page).search('TENT');
   await expect(results.product('Tent Horizon')).toBeVisible();
   await expect(results.product('Jas Fjord')).toHaveCount(0);
 });
 
 test('the footer shows the build id', async ({ page }) => {
   await new HomePage(page).goto();
-  await expect(page.getByText(`Versie ${buildId()}`)).toBeVisible();
+  await expect(new Footer(page).version(buildId())).toBeVisible();
 });
 
 test('junk server state shows the recovery notice', async ({ page }) => {
@@ -121,7 +124,7 @@ test('header links, size options and the footer link are at least 44 px tall at 
   const sizes = detail.sizes.locator('label');
   await expect(headerLinks).toHaveCount(3);
   await expect(sizes).toHaveCount(5);
-  const targets = [...(await headerLinks.all()), ...(await sizes.all()), header.startOverLink];
+  const targets = [...(await headerLinks.all()), ...(await sizes.all()), new Footer(page).startOverLink];
   for (const target of targets) {
     await expect.poll(async () => (await target.boundingBox())?.height ?? 0, { message: await target.innerText() }).toBeGreaterThanOrEqual(44);
   }

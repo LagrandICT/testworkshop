@@ -5,6 +5,7 @@ import { products } from '../src/server/catalogue.ts';
 import { copy } from '../src/copy.ts';
 import { BasketPage } from './pages/basket-page.ts';
 import { DetailPage } from './pages/detail-page.ts';
+import { Footer } from './pages/footer.ts';
 import { Header } from './pages/header.ts';
 
 interface Expected { subtotal: number; discount?: number; shipping: number; total: number; vat: number }
@@ -114,7 +115,7 @@ test('starting the shop over clears the basket', async ({ page }) => {
   await new BasketPage(page).seed([{ productId: 'muts-ijs', quantity: 1 }]);
   const header = new Header(page);
   await header.expectCount(1);
-  await header.startOver();
+  await new Footer(page).startOver();
   await header.expectCount(0);
   const basket = await new BasketPage(page).goto();
   await expect(basket.empty).toBeVisible();

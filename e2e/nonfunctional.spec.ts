@@ -1,6 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addJasFjord, expectNoSidewaysScroll, fillDelivery, seedBasket } from './helpers.ts';
+import { expectNoSidewaysScroll } from './helpers.ts';
+import { BasketPage } from './pages/basket-page.ts';
+import { DeliveryPage } from './pages/delivery-page.ts';
+import { DetailPage } from './pages/detail-page.ts';
+import { Header } from './pages/header.ts';
+import { HomePage } from './pages/home-page.ts';
+import { OrdersPage } from './pages/orders-page.ts';
+import { PaymentPage } from './pages/payment-page.ts';
+import { ReviewPage } from './pages/review-page.ts';
+import { SearchPage } from './pages/search-page.ts';
 
 async function expectNoSeriousViolations(page: Page, where: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -17,75 +26,66 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 }
 
 test('axe finds no serious or critical violations on any route', async ({ page }) => {
-  const heading = (name: string | RegExp) => page.getByRole('heading', { name }).first();
-  await page.goto('/');
-  await expect(heading('Alle producten')).toBeVisible();
+  const home = await new HomePage(page).goto();
   await expectNoSeriousViolations(page, 'catalogue');
-  await page.goto('/#/product/jas-fjord');
-  await expect(heading('Jas Fjord')).toBeVisible();
+  await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
   await expectNoSeriousViolations(page, 'product');
-  await page.goto('/#/zoeken?q=tent');
-  await expect(heading(/Zoekresultaten/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /Tent Horizon/ })).toBeVisible();
+  const search = await new SearchPage(page).goto('tent');
+  await expect(search.product('Tent Horizon')).toBeVisible();
   await expectNoSeriousViolations(page, 'search');
-  await addJasFjord(page);
-  await expect(heading('Winkelmandje')).toBeVisible();
+  const basket = await (await home.goto()).addToBasket('Jas Fjord', 'M');
   await expectNoSeriousViolations(page, 'basket');
-  await page.getByRole('link', { name: 'Afrekenen' }).click();
-  await expect(heading('Bezorging')).toBeVisible();
+  const delivery = await basket.checkout();
   await expectNoSeriousViolations(page, 'bezorging');
-  await fillDelivery(page);
-  await page.getByRole('button', { name: 'Verder naar betalen' }).click();
-  await expect(heading('Overzicht en betalen')).toBeVisible();
+  await delivery.fill();
+  const review = await delivery.continue();
   await expectNoSeriousViolations(page, 'betalen');
-  await page.getByRole('button', { name: 'Betalen', exact: true }).click();
-  await expect(heading('Oefenbank')).toBeVisible();
+  const bank = await review.pay();
   await expectNoSeriousViolations(page, 'bank');
-  await page.getByRole('button', { name: 'Betaling gelukt' }).click();
-  await expect(heading('Bedankt voor je bestelling')).toBeVisible();
+  await bank.succeed();
   await expectNoSeriousViolations(page, 'bevestiging');
-  await page.getByRole('link', { name: 'Mijn bestellingen' }).click();
-  await expect(heading('Mijn bestellingen')).toBeVisible();
+  await new Header(page).viewOrders();
   await expectNoSeriousViolations(page, 'bestellingen');
 });
 
 test('nonfunctional @S2: Afrekenen stays reachable at 320 x 640', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await seedBasket(page, [{ productId: 'jas-fjord', size: 'M', quantity: 1 }]);
-  const checkout = page.getByRole('link', { name: 'Afrekenen' });
-  await expect(checkout).toBeVisible();
+  const basket = await new BasketPage(page).seed([{ productId: 'jas-fjord', size: 'M', quantity: 1 }]);
+  await expect(basket.checkoutLink).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(checkout).toBeInViewport({ ratio: 1 });
+  await expect(basket.checkoutLink).toBeInViewport({ ratio: 1 });
   await expectNoSidewaysScroll(page);
 });
 
 test('nonfunctional @M4: the route from basket to bank works by keyboard alone', async ({ page }) => {
-  await seedBasket(page, [{ productId: 'jas-fjord', size: 'M', quantity: 1 }]);
-  await tabTo(page, page.getByRole('link', { name: 'Afrekenen' }));
+  const basket = await new BasketPage(page).seed([{ productId: 'jas-fjord', size: 'M', quantity: 1 }]);
+  await tabTo(page, basket.checkoutLink);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Bezorging' })).toBeVisible();
-  const fields: [string, string][] = [
-    ['Naam', 'Anna de Vries'],
-    ['Straat en huisnummer', 'Dorpsstraat 12'],
-    ['Postcode', '1234 AB'],
-    ['Plaats', 'Utrecht'],
-    ['E-mailadres', 'anna@example.nl'],
+  const delivery = new DeliveryPage(page);
+  await expect(delivery.heading).toBeVisible();
+  const fields: [Locator, string][] = [
+    [delivery.name, 'Anna de Vries'],
+    [delivery.street, 'Dorpsstraat 12'],
+    [delivery.postcode, '1234 AB'],
+    [delivery.city, 'Utrecht'],
+    [delivery.email, 'anna@example.nl'],
   ];
-  for (const [label, value] of fields) {
-    await tabTo(page, page.getByLabel(label));
+  for (const [field, value] of fields) {
+    await tabTo(page, field);
     await page.keyboard.type(value);
   }
-  await tabTo(page, page.getByRole('button', { name: 'Verder naar betalen' }));
+  await tabTo(page, delivery.continueButton);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Overzicht en betalen' })).toBeVisible();
-  await tabTo(page, page.getByRole('button', { name: 'Betalen', exact: true }));
+  const review = new ReviewPage(page);
+  await expect(review.heading).toBeVisible();
+  await tabTo(page, review.payButton);
   await page.keyboard.press('Space');
-  await expect(page.getByRole('heading', { name: 'Oefenbank' })).toBeVisible();
+  await expect(new PaymentPage(page).heading).toBeVisible();
 });
 
 test('nonfunctional @B6: search shows results within 300 ms', async ({ page }) => {
-  await page.goto('/#/bestellingen');
-  const box = page.getByRole('searchbox', { name: 'Zoeken' });
+  await new OrdersPage(page).goto();
+  const box = new Header(page).searchBox;
   await box.fill('tent');
   await page.evaluate(() => {
     const w = window as unknown as { searchTime: Promise<number> };
@@ -103,7 +103,7 @@ test('nonfunctional @B6: search shows results within 300 ms', async ({ page }) =
     });
   });
   await box.press('Enter');
-  await expect(page.getByRole('link', { name: /Tent Horizon/ })).toBeVisible();
+  await expect(new SearchPage(page).product('Tent Horizon')).toBeVisible();
   const elapsed = await page.evaluate(() => (window as unknown as { searchTime: Promise<number> }).searchTime);
   expect(elapsed).toBeLessThan(300);
 });

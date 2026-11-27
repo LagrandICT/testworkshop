@@ -1,7 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { CartLine } from '../../src/server/types.ts';
 import { seedState } from '../state.ts';
-import { DeliveryPage } from './delivery-page.ts';
+import { anna, DeliveryPage, type DeliveryDetails } from './delivery-page.ts';
+import type { ReviewPage } from './review-page.ts';
 
 export type SummaryRow = 'subtotal' | 'discount' | 'shipping' | 'total' | 'vat';
 
@@ -9,6 +10,7 @@ export class BasketPage {
   readonly heading: Locator;
   readonly empty: Locator;
   readonly lineTotals: Locator;
+  readonly removeButtons: Locator;
   readonly codeField: Locator;
   readonly applyButton: Locator;
   readonly codeRefused: Locator;
@@ -19,6 +21,7 @@ export class BasketPage {
     this.heading = page.getByRole('heading', { name: 'Winkelmandje', level: 1 });
     this.empty = page.getByText('Je winkelmandje is leeg');
     this.lineTotals = page.getByTestId('line-total');
+    this.removeButtons = page.getByRole('button', { name: /^Verwijder / });
     this.codeField = page.getByRole('textbox', { name: 'Kortingscode' });
     this.applyButton = page.getByRole('button', { name: 'Toepassen' });
     this.codeRefused = page.getByText('Deze kortingscode is niet geldig');
@@ -39,6 +42,10 @@ export class BasketPage {
     await this.page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await expect(this.heading).toBeVisible();
     return this;
+  }
+
+  product(name: string): Locator {
+    return this.page.getByRole('link', { name });
   }
 
   quantityFor(name: string): Locator {
@@ -67,5 +74,11 @@ export class BasketPage {
     const delivery = new DeliveryPage(this.page);
     await expect(delivery.heading).toBeVisible();
     return delivery;
+  }
+
+  async checkoutWith(details: DeliveryDetails = anna): Promise<ReviewPage> {
+    const delivery = await this.checkout();
+    await delivery.fill(details);
+    return delivery.continue();
   }
 }

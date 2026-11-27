@@ -1,14 +1,15 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, seedBasket } from '../helpers.ts';
+import type { CartLine } from '../../src/server/types.ts';
+import { expectNoSidewaysScroll } from '../helpers.ts';
+import { BasketPage } from '../pages/basket-page.ts';
 
-const jas = [{ productId: 'jas-fjord', size: 'M', quantity: 1 }];
+const jas: CartLine[] = [{ productId: 'jas-fjord', size: 'M', quantity: 1 }];
 
 async function checkoutBox(page: Page, width: number, height: number): Promise<Locator> {
   await page.setViewportSize({ width, height });
-  await seedBasket(page, jas);
-  const checkout = page.getByRole('link', { name: 'Afrekenen' });
+  const basket = await new BasketPage(page).seed(jas);
   await page.evaluate(() => window.scrollTo(document.documentElement.scrollWidth, document.documentElement.scrollHeight));
-  return checkout;
+  return basket.checkoutLink;
 }
 
 test('Afrekenen lies outside a 360 x 640 viewport and the page does not scroll sideways', async ({ page }) => {
@@ -27,10 +28,10 @@ test('Afrekenen is visible inside a 1280 x 800 viewport', async ({ page }) => {
 });
 
 test('Afrekenen follows the width when the window is resized on the basket page', async ({ page }) => {
-  await checkoutBox(page, 1280, 800);
+  const checkout = await checkoutBox(page, 1280, 800);
   await page.setViewportSize({ width: 360, height: 640 });
   const right = async () => {
-    const box = await page.getByRole('link', { name: 'Afrekenen' }).boundingBox();
+    const box = await checkout.boundingBox();
     return box!.x + box!.width;
   };
   await expect.poll(right).toBeGreaterThan(360);

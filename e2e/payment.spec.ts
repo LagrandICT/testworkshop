@@ -1,89 +1,92 @@
-import { expect, test } from '@playwright/test';
-import { expectBasketCount, toBank } from './helpers.ts';
+import { expect, test, type Page } from '@playwright/test';
+import { BasketPage } from './pages/basket-page.ts';
+import { Header } from './pages/header.ts';
+import { HomePage } from './pages/home-page.ts';
+import { OrdersPage } from './pages/orders-page.ts';
+import type { PaymentPage } from './pages/payment-page.ts';
+
+async function jasFjordAtBank(page: Page): Promise<PaymentPage> {
+  const basket = await (await new HomePage(page).goto()).addToBasket('Jas Fjord', 'M');
+  return (await basket.checkoutWith()).pay();
+}
 
 test('payment @S1: a failed payment shows the friendly message and no technical text', async ({ page }) => {
-  await toBank(page);
-  await page.getByRole('button', { name: 'Betaling mislukt' }).click();
-  await expect(page.getByText('Je betaling is niet gelukt')).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  await bank.fail();
+  await expect(bank.failedMessage).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
-  await expect(page.getByRole('link', { name: 'Terug naar winkelmandje' })).toBeVisible();
+  await expect(bank.backToBasketLink).toBeVisible();
 });
 
 test('payment @S1: no reply fails after 20 seconds and keeps the basket', async ({ page }) => {
   await page.clock.install();
-  await toBank(page);
-  await page.getByRole('button', { name: 'Geen reactie' }).click();
-  await expect(page.getByText('We wachten op de bank')).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  await bank.noReply();
   await page.clock.fastForward(20_000);
-  await expect(page.getByText('Je betaling is niet gelukt')).toBeVisible();
+  await expect(bank.failedMessage).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
-  await page.getByRole('link', { name: 'Terug naar winkelmandje' }).click();
-  await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
+  await bank.backToBasketLink.click();
+  await expect(new BasketPage(page).product('Jas Fjord')).toBeVisible();
 });
 
 test('payment @D3: cancelling keeps the items and shows Geannuleerd in the history', async ({ page }) => {
-  await toBank(page);
-  await page.getByRole('button', { name: 'Annuleren' }).click();
-  await expect(page.getByText('Betaling geannuleerd')).toBeVisible();
-  await page.goto('/#/bestellingen');
+  const bank = await jasFjordAtBank(page);
+  await bank.cancel();
+  const orders = await new OrdersPage(page).goto();
   await page.reload();
-  await expect(page.getByTestId('order')).toContainText('Geannuleerd');
-  await page.goto('/#/mandje');
-  await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
-  await expectBasketCount(page, 1);
+  await expect(orders.orders).toContainText('Geannuleerd');
+  const basket = await new BasketPage(page).goto();
+  await expect(basket.product('Jas Fjord')).toBeVisible();
+  await new Header(page).expectCount(1);
 });
 
 test('payment @B5: back after the confirmation does not create a second order', async ({ page }) => {
-  await toBank(page);
-  await page.getByRole('button', { name: 'Betaling gelukt' }).click();
-  await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  await bank.succeed();
   await page.goBack();
-  await expect(page.getByText('Je winkelmandje is leeg')).toBeVisible();
-  await page.goto('/#/bestellingen');
-  await expect(page.getByTestId('order')).toHaveCount(1);
+  await expect(new BasketPage(page).empty).toBeVisible();
+  const orders = await new OrdersPage(page).goto();
+  await expect(orders.orders).toHaveCount(1);
 });
 
 test('payment: a failed payment keeps the friendly message after a reload and offers no bank buttons', async ({ page }) => {
-  await toBank(page);
-  await page.getByRole('button', { name: 'Betaling mislukt' }).click();
-  await expect(page.getByRole('link', { name: 'Terug naar winkelmandje' })).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  await bank.fail();
   await page.reload();
-  await expect(page.getByText('Je betaling is niet gelukt')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Betaling|Annuleren|Geen reactie/ })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Terug naar winkelmandje' })).toBeVisible();
+  await expect(bank.failedMessage).toBeVisible();
+  await bank.expectNoBankButtons();
+  await expect(bank.backToBasketLink).toBeVisible();
 });
 
 test('payment @D3: a cancelled payment stays cancelled after a reload and offers no bank buttons', async ({ page }) => {
-  await toBank(page);
-  await page.getByRole('button', { name: 'Annuleren' }).click();
-  await expect(page.getByText('Betaling geannuleerd')).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  await bank.cancel();
   await page.reload();
-  await expect(page.getByText('Betaling geannuleerd')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Betaling|Annuleren|Geen reactie/ })).toHaveCount(0);
+  await expect(bank.cancelledMessage).toBeVisible();
+  await bank.expectNoBankButtons();
 });
 
 test('payment @B5: the bank page of a paid order shows the confirmation', async ({ page }) => {
-  await toBank(page);
-  const bank = page.url();
-  await page.getByRole('button', { name: 'Betaling gelukt' }).click();
-  await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
-  await page.goto(bank);
-  await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
+  const bank = await jasFjordAtBank(page);
+  const url = page.url();
+  const confirmation = await bank.succeed();
+  await page.goto(url);
+  await expect(confirmation.heading).toBeVisible();
   await expect(page).toHaveURL(/#\/bevestiging\/KK-\d{6}$/);
-  await expect(page.getByRole('button', { name: 'Betaling gelukt' })).toHaveCount(0);
+  await expect(bank.successButton).toHaveCount(0);
 });
 
 test('payment: no reply still waits at 19 seconds, fails at 20 and lists the order as failed', async ({ page }) => {
   await page.clock.install();
-  await toBank(page);
+  const bank = await jasFjordAtBank(page);
   await expect(page).toHaveURL(/#\/bank\/KK-\d{6}$/);
   const orderId = page.url().slice(-9);
-  await page.getByRole('button', { name: 'Geen reactie' }).click();
+  await bank.noReply();
   await page.clock.fastForward(19_000);
-  await expect(page.getByText('We wachten op de bank')).toBeVisible();
-  await expect(page.getByText('Je betaling is niet gelukt')).toHaveCount(0);
+  await expect(bank.waitingMessage).toBeVisible();
+  await expect(bank.failedMessage).toHaveCount(0);
   await page.clock.fastForward(1_000);
-  await expect(page.getByText('Je betaling is niet gelukt')).toBeVisible();
-  await page.goto('/#/bestellingen');
-  await expect(page.getByTestId('order').filter({ hasText: orderId })).toContainText('Betaling mislukt');
+  await expect(bank.failedMessage).toBeVisible();
+  const orders = await new OrdersPage(page).goto();
+  await expect(orders.order(orderId)).toContainText('Betaling mislukt');
 });
