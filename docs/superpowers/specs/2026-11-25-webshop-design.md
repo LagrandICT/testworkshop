@@ -172,7 +172,7 @@ Non-functional in the start set: S1, S2, M4, D2.
 - **B3 BTW rounded per line.** BTW is rounded per line and summed, so for some baskets it differs a cent from 21/121 of the total.
 - **B4 Stock exceeded.** A variant with stock 2 accepts quantity 5 and the order goes through.
 - **B5 Double order via back button.** Back from the confirmation returns to the bank step and a second payment creates a second order.
-- **B6 Slow search.** Search terms containing "tent" take about 8 seconds. Non-functional (performance).
+- **B6 Slow search.** Search terms containing "tent" take about 5 seconds. Non-functional (performance).
 - **B7 Price taken from the client.** `POST /webshop/api/bestelling` carries the price and the fake server trusts it. Non-functional (security).
 - **B8 Postcode validation.** "0123 AB" is accepted; "1234ab" is refused.
 
