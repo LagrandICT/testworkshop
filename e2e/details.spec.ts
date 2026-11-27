@@ -6,7 +6,7 @@ import { HomePage } from './pages/home-page.ts';
 
 test('the catalogue shows the hero and a few labelled products @smoke', async ({ page }) => {
   const home = await new HomePage(page).goto();
-  await expect(home.heroTitle).toBeVisible();
+  await expect(home.heroText).toBeVisible();
   await expect(page.locator('.hero svg[aria-hidden="true"]')).toBeVisible();
   for (const label of ['Nieuw', 'Populair']) await expect(page.locator('.card-label').filter({ hasText: label }).first()).toBeVisible();
 });

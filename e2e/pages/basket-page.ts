@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { CartLine } from '../../src/server/types.ts';
-import { seedState } from '../helpers.ts';
+import { seedState } from '../state.ts';
 import { DeliveryPage } from './delivery-page.ts';
 
 export type SummaryRow = 'subtotal' | 'discount' | 'shipping' | 'total' | 'vat';
@@ -55,7 +55,10 @@ export class BasketPage {
 
   async applyCode(code: string): Promise<void> {
     await this.codeField.fill(code);
+    const answer = this.page.waitForResponse((r) => r.request().method() === 'PUT' && new URL(r.url()).pathname.endsWith('/api/mandje/kortingscode'));
     await this.applyButton.click();
+    expect((await answer).status(), `code ${code} refused`).toBeLessThan(300);
+    await expect(this.page.getByText(`Code ${code} is toegepast`)).toBeVisible();
     await expect(this.summary('discount')).toBeVisible();
   }
 

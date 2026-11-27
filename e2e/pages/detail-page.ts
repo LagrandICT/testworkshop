@@ -46,7 +46,9 @@ export class DetailPage {
 
   async add(size?: string): Promise<void> {
     if (size) await this.size(size).check();
+    const answer = this.page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/api/mandje/regels'));
     await this.addButton.click();
+    expect((await answer).status(), `add ${size ?? ''} refused`).toBeLessThan(300);
     await expect(this.added).toBeVisible();
   }
 

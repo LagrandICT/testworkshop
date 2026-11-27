@@ -4,14 +4,14 @@ import { SearchPage } from './search-page.ts';
 
 export class HomePage {
   readonly heading: Locator;
-  readonly heroTitle: Locator;
+  readonly heroText: Locator;
   readonly categories: Locator;
   readonly searchBox: Locator;
   readonly searchButton: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Alle producten', level: 1 });
-    this.heroTitle = page.getByText('Klaar voor het kampeerseizoen');
+    this.heroText = page.getByText('Klaar voor het kampeerseizoen');
     this.categories = page.getByRole('navigation', { name: 'Categorieën' });
     this.searchBox = page.getByRole('searchbox', { name: 'Zoeken' });
     this.searchButton = page.getByRole('button', { name: 'Zoek', exact: true });
@@ -28,7 +28,7 @@ export class HomePage {
   }
 
   product(name: string): Locator {
-    return this.page.getByRole('link', { name: new RegExp(name) });
+    return this.page.getByRole('link', { name });
   }
 
   async filterBy(name: string): Promise<void> {

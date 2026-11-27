@@ -18,6 +18,6 @@ export class SearchPage {
   }
 
   product(name: string): Locator {
-    return this.page.getByRole('link', { name: new RegExp(name) });
+    return this.page.getByRole('link', { name });
   }
 }
