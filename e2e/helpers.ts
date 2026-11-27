@@ -2,57 +2,65 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
-import type { CartLine } from '../src/server/types.ts';
+import type { CartLine, ServerState } from '../src/server/types.ts';
+import { BasketPage } from './pages/basket-page.ts';
+import { DeliveryPage } from './pages/delivery-page.ts';
+import { Header } from './pages/header.ts';
+import { HomePage } from './pages/home-page.ts';
+import type { PaymentPage } from './pages/payment-page.ts';
+import type { ReviewPage } from './pages/review-page.ts';
 
 export function buildId(): string {
   return (JSON.parse(readFileSync(`.builds/build-${basename(process.env.E2E_OUT_DIR ?? '.builds/e2e')}.json`, 'utf8')) as { buildId: string }).buildId;
 }
 
-export async function seedBasket(page: Page, lines: CartLine[], code?: string): Promise<void> {
-  const state = { version: 1, cart: { lines, code }, stock: initialStock(), orders: [], codeUsed: false };
+async function writeState(page: Page, text: string): Promise<void> {
   await page.goto('/');
-  await page.evaluate((s) => localStorage.setItem('server:state', JSON.stringify(s)), state);
-  await page.goto('/#/mandje');
-  await page.reload();
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await expect(page.getByRole('heading', { name: 'Winkelmandje', level: 1 })).toBeVisible();
+  await page.evaluate((t) => localStorage.setItem('server:state', t), text);
+}
+
+export async function seedState(page: Page, overrides: Partial<ServerState> = {}): Promise<void> {
+  const state: ServerState = { version: 1, cart: { lines: [] }, stock: initialStock(), orders: [], codeUsed: false, ...overrides };
+  await writeState(page, JSON.stringify(state));
+}
+
+export async function seedBrokenState(page: Page, text: string): Promise<void> {
+  await writeState(page, text);
+}
+
+export async function failNext(page: Page, part: string, count: number): Promise<void> {
+  await page.evaluate(([p, n]) => (window as unknown as { __failNext: (a: string, b: number) => void }).__failNext(p as string, n as number), [part, count]);
 }
 
 export async function expectNoSidewaysScroll(page: Page, where = ''): Promise<void> {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: where }).toBeLessThanOrEqual(0);
 }
 
-export async function expectBasketCount(page: Page, count: number): Promise<void> {
-  const name = `Winkelmandje ${count} ${count === 1 ? 'artikel' : 'artikelen'}`;
-  await expect(page.getByRole('banner').getByRole('link', { name: /^Winkelmandje/ })).toHaveAccessibleName(name);
+// Wrappers below keep the specs that Task 4 migrates working; remove them then.
+export async function seedBasket(page: Page, lines: CartLine[], code?: string): Promise<void> {
+  await new BasketPage(page).seed(lines, code);
 }
 
-export async function addJasFjord(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.getByRole('link', { name: /Jas Fjord/ }).click();
-  await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await page.getByRole('button', { name: 'In winkelmandje' }).click();
-  await page.getByRole('link', { name: 'Bekijk winkelmandje' }).click();
+export async function expectBasketCount(page: Page, count: number): Promise<void> {
+  await new Header(page).expectCount(count);
+}
+
+export async function addJasFjord(page: Page): Promise<BasketPage> {
+  const detail = await (await new HomePage(page).goto()).open('Jas Fjord');
+  await detail.add('M');
+  return detail.viewBasket();
 }
 
 export async function fillDelivery(page: Page): Promise<void> {
-  await page.getByLabel('Naam').fill('Anna de Vries');
-  await page.getByLabel('Straat en huisnummer').fill('Dorpsstraat 12');
-  await page.getByLabel('Postcode').fill('1234 AB');
-  await page.getByLabel('Plaats').fill('Utrecht');
-  await page.getByLabel('E-mailadres').fill('anna@example.nl');
+  await new DeliveryPage(page).fill();
 }
 
-export async function toReview(page: Page): Promise<void> {
-  await addJasFjord(page);
-  await page.getByRole('link', { name: 'Afrekenen' }).click();
-  await fillDelivery(page);
-  await page.getByRole('button', { name: 'Verder naar betalen' }).click();
-  await page.getByRole('heading', { name: 'Overzicht en betalen' }).waitFor();
+export async function toReview(page: Page): Promise<ReviewPage> {
+  const delivery = await (await addJasFjord(page)).checkout();
+  await delivery.fill();
+  return delivery.continue();
 }
 
-export async function toBank(page: Page): Promise<void> {
-  await toReview(page);
-  await page.getByRole('button', { name: 'Betalen', exact: true }).click();
-  await page.getByRole('heading', { name: 'Oefenbank' }).waitFor();
+export async function toBank(page: Page): Promise<PaymentPage> {
+  return (await toReview(page)).pay();
 }

@@ -1,52 +1,50 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
-import { buildId, expectBasketCount, expectNoSidewaysScroll, seedBasket } from './helpers.ts';
+import { buildId, expectNoSidewaysScroll, seedBrokenState, seedState } from './helpers.ts';
+import { BasketPage } from './pages/basket-page.ts';
+import { DetailPage } from './pages/detail-page.ts';
+import { Header } from './pages/header.ts';
+import { HomePage } from './pages/home-page.ts';
+import { SearchPage } from './pages/search-page.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
 test('the catalogue shows every category and filters by one @smoke', async ({ page }) => {
-  await page.goto('/');
-  const filter = page.getByRole('navigation', { name: 'Categorieën' });
-  for (const name of categories) await expect(filter.getByRole('button', { name })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Tent Horizon/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Jas Fjord/ })).toBeVisible();
-  await filter.getByRole('button', { name: 'Kamperen' }).click();
-  await expect(page.getByRole('link', { name: /Tent Horizon/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Jas Fjord/ })).toHaveCount(0);
+  const home = await new HomePage(page).goto();
+  for (const name of categories) await expect(home.category(name)).toBeVisible();
+  await expect(home.product('Tent Horizon')).toBeVisible();
+  await expect(home.product('Jas Fjord')).toBeVisible();
+  await home.filterBy('Kamperen');
+  await expect(home.product('Tent Horizon')).toBeVisible();
+  await expect(home.product('Jas Fjord')).toHaveCount(0);
 });
 
 test('a product page shows sizes and adds size M @smoke', async ({ page }) => {
-  await page.goto('/#/product/jas-fjord');
-  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
-  for (const size of ['S', 'M', 'L', 'XL', 'XXL']) await expect(page.getByRole('radio', { name: size, exact: true })).toBeVisible();
-  await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await page.getByRole('button', { name: 'In winkelmandje' }).click();
-  await expect(page.getByText('Toegevoegd')).toBeVisible();
-  await expectBasketCount(page, 1);
+  const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
+  for (const size of ['S', 'M', 'L', 'XL', 'XXL']) await expect(detail.size(size)).toBeVisible();
+  await detail.add('M');
+  await new Header(page).expectCount(1);
 });
 
 test('adding without a size asks for one', async ({ page }) => {
-  await page.goto('/#/product/jas-fjord');
-  await page.getByRole('button', { name: 'In winkelmandje' }).click();
-  await expect(page.getByText('Kies eerst een maat')).toBeVisible();
+  const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
+  await detail.addButton.click();
+  await expect(detail.chooseSizeFirst).toBeVisible();
 });
 
 test('search finds a product by name', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('searchbox', { name: 'Zoeken' }).fill('TENT');
-  await page.getByRole('button', { name: 'Zoek' }).click();
-  await expect(page.getByRole('link', { name: /Tent Horizon/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Jas Fjord/ })).toHaveCount(0);
+  const results = await (await new HomePage(page).goto()).search('TENT');
+  await expect(results.product('Tent Horizon')).toBeVisible();
+  await expect(results.product('Jas Fjord')).toHaveCount(0);
 });
 
 test('the footer shows the build id', async ({ page }) => {
-  await page.goto('/');
+  await new HomePage(page).goto();
   await expect(page.getByText(`Versie ${buildId()}`)).toBeVisible();
 });
 
 test('junk server state shows the recovery notice', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('server:state', '{kapot'));
+  await seedBrokenState(page, '{kapot');
   await page.reload();
   await expect(page.getByRole('status').filter({ hasText: 'hersteld' })).toBeVisible();
 });
@@ -65,108 +63,103 @@ test('the page does not scroll sideways at 320 px', async ({ page }) => {
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     await expectNoSidewaysScroll(page, route);
   }
-  await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toHaveCount(0);
-  await page.goto(`/#/zoeken?q=${longTerm}`);
-  await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toBeVisible();
+  const search = new SearchPage(page);
+  await expect(search.noResults(longTerm)).toHaveCount(0);
+  await search.goto(longTerm);
+  await expect(search.noResults(longTerm)).toBeVisible();
   await expectNoSidewaysScroll(page);
 });
 
 test('the basket does not scroll sideways at 320 px with a sized item and a code', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await seedBasket(page, [{ productId: 'jas-fjord', size: 'XXL', quantity: 12 }], 'WELKOM10');
-  await expect(page.getByTestId('summary-discount')).toBeVisible();
+  const basket = await new BasketPage(page).seed([{ productId: 'jas-fjord', size: 'XXL', quantity: 12 }], 'WELKOM10');
+  await expect(basket.summary('discount')).toBeVisible();
   await expectNoSidewaysScroll(page);
 });
 
 test('the skip link moves focus to the content and keeps the page', async ({ page }) => {
-  await page.goto('/#/product/jas-fjord');
-  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
+  const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Naar de inhoud' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await expect(page).toHaveURL(/#\/product\/jas-fjord$/);
-  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
+  await expect(detail.title('Jas Fjord')).toBeVisible();
 });
 
 test('navigating scrolls to the top, moves focus to the content and sets the page title', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/');
+  const home = await new HomePage(page).goto();
   await expect(page).toHaveTitle('Alle producten - Koninklijke Kampert Shop');
-  const last = page.getByRole('link', { name: /Kookstel Vlam/ });
-  await last.scrollIntoViewIfNeeded();
+  await home.product('Kookstel Vlam').scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-  await last.click();
-  await expect(page.getByRole('heading', { name: 'Kookstel Vlam' })).toBeVisible();
+  await home.open('Kookstel Vlam');
   await expect(page).toHaveTitle('Kookstel Vlam - Koninklijke Kampert Shop');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole('main')).toBeFocused();
-  await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
-  await expect(page.getByRole('heading', { name: 'Winkelmandje' })).toBeVisible();
+  await new Header(page).basketLink.click();
+  await expect(new BasketPage(page).heading).toBeVisible();
   await expect(page).toHaveTitle('Winkelmandje - Koninklijke Kampert Shop');
   await expect(page.getByRole('main')).toBeFocused();
 });
 
 test('the basket link names the number of articles', async ({ page }) => {
-  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 1 }]);
-  const basket = page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ });
-  await expect(basket).toHaveAccessibleName('Winkelmandje 1 artikel');
-  await seedBasket(page, [{ productId: 'muts-ijs', quantity: 3 }]);
-  await expect(basket).toHaveAccessibleName('Winkelmandje 3 artikelen');
+  const basket = new BasketPage(page);
+  const header = new Header(page);
+  await basket.seed([{ productId: 'muts-ijs', quantity: 1 }]);
+  await header.expectCount(1);
+  await basket.seed([{ productId: 'muts-ijs', quantity: 3 }]);
+  await header.expectCount(3);
   await expect(page.locator('.badge')).toHaveText('3');
 });
 
 test('header links, size options and the footer link are at least 44 px tall at 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/#/product/jas-fjord');
-  await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
-  const headerLinks = page.getByRole('banner').getByRole('link');
-  const sizes = page.getByRole('group', { name: 'Maat' }).locator('label');
+  const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
+  const header = new Header(page);
+  const headerLinks = header.banner.getByRole('link');
+  const sizes = detail.sizes.locator('label');
   await expect(headerLinks).toHaveCount(3);
   await expect(sizes).toHaveCount(5);
-  const targets = [...(await headerLinks.all()), ...(await sizes.all()), page.getByRole('link', { name: 'Shop opnieuw beginnen' })];
+  const targets = [...(await headerLinks.all()), ...(await sizes.all()), header.startOverLink];
   for (const target of targets) {
     await expect.poll(async () => (await target.boundingBox())?.height ?? 0, { message: await target.innerText() }).toBeGreaterThanOrEqual(44);
   }
 });
 
 test('product page messages disappear when the size changes', async ({ page }) => {
-  await page.goto('/#/product/jas-fjord');
-  await page.getByRole('button', { name: 'In winkelmandje' }).click();
-  await expect(page.getByText('Kies eerst een maat')).toBeVisible();
-  await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await expect(page.getByText('Kies eerst een maat')).toHaveCount(0);
-  await page.getByRole('button', { name: 'In winkelmandje' }).click();
-  await expect(page.getByText('Toegevoegd')).toBeVisible();
-  await page.getByRole('radio', { name: 'L', exact: true }).check();
-  await expect(page.getByText('Toegevoegd')).toHaveCount(0);
+  const detail = await new DetailPage(page).goto('jas-fjord', 'Jas Fjord');
+  await detail.addButton.click();
+  await expect(detail.chooseSizeFirst).toBeVisible();
+  await detail.size('M').check();
+  await expect(detail.chooseSizeFirst).toHaveCount(0);
+  await detail.addButton.click();
+  await expect(detail.added).toBeVisible();
+  await detail.size('L').check();
+  await expect(detail.added).toHaveCount(0);
 });
 
 test('@B4 adding past the stock shows how many are left', async ({ page }) => {
-  await page.goto('/#/product/matje-veld');
-  const add = page.getByRole('button', { name: 'In winkelmandje' });
+  const detail = await new DetailPage(page).goto('matje-veld', 'Matje Veld');
   for (const units of ['1', '2']) {
-    await add.click();
+    await detail.addButton.click();
     await expect(page.locator('.badge')).toHaveText(units);
   }
-  await add.click();
-  await expect(page.getByText('Nog 2 op voorraad')).toBeVisible();
+  await detail.addButton.click();
+  await expect(detail.stockLeft(2)).toBeVisible();
   await expect(page.locator('.badge')).toHaveText('2');
 });
 
 test('a sold-out product shows Uitverkocht and cannot be added', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate((stock) => {
-    localStorage.setItem('server:state', JSON.stringify({ version: 1, cart: { lines: [] }, stock: { ...stock, 'matje-veld': 0, 'jas-fjord:L': 0 }, orders: [], codeUsed: false }));
-  }, initialStock());
-  await page.goto('/#/product/matje-veld');
-  await expect(page.getByText('Uitverkocht')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeDisabled();
-  await page.goto('/#/product/jas-fjord');
-  await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeEnabled();
-  await expect(page.getByText('Uitverkocht')).toHaveCount(0);
-  await page.getByRole('radio', { name: 'L', exact: true }).check();
-  await expect(page.getByText('Uitverkocht')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'In winkelmandje' })).toBeDisabled();
+  await seedState(page, { stock: { ...initialStock(), 'matje-veld': 0, 'jas-fjord:L': 0 } });
+  const detail = await new DetailPage(page).goto('matje-veld', 'Matje Veld');
+  await expect(detail.soldOut).toBeVisible();
+  await expect(detail.addButton).toBeDisabled();
+  await detail.goto('jas-fjord', 'Jas Fjord');
+  await detail.size('M').check();
+  await expect(detail.addButton).toBeEnabled();
+  await expect(detail.soldOut).toHaveCount(0);
+  await detail.size('L').check();
+  await expect(detail.soldOut).toBeVisible();
+  await expect(detail.addButton).toBeDisabled();
 });

@@ -1,0 +1,68 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import type { CartLine } from '../../src/server/types.ts';
+import { seedState } from '../helpers.ts';
+import { DeliveryPage } from './delivery-page.ts';
+
+export type SummaryRow = 'subtotal' | 'discount' | 'shipping' | 'total' | 'vat';
+
+export class BasketPage {
+  readonly heading: Locator;
+  readonly empty: Locator;
+  readonly lineTotals: Locator;
+  readonly codeField: Locator;
+  readonly applyButton: Locator;
+  readonly codeRefused: Locator;
+  readonly busy: Locator;
+  readonly checkoutLink: Locator;
+
+  constructor(readonly page: Page) {
+    this.heading = page.getByRole('heading', { name: 'Winkelmandje', level: 1 });
+    this.empty = page.getByText('Je winkelmandje is leeg');
+    this.lineTotals = page.getByTestId('line-total');
+    this.codeField = page.getByRole('textbox', { name: 'Kortingscode' });
+    this.applyButton = page.getByRole('button', { name: 'Toepassen' });
+    this.codeRefused = page.getByText('Deze kortingscode is niet geldig');
+    this.busy = page.getByText('Even geduld...');
+    this.checkoutLink = page.getByRole('link', { name: 'Afrekenen' });
+  }
+
+  async goto(): Promise<this> {
+    await this.page.goto('/#/mandje');
+    await expect(this.heading).toBeVisible();
+    return this;
+  }
+
+  async seed(lines: CartLine[], code?: string): Promise<this> {
+    await seedState(this.page, { cart: { lines, code } });
+    await this.page.goto('/#/mandje');
+    await this.page.reload();
+    await this.page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await expect(this.heading).toBeVisible();
+    return this;
+  }
+
+  quantityFor(name: string): Locator {
+    return this.page.getByRole('textbox', { name: `Aantal ${name}`, exact: true });
+  }
+
+  removeFor(name: string): Locator {
+    return this.page.getByRole('button', { name: `Verwijder ${name}`, exact: true });
+  }
+
+  summary(row: SummaryRow): Locator {
+    return this.page.getByTestId(`summary-${row}`);
+  }
+
+  async applyCode(code: string): Promise<void> {
+    await this.codeField.fill(code);
+    await this.applyButton.click();
+    await expect(this.summary('discount')).toBeVisible();
+  }
+
+  async checkout(): Promise<DeliveryPage> {
+    await this.checkoutLink.click();
+    const delivery = new DeliveryPage(this.page);
+    await expect(delivery.heading).toBeVisible();
+    return delivery;
+  }
+}
