@@ -21,8 +21,11 @@ describe('resolveActive', () => {
   it('start reads the active file', () => {
     expect(resolveActive('start', reg, fixture)).toEqual(['S1', 'D3']);
   });
+  it('resolves build2 to S2 M2 M3 D1 D2 R1 B1 B2 B8', () => {
+    expect(resolveActive('build2', reg)).toEqual(['S2', 'M2', 'M3', 'D1', 'D2', 'R1', 'B1', 'B2', 'B8']);
+  });
   it('all gives every id', () => {
-    expect(resolveActive('all', reg)).toHaveLength(17);
+    expect(resolveActive('all', reg)).toHaveLength(18);
   });
   it('the shipped active file lists the 9 start ids', () => {
     expect(resolveActive('start', reg)).toEqual(reg.filter((b) => b.set === 'start').map((b) => b.id));
@@ -34,6 +37,6 @@ describe('defineFor', () => {
     const d = defineFor(['M2'], reg);
     expect(d['__BUG_M2__']).toBe('true');
     expect(d['__BUG_S1__']).toBe('false');
-    expect(Object.keys(d)).toHaveLength(17);
+    expect(Object.keys(d)).toHaveLength(18);
   });
 });

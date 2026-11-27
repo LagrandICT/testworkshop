@@ -7,6 +7,7 @@ declare const __BUG_M4__: boolean;
 declare const __BUG_D1__: boolean;
 declare const __BUG_D2__: boolean;
 declare const __BUG_D3__: boolean;
+declare const __BUG_R1__: boolean;
 declare const __BUG_B1__: boolean;
 declare const __BUG_B2__: boolean;
 declare const __BUG_B3__: boolean;

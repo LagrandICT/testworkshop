@@ -21,7 +21,7 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
   const product = products.find((p) => p.id === productId);
   if (!product) return refuse(copy.unknownProduct);
   if (product.sizes && (!size || !product.sizes.includes(size))) return refuse(copy.sizeRequired);
-  if (__BUG_M1__ && size && !inSizeRun(productId, size)) return ok;
+  if ((__BUG_M1__ || __BUG_R1__) && size && !inSizeRun(productId, size)) return ok;
   const { state } = readState();
   const key = variantKey(productId, product.sizes ? size : undefined);
   const line = state.cart.lines.find((l) => variantKey(l.productId, l.size) === key);

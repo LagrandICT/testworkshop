@@ -6,7 +6,7 @@ import { loadRegistry } from './flags.ts';
 import type { BugId } from './flags.ts';
 
 // Bugs that have code behind them; each bug task appends its ids.
-export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7'];
+export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7', 'R1'];
 
 const BUILD_ID = 'verify';
 const KEY_HEADINGS = ['Antwoordsleutel', 'Voorbeeldmandjes', 'Bekende artefacten'];

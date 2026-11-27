@@ -240,3 +240,16 @@
     - Vul bij Postcode 0123 AB in en kies opnieuw Verder naar betalen.
   expected: 1234ab wordt geaccepteerd en als 1234 AB opgeslagen. 0123 AB wordt geweigerd, want een Nederlandse postcode begint niet met een 0.
   actual: 1234ab wordt geweigerd met de melding over een geldige postcode. 0123 AB wordt geaccepteerd.
+- id: R1
+  set: reserve
+  title: Eén trui in maat XL komt niet in het winkelmandje
+  category: functioneel
+  severity: middel
+  focus: Winkelmandje en prijzen
+  repro:
+    - Open de startpagina en open de pagina van Trui Heide.
+    - Kies maat XL en druk op In winkelmandje.
+    - Lees de bevestiging en het getal bij Winkelmandje in de kop.
+    - Open het winkelmandje.
+  expected: Trui Heide maat XL staat als regel in het winkelmandje en het getal in de kop gaat met 1 omhoog.
+  actual: De bevestiging Toegevoegd verschijnt, maar het winkelmandje blijft leeg en het getal in de kop verandert niet. Andere maten van deze trui en andere producten werken wel.
