@@ -6,5 +6,6 @@ export function latency(): Promise<void> {
 }
 
 export function searchDelay(): Promise<void> {
+  if (import.meta.env.MODE === 'test') return Promise.resolve();
   return pause(100);
 }

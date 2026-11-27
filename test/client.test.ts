@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+import { http, HttpResponse } from 'msw/http';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { apiBase } from '../src/api/base.ts';
+import { api, ApiError } from '../src/api/index.ts';
+import { server } from './setup-msw.ts';
+import { earliestDelivery } from '../src/server/delivery.ts';
+
+const details = () => ({
+  name: 'Sanne de Vries', street: 'Dorpsstraat 1', postcode: '1234 AB', city: 'Zwolle',
+  email: 'sanne@example.nl', deliveryDate: earliestDelivery(Date.now()),
+});
+
+beforeEach(async () => {
+  await api.reset();
+});
+
+describe('client', () => {
+  it('throws ApiError with the status on a 500', async () => {
+    server.use(http.get(new URL('producten', apiBase()).href, () => HttpResponse.json({ ok: false }, { status: 500 })));
+    const err = await api.products().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(500);
+  });
+
+  it('returns null for an unknown product and an unknown order', async () => {
+    expect(await api.product('bestaat-niet')).toBeNull();
+    expect(await api.order('bestaat-niet')).toBeNull();
+  });
+
+  it('posts unit prices with startCheckout', async () => {
+    await api.add('mok-kampvuur');
+    const { totals } = await api.cart();
+    let posted: { lines: { unitPrice: number }[] } | undefined;
+    server.use(http.post(new URL('bestelling', apiBase()).href, async ({ request }) => {
+      posted = (await request.json()) as typeof posted;
+      return HttpResponse.json({ ok: true, orderId: 'x' }, { status: 201 });
+    }));
+    await api.startCheckout(details());
+    expect(posted?.lines.length).toBe(totals.lines.length);
+    posted?.lines.forEach((l, i) => expect(l.unitPrice).toBe(totals.lines[i].unitPrice));
+  });
+});

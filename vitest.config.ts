@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     // Default is node; files needing DOM or storage opt in with // @vitest-environment jsdom
     environment: 'node',
+    setupFiles: ['test/setup-msw.ts'],
     include: ['scripts/**/*.test.ts', 'test/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
   },
 });

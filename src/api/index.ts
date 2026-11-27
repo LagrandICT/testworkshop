@@ -1,60 +1,94 @@
-import * as cart from '../server/cart.ts';
-import { products } from '../server/catalogue.ts';
-import { now } from '../server/clock.ts';
-import * as orders from '../server/orders.ts';
-import { priceBasket } from '../server/pricing.ts';
-import { searchProducts } from '../server/search.ts';
-import { readState } from '../server/store.ts';
 import type { Category, CartLine, DeliveryDetails, Order, Outcome, Product, Result, Size, Totals } from '../server/types.ts';
-import { latency, searchDelay } from './latency.ts';
+import type { startCheckout, validateDelivery } from '../server/orders.ts';
+import { apiBase } from './base.ts';
 
-type CheckoutResult = ReturnType<typeof orders.startCheckout>;
+type CheckoutResult = ReturnType<typeof startCheckout>;
+type Validation = ReturnType<typeof validateDelivery>;
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 const inFlight = new Map<string, Promise<{ outcome: Outcome; order: Order }>>();
 
-async function call<T>(fn: () => T): Promise<T> {
-  await latency();
-  return fn();
+interface Sent { status: number; body: unknown }
+
+async function send(method: string, path: string, body?: unknown, query?: Record<string, string>): Promise<Sent> {
+  const url = new URL(path, apiBase());
+  for (const [k, v] of Object.entries(query ?? {})) url.searchParams.set(k, v);
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (e) {
+    throw new ApiError(0, e instanceof Error ? e.message : String(e));
+  }
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : undefined };
 }
 
+const fail = (s: Sent): never => {
+  const message = (s.body as { message?: string } | undefined)?.message ?? `HTTP ${s.status}`;
+  throw new ApiError(s.status, message);
+};
+
+async function ok<T>(method: string, path: string, body?: unknown, query?: Record<string, string>): Promise<T> {
+  const s = await send(method, path, body, query);
+  if (s.status < 200 || s.status > 299) return fail(s);
+  return s.body as T;
+}
+
+async function orRefusal<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const s = await send(method, path, body);
+  if ((s.status >= 200 && s.status < 300) || s.status === 422) return s.body as T;
+  return fail(s);
+}
+
+async function orNull<T>(path: string): Promise<T | null> {
+  const s = await send('GET', path);
+  if (s.status === 404) return null;
+  if (s.status < 200 || s.status > 299) return fail(s);
+  return s.body as T;
+}
+
+const enc = encodeURIComponent;
+
 export const api = {
-  products: (category?: Category): Promise<Product[]> =>
-    call(() => (category ? products.filter((p) => p.category === category) : [...products])),
+  products: (category?: Category): Promise<Product[]> => ok('GET', 'producten', undefined, category ? { categorie: category } : undefined),
+  product: (id: string): Promise<Product | null> => orNull(`producten/${enc(id)}`),
+  search: (term: string): Promise<Product[]> => ok('GET', 'zoeken', undefined, { q: term }),
+  cart: (): Promise<{ lines: CartLine[]; code?: string; totals: Totals; recovered: boolean }> => ok('GET', 'mandje'),
+  stock: (productId: string): Promise<Record<string, number>> => ok('GET', `voorraad/${enc(productId)}`),
+  add: (productId: string, size?: Size, qty = 1): Promise<Result> => orRefusal('POST', 'mandje/regels', { productId, size, quantity: qty }),
+  setQuantity: (key: string, input: string): Promise<Result> => orRefusal('PUT', `mandje/regels/${enc(key)}`, { input }),
+  remove: async (key: string): Promise<void> => void (await ok('DELETE', `mandje/regels/${enc(key)}`)),
+  applyCode: (input: string): Promise<Result> => orRefusal('PUT', 'mandje/kortingscode', { input }),
+  removeCode: async (): Promise<void> => void (await ok('DELETE', 'mandje/kortingscode')),
+  validateDelivery: (d: DeliveryDetails): Promise<Validation> => orRefusal('POST', 'bezorging/controle', d),
+  order: (orderId: string): Promise<Order | null> => orNull(`bestellingen/${enc(orderId)}`),
 
-  product: (id: string): Promise<Product | undefined> => call(() => products.find((p) => p.id === id)),
-
-  async search(term: string): Promise<Product[]> {
-    await searchDelay();
-    return searchProducts(term);
+  async startCheckout(d: DeliveryDetails): Promise<CheckoutResult> {
+    const { lines, totals } = await api.cart();
+    const posted = lines.map((l, i) => ({ productId: l.productId, size: l.size, quantity: l.quantity, unitPrice: totals.lines[i]?.unitPrice ?? 0 }));
+    return orRefusal('POST', 'bestelling', { delivery: d, lines: posted });
   },
-
-  cart: (): Promise<{ lines: CartLine[]; code?: string; totals: Totals; recovered: boolean }> =>
-    call(() => {
-      const { state, recovered } = readState();
-      const { lines, code } = state.cart;
-      return { lines, code, totals: priceBasket(lines, code, state.codeUsed), recovered };
-    }),
-
-  stock: (productId: string): Promise<Record<string, number>> => call(() => cart.stockOf(productId)),
-  add: (productId: string, size?: Size, qty = 1): Promise<Result> => call(() => cart.addToCart(productId, size, qty)),
-  setQuantity: (key: string, input: string): Promise<Result> => call(() => cart.setQuantity(key, input)),
-  remove: (key: string): Promise<void> => call(() => cart.removeLine(key)),
-  applyCode: (input: string): Promise<Result> => call(() => cart.applyCode(input)),
-  removeCode: (): Promise<void> => call(() => cart.removeCode()),
-  validateDelivery: (d: DeliveryDetails): Promise<ReturnType<typeof orders.validateDelivery>> => call(() => orders.validateDelivery(d)),
-  order: (orderId: string): Promise<Order | null> => call(() => orders.findOrder(orderId)),
-  startCheckout: (d: DeliveryDetails): Promise<CheckoutResult> => call(() => orders.startCheckout(d)),
 
   pay(orderId: string, outcome: Outcome): Promise<{ outcome: Outcome; order: Order }> {
     const running = inFlight.get(orderId);
     if (running) return running;
-    const started = call(() => orders.completePayment(orderId, outcome)).finally(() => inFlight.delete(orderId));
+    const started = ok<{ outcome: Outcome; order: Order }>('POST', `bestellingen/${enc(orderId)}/betaling`, { outcome }).finally(() => inFlight.delete(orderId));
     inFlight.set(orderId, started);
     return started;
   },
 
-  orders: (): Promise<(Order & { label: string })[]> =>
-    call(() => orders.listOrders().map((o) => ({ ...o, label: orders.displayStatus(o, now()) }))),
-
-  reset: (): Promise<void> => call(() => orders.resetShop()),
+  orders: (): Promise<(Order & { label: string })[]> => ok('GET', 'bestellingen'),
+  reset: async (): Promise<void> => void (await ok('POST', 'reset')),
 };
