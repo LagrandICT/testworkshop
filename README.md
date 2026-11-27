@@ -62,10 +62,10 @@ Run these one at a time, not in parallel: they share ports and build directories
 ## Release
 
 ```
-npm run test:matrix && npm run e2e && npm run e2e:matrix && npm run verify-dist && npm run build && npm run sleutel
+npm run test:matrix && npm run e2e && npm run e2e:matrix && npm run verify-dist && npm run build && npm run build:build2 && npm run sleutel
 ```
 
-Run `verify-dist` and the matrices before the final `npm run build`, since they build other profiles. The final build must use the start profile (the default), so that `dist/` and `out/antwoordsleutel.md` belong together.
+Run `verify-dist` and the matrices before the final `npm run build`, since they build other profiles. The final builds must use their own profiles (`npm run build` the start profile, `npm run build:build2` the build 2 profile), so that `dist/`, `dist-build2/` and `out/antwoordsleutel.md` belong together.
 
 ## Upload
 
@@ -75,17 +75,17 @@ Upload the contents of `dist/` (not the folder itself) to `/webshop/` on the Apa
 
 1. Open `/webshop/`: the shop loads.
 2. Go to `/webshop/#/mandje` and refresh: the basket page stays.
-3. Compare the build id in the footer with the build id in `out/antwoordsleutel.md`: they match.
+3. Compare the build id in the footer with the id listed under "Build 1" in `out/antwoordsleutel.md`: they match.
 
 ## Mid-session switch
 
 The championship starts with build 1 and switches to build 2 during the session. Build 1 is `bugs/active.yaml` (the start set); build 2 is the `build2` profile.
 
-1. Release order: `npm run build` (build 1: `dist/` and `out/build.json`), then `npm run build:build2` (build 2: `dist-build2/` and `out/build-dist-build2.json`), then `npm run sleutel`. The key reads both builds and stops if either is missing or stale; it lists both.
-2. Upload `dist/` to `/webshop/` as described above, and run the hosting check.
-3. At the switch, copy the contents of `dist-build2/` over `/webshop/` and do not delete the old `assets/`: browsers that still have the old page open keep working.
-4. Repeat the hosting check and confirm that the footer shows the build 2 id.
-5. Ask the teams to note the footer id with each finding, so a finding can be matched to build 1 or build 2.
+1. In the session briefing, before build 1 goes live, ask the teams to note the build id shown in the footer with every finding, so a finding can be matched to build 1 or build 2.
+2. Release order: `npm run build` (build 1: `dist/` and `out/build.json`), then `npm run build:build2` (build 2: `dist-build2/` and `out/build-dist-build2.json`), then `npm run sleutel`. The key reads both builds and stops if either is missing, stale or built from another profile; it lists both.
+3. Upload `dist/` to `/webshop/` as described above, and run the hosting check.
+4. At the switch, copy the contents of `dist-build2/` over `/webshop/` and do not delete the old `assets/`: browsers that still have the old page open keep working.
+5. Repeat the hosting check and confirm that the footer shows the id listed under "Build 2" in `out/antwoordsleutel.md`.
 
 ## Documents
 
