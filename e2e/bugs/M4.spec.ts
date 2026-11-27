@@ -8,8 +8,8 @@ test('Tab through the review page never focuses Betalen and Enter does nothing',
   let reachedLink = false;
   for (let i = 0; i < 30; i += 1) {
     await page.keyboard.press('Tab');
-    expect(await pay.evaluate((el) => el === document.activeElement)).toBe(false);
-    reachedLink ||= await change.evaluate((el) => el === document.activeElement);
+    await expect(pay).not.toBeFocused();
+    if (!reachedLink) reachedLink = await expect(change).toBeFocused({ timeout: 100 }).then(() => true, () => false);
   }
   expect(reachedLink).toBe(true);
   await pay.focus();

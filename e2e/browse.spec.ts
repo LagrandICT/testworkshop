@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { initialStock } from '../src/server/catalogue.ts';
-import { buildId, seedBasket } from './helpers.ts';
+import { buildId, expectNoSidewaysScroll, seedBasket } from './helpers.ts';
 
 const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 
@@ -51,9 +51,6 @@ test('junk server state shows the recovery notice', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'hersteld' })).toBeVisible();
 });
 
-const sideways = (page: Page): Promise<number> =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
 test('the page does not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const longTerm = 'x'.repeat(40);
@@ -66,19 +63,19 @@ test('the page does not scroll sideways at 320 px', async ({ page }) => {
   for (const [route, heading] of routes) {
     await page.goto(route);
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-    expect(await sideways(page), route).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, route);
   }
   await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toHaveCount(0);
   await page.goto(`/#/zoeken?q=${longTerm}`);
   await expect(page.getByText(`Geen producten gevonden voor "${longTerm}"`)).toBeVisible();
-  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
 });
 
 test('the basket does not scroll sideways at 320 px with a sized item and a code', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await seedBasket(page, [{ productId: 'jas-fjord', size: 'XXL', quantity: 12 }], 'WELKOM10');
   await expect(page.getByTestId('summary-discount')).toBeVisible();
-  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
 });
 
 test('the skip link moves focus to the content and keeps the page', async ({ page }) => {
@@ -98,11 +95,11 @@ test('navigating scrolls to the top, moves focus to the content and sets the pag
   await expect(page).toHaveTitle('Alle producten - Koninklijke Kampert Shop');
   const last = page.getByRole('link', { name: /Kookstel Vlam/ });
   await last.scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
   await last.click();
   await expect(page.getByRole('heading', { name: 'Kookstel Vlam' })).toBeVisible();
   await expect(page).toHaveTitle('Kookstel Vlam - Koninklijke Kampert Shop');
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole('main')).toBeFocused();
   await page.getByRole('banner').getByRole('link', { name: /Winkelmandje/ }).click();
   await expect(page.getByRole('heading', { name: 'Winkelmandje' })).toBeVisible();
@@ -123,15 +120,13 @@ test('header links, size options and the footer link are at least 44 px tall at 
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/#/product/jas-fjord');
   await expect(page.getByRole('heading', { name: 'Jas Fjord' })).toBeVisible();
-  const targets = [
-    ...(await page.getByRole('banner').getByRole('link').all()),
-    ...(await page.locator('.size-option').all()),
-    page.getByRole('link', { name: 'Shop opnieuw beginnen' }),
-  ];
-  expect(targets.length).toBe(9);
+  const headerLinks = page.getByRole('banner').getByRole('link');
+  const sizes = page.getByRole('group', { name: 'Maat' }).locator('label');
+  await expect(headerLinks).toHaveCount(3);
+  await expect(sizes).toHaveCount(5);
+  const targets = [...(await headerLinks.all()), ...(await sizes.all()), page.getByRole('link', { name: 'Shop opnieuw beginnen' })];
   for (const target of targets) {
-    const box = await target.boundingBox();
-    expect(box?.height ?? 0, (await target.textContent()) ?? '').toBeGreaterThanOrEqual(44);
+    await expect.poll(async () => (await target.boundingBox())?.height ?? 0, { message: await target.innerText() }).toBeGreaterThanOrEqual(44);
   }
 });
 

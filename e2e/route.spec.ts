@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addJasFjord, fillDelivery, toBank, toReview } from './helpers.ts';
+import { addJasFjord, expectNoSidewaysScroll, fillDelivery, toBank, toReview } from './helpers.ts';
 import { copy } from '../src/copy.ts';
 
 test('the whole route from catalogue to a delivered order @smoke', async ({ page }) => {
@@ -72,20 +72,19 @@ test('an expired payment shows a friendly message', async ({ page }) => {
 
 test('the new pages do not scroll sideways at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  const sideways = (): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await addJasFjord(page);
   await page.getByRole('link', { name: 'Afrekenen' }).click();
   await fillDelivery(page);
-  expect(await sideways()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
   await page.getByRole('button', { name: 'Verder naar betalen' }).click();
   await expect(page.getByRole('heading', { name: 'Overzicht en betalen' })).toBeVisible();
-  expect(await sideways()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
   await page.getByRole('button', { name: 'Betalen', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Oefenbank' })).toBeVisible();
-  expect(await sideways()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
   await page.getByRole('button', { name: 'Betaling gelukt' }).click();
   await expect(page.getByRole('heading', { name: 'Bedankt voor je bestelling' })).toBeVisible();
-  expect(await sideways()).toBeLessThanOrEqual(0);
+  await expectNoSidewaysScroll(page);
 });
 
 test('a double click on Betalen gives one order', async ({ page }) => {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { products } from '../src/server/catalogue.ts';
+import { expectNoSidewaysScroll } from './helpers.ts';
 
 test('the catalogue shows the hero and a few labelled products @smoke', async ({ page }) => {
   await page.goto('/');
@@ -28,7 +29,7 @@ test('every product page shows its own illustration, Kenmerken, specs and review
     const reviews = page.getByRole('region', { name: 'Reviews' }).getByRole('listitem');
     await expect(reviews).toHaveCount(p.reviews.length);
     await expect(reviews.first()).toContainText(`${p.reviews[0].rating} van 5 sterren`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p.id).toBeLessThanOrEqual(0);
+    await expectNoSidewaysScroll(page, p.id);
   }
   expect(drawings.size).toBe(products.length);
 });

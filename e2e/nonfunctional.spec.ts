@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addJasFjord, fillDelivery, seedBasket } from './helpers.ts';
+import { addJasFjord, expectNoSidewaysScroll, fillDelivery, seedBasket } from './helpers.ts';
 
 async function expectNoSeriousViolations(page: Page, where: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -55,15 +55,8 @@ test('nonfunctional @S2: Afrekenen stays reachable at 320 x 640', async ({ page 
   const checkout = page.getByRole('link', { name: 'Afrekenen' });
   await expect(checkout).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const box = await checkout.boundingBox();
-  expect(box).not.toBeNull();
-  const { x, y, width, height } = box!;
-  expect(x).toBeGreaterThanOrEqual(0);
-  expect(x + width).toBeLessThanOrEqual(320);
-  expect(y).toBeGreaterThanOrEqual(0);
-  expect(y + height).toBeLessThanOrEqual(640);
-  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(sideways).toBeLessThanOrEqual(0);
+  await expect(checkout).toBeInViewport({ ratio: 1 });
+  await expectNoSidewaysScroll(page);
 });
 
 test('nonfunctional @M4: the route from basket to bank works by keyboard alone', async ({ page }) => {

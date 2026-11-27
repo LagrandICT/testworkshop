@@ -18,6 +18,10 @@ export async function seedBasket(page: Page, lines: CartLine[], code?: string): 
   await expect(page.getByRole('heading', { name: 'Winkelmandje', level: 1 })).toBeVisible();
 }
 
+export async function expectNoSidewaysScroll(page: Page, where = ''): Promise<void> {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: where }).toBeLessThanOrEqual(0);
+}
+
 export async function addJasFjord(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('link', { name: /Jas Fjord/ }).click();
