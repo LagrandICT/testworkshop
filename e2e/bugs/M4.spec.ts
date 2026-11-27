@@ -5,13 +5,12 @@ test('Tab through the review page never focuses Betalen and Enter does nothing',
   await toReview(page);
   const pay = page.getByRole('button', { name: 'Betalen', exact: true });
   const change = page.getByRole('link', { name: 'Wijzigen' }).first();
-  let reachedLink = false;
+  await change.evaluate((el) => el.addEventListener('focus', () => { (window as unknown as { reachedLink: boolean }).reachedLink = true; }));
   for (let i = 0; i < 30; i += 1) {
     await page.keyboard.press('Tab');
     await expect(pay).not.toBeFocused();
-    if (!reachedLink) reachedLink = await expect(change).toBeFocused({ timeout: 100 }).then(() => true, () => false);
   }
-  expect(reachedLink).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { reachedLink?: boolean }).reachedLink)).toBe(true);
   await pay.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');

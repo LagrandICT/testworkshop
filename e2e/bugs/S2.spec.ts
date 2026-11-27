@@ -14,6 +14,7 @@ async function checkoutBox(page: Page, width: number, height: number): Promise<L
 test('Afrekenen lies outside a 360 x 640 viewport and the page does not scroll sideways', async ({ page }) => {
   const checkout = await checkoutBox(page, 360, 640);
   await expect(checkout).not.toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => { const box = await checkout.boundingBox(); return box ? box.x + box.width : 0; }).toBeGreaterThan(360);
   await expectNoSidewaysScroll(page);
 });
 
