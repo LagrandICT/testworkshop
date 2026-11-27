@@ -242,7 +242,7 @@
   actual: 1234ab wordt geweigerd met de melding over een geldige postcode. 0123 AB wordt geaccepteerd.
 - id: R1
   set: reserve
-  title: Eén trui in maat XL komt niet in het winkelmandje
+  title: EÃ©n trui in maat XL komt niet in het winkelmandje
   category: functioneel
   severity: middel
   focus: Winkelmandje en prijzen
