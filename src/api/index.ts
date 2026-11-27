@@ -59,8 +59,10 @@ async function orRefusal<T>(method: string, path: string, body?: unknown): Promi
   return fail(s);
 }
 
-const isRouterBody = (b: unknown): boolean =>
-  typeof b === 'object' && b !== null && (b as { ok?: unknown }).ok === false && typeof (b as { message?: unknown }).message === 'string';
+const isRouterBody = (b: unknown): boolean => {
+  const body = b as { ok?: unknown; message?: unknown } | null | undefined;
+  return typeof body === 'object' && body !== null && 'ok' in body && !body.ok && typeof body.message === 'string';
+};
 
 async function orNull<T>(path: string): Promise<T | null> {
   const s = await send('GET', path);
