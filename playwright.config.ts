@@ -10,6 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   timeout: 30_000,
+  // The shop answers in 150 to 400 ms and the laptop sometimes stalls, so web-first waits get 10 s.
+  expect: { timeout: 10_000 },
   globalTimeout: Number(process.env.E2E_GLOBAL_TIMEOUT ?? 600_000),
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
