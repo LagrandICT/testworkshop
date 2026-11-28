@@ -10,9 +10,12 @@ test('Tab through the review page never focuses Betalen and Enter does nothing',
     await expect(review.payButton).not.toBeFocused();
   }
   await expect.poll(() => page.evaluate(() => (window as unknown as { reachedLink?: boolean }).reachedLink)).toBe(true);
+  // pay() reads the basket (at most 400 ms) before it posts the order, so 2 s without that post means the keys did nothing.
+  const orderPost = page.waitForRequest((r) => r.method() === 'POST' && new URL(r.url()).pathname.endsWith('/api/bestelling'), { timeout: 2_000 });
   await review.payButton.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
+  await expect(orderPost).rejects.toThrow(/Timeout/);
   await expect(review.heading).toBeVisible();
   await expect(new PaymentPage(page).heading).toHaveCount(0);
 });

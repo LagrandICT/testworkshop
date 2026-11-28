@@ -85,8 +85,11 @@ test('the new pages do not scroll sideways at 320 px', async ({ page }) => {
 
 test('a double click on Betalen gives one order', async ({ page }) => {
   const review = await jasFjordAtReview(page);
+  const orderPosts: string[] = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname.endsWith('/api/bestelling')) orderPosts.push(r.url()); });
   await review.payButton.dblclick();
   await new PaymentPage(page).succeed();
+  expect(orderPosts).toHaveLength(1);
   const orders = await new Header(page).viewOrders();
   await expect(orders.orders).toHaveCount(1);
 });
@@ -116,14 +119,15 @@ test('a changed basket gives the same amount on review, bank, confirmation and h
 
 test('the bank amount stays the order amount when the basket changes', async ({ page }) => {
   const bank = await jasFjordAtBank(page);
-  const amount = await bank.amount.textContent();
+  const amount = formatEuro(12900);
+  await expect(bank.amount).toHaveText(amount);
   const url = page.url();
   const input = (await new BasketPage(page).goto()).quantityFor('Jas Fjord');
   await input.fill('4');
   await input.blur();
   await new Header(page).expectCount(4);
   await page.goto(url);
-  await expect(bank.amount).toHaveText(amount ?? '');
+  await expect(bank.amount).toHaveText(amount);
 });
 
 test('starting the shop over clears the orders and the basket', async ({ page }) => {
