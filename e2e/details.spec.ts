@@ -18,6 +18,7 @@ for (const p of products) {
     const detail = await new DetailPage(page).goto(p.id, p.name);
     await expect(detail.image).toBeVisible();
     await expect(detail.features).toHaveCount(p.features.length);
+    await expect(detail.features.first()).toContainText(p.features[0]);
     await expect(detail.specs).toContainText(p.specs.material);
     await expect(detail.specs).toContainText(p.specs.weight);
     await expect(detail.specs.getByText('Valt normaal')).toHaveCount(p.sizes ? 1 : 0);

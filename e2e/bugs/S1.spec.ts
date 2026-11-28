@@ -16,7 +16,8 @@ test('a payment time-out shows only the friendly message', async ({ page }) => {
   await page.clock.fastForward(20_000);
   await expect(bank.failedMessage).toBeVisible();
   await expect(bank.gatewayTrace).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
+  await expect(page.locator('body')).not.toContainText(/Exception/);
+  await expect(page.locator('body')).not.toContainText(/at \w+ \(/);
 });
 
 test('after a reload a failed payment shows no technical text and no bank buttons', async ({ page }) => {

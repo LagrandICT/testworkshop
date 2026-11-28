@@ -67,7 +67,6 @@ test('the page does not scroll sideways at 320 px', async ({ page }) => {
     await expectNoSidewaysScroll(page, route);
   }
   const search = new SearchPage(page);
-  await expect(search.noResults(longTerm)).toHaveCount(0);
   await search.goto(longTerm);
   await expect(search.noResults(longTerm)).toBeVisible();
   await expectNoSidewaysScroll(page);

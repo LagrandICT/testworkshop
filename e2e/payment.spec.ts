@@ -8,7 +8,8 @@ test('payment @S1: a failed payment shows the friendly message and no technical 
   const bank = await jasFjordAtBank(page);
   await bank.fail();
   await expect(bank.failedMessage).toBeVisible();
-  await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
+  await expect(page.locator('body')).not.toContainText(/Exception/);
+  await expect(page.locator('body')).not.toContainText(/at \w+ \(/);
   await expect(bank.backToBasketLink).toBeVisible();
 });
 
@@ -18,7 +19,8 @@ test('payment @S1: no reply fails after 20 seconds and keeps the basket', async 
   await bank.noReply();
   await page.clock.fastForward(20_000);
   await expect(bank.failedMessage).toBeVisible();
-  await expect(page.locator('body')).not.toContainText(/Exception|at \w+ \(/);
+  await expect(page.locator('body')).not.toContainText(/Exception/);
+  await expect(page.locator('body')).not.toContainText(/at \w+ \(/);
   await bank.backToBasketLink.click();
   await expect(new BasketPage(page).product('Jas Fjord')).toBeVisible();
 });

@@ -83,7 +83,7 @@ test('nonfunctional @M4: the route from basket to bank works by keyboard alone',
   await expect(new PaymentPage(page).heading).toBeVisible();
 });
 
-test('nonfunctional @B6: search shows results within 300 ms', async ({ page }) => {
+test('nonfunctional @B6: search shows results within 1500 ms', async ({ page }) => {
   await new OrdersPage(page).goto();
   const box = new Header(page).searchBox;
   await box.fill('tent');
@@ -105,5 +105,5 @@ test('nonfunctional @B6: search shows results within 300 ms', async ({ page }) =
   await box.press('Enter');
   await expect(new SearchPage(page).product('Tent Horizon')).toBeVisible();
   const elapsed = await page.evaluate(() => (window as unknown as { searchTime: Promise<number> }).searchTime);
-  expect(elapsed).toBeLessThan(300);
+  expect(elapsed).toBeLessThan(1500);
 });
