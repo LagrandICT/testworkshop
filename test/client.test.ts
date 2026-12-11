@@ -18,21 +18,21 @@ beforeEach(async () => {
 describe('client', () => {
   it('throws ApiError with the status on a 500', async () => {
     server.use(http.get(new URL('producten', apiBase()).href, () => HttpResponse.json({ ok: false }, { status: 500 })));
-    const err = await api.products().catch((e: unknown) => e);
+    const err = await api.catalogue({}).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(500);
   });
 
   it('throws ApiError when a non-2xx answer is not JSON', async () => {
     server.use(http.get(new URL('producten', apiBase()).href, () => new HttpResponse('<html>nee</html>', { status: 404, headers: { 'Content-Type': 'text/html' } })));
-    const err = await api.products().catch((e: unknown) => e);
+    const err = await api.catalogue({}).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(404);
   });
 
   it('throws ApiError when a 2xx answer is not JSON', async () => {
     server.use(http.get(new URL('producten', apiBase()).href, () => new HttpResponse('<html>ok</html>', { status: 200, headers: { 'Content-Type': 'text/html' } })));
-    const err = await api.products().catch((e: unknown) => e);
+    const err = await api.catalogue({}).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(200);
   });

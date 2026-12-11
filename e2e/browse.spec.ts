@@ -93,6 +93,7 @@ test('navigating scrolls to the top, moves focus to the content and sets the pag
   await page.setViewportSize({ width: 360, height: 640 });
   const home = await new HomePage(page).goto();
   await expect(page).toHaveTitle('Alle producten - Koninklijke Kampert Shop');
+  await home.filterBy('Kamperen');
   await home.product('Kookstel Vlam').scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
   await home.open('Kookstel Vlam');

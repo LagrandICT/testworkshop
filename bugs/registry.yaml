@@ -64,7 +64,7 @@
   poWish: Verzending is gratis vanaf € 50,00, na aftrek van korting.
   repro:
     - Open de startpagina en zet een Muts IJs (€ 19,99) in het winkelmandje.
-    - Zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
+    - Kies de categorie Kamperen en zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
     - Open het winkelmandje en vul de kortingscode WELKOM10 in.
     - Lees de verzendkosten en het totaal af.
   expected: Na korting is het bedrag € 49,48, onder de € 50,00. Verzendkosten € 4,95, totaal € 54,43.
@@ -92,7 +92,7 @@
   focus: Winkelmandje en prijzen
   poWish: WELKOM10 is de enige actie.
   repro:
-    - Open de startpagina en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
+    - Open de startpagina, kies de categorie Kamperen en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
     - Zet een Sokken Pad (€ 12,50), een Shirt Duin maat S (€ 24,95) en een Muts IJs (€ 19,99) in het winkelmandje.
     - 'Open het winkelmandje en tel de regeltotalen op: samen € 67,39.'
     - Vergelijk die som met het subtotaal.
@@ -106,7 +106,7 @@
   focus: Winkelmandje en prijzen
   repro:
     - Open de startpagina en zet een Tent Horizon (€ 249,00) in het winkelmandje.
-    - Zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
+    - Kies de categorie Kamperen en zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
     - Open het winkelmandje, vul bij Slaapzak Noorderlicht als aantal -1 in en druk op Enter.
     - Lees het subtotaal en het totaal af.
   expected: Het aantal -1 wordt geweigerd met de melding dat je een heel aantal vanaf 1 moet kiezen.
@@ -165,7 +165,7 @@
   focus: Winkelmandje en prijzen
   poWish: Prijzen zijn inclusief 21% btw.
   repro:
-    - Open de startpagina en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
+    - Open de startpagina, kies de categorie Kamperen en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
     - Zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
     - Open het winkelmandje en lees het totaal en de regel waarvan btw af.
   expected: Het totaal is € 98,95 en de btw is € 17,17 (21/121 van het totaal, op hele centen afgerond).
@@ -178,7 +178,7 @@
   focus: Afrekenen en betalen
   poWish: Je kunt niet meer bestellen dan er op voorraad is.
   repro:
-    - Open de startpagina en zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
+    - Open de startpagina, kies de categorie Kamperen en zet een Lamp Lichtpunt (€ 34,99) in het winkelmandje.
     - Open het winkelmandje, vul bij Lamp Lichtpunt als aantal 5 in en druk op Enter.
     - Kies Afrekenen, vul de bezorggegevens in en kies Verder naar betalen.
     - Kies Betalen en bij de Oefenbank Betaling gelukt.

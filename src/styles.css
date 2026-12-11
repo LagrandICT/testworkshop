@@ -192,3 +192,12 @@ button:disabled, button[aria-disabled='true'] { opacity: 0.6; cursor: progress; 
 .order dl { margin: 0; }
 .order dl div { display: flex; justify-content: space-between; gap: 1rem; }
 .order dt, .order dd { margin: 0; }
+
+.sort { display: inline-flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.sort select { font: inherit; padding: 0.5rem; min-height: 2.5rem; border: 1px solid var(--muted); border-radius: var(--radius); background: #fff; color: var(--ink); }
+.count { color: var(--muted); margin: 0 0 0.75rem; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.5rem; }
+.pagination .button[aria-current='page'] { background: var(--forest); color: #fff; }
+.pagination .page-off { opacity: 0.5; cursor: default; }
+.page-of { flex-basis: 100%; margin: 0; color: var(--muted); }
+.egg-art svg { display: block; width: 100%; max-height: 14rem; border-radius: var(--radius); border: 1px solid var(--line); }

@@ -7,12 +7,26 @@ export class HomePage {
   readonly heroText: Locator;
   readonly categories: Locator;
   readonly heroArt: Locator;
+  readonly labels: Locator;
+  readonly sorting: Locator;
+  readonly count: Locator;
+  readonly cards: Locator;
+  readonly pagination: Locator;
+  readonly pageOf: Locator;
+  readonly missing: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Alle producten', level: 1 });
     this.heroText = page.getByText('Klaar voor het kampeerseizoen');
     this.categories = page.getByRole('navigation', { name: 'Categorieën' });
     this.heroArt = page.getByTestId('hero-art');
+    this.labels = page.getByRole('group', { name: 'Labels' });
+    this.sorting = page.getByLabel('Sorteren');
+    this.count = page.getByText(/^\d+ producten?$/);
+    this.cards = page.getByRole('main').getByRole('listitem');
+    this.pagination = page.getByRole('navigation', { name: 'Paginas' });
+    this.pageOf = this.pagination.getByText(/^Pagina \d+ van \d+$/);
+    this.missing = page.getByText('Deze pagina bestaat niet');
   }
 
   async goto(): Promise<this> {
@@ -23,6 +37,23 @@ export class HomePage {
 
   category(name: string): Locator {
     return this.categories.getByRole('button', { name, exact: true });
+  }
+
+  labelFilter(name: string): Locator {
+    return this.labels.getByRole('button', { name, exact: true });
+  }
+
+  async sortBy(option: string): Promise<void> {
+    await this.sorting.selectOption({ label: option });
+  }
+
+  pageLink(n: number): Locator {
+    return this.pagination.getByRole('link', { name: String(n), exact: true });
+  }
+
+  async goToPage(n: number): Promise<void> {
+    await this.pageLink(n).click();
+    await expect(this.pageLink(n)).toHaveAttribute('aria-current', 'page');
   }
 
   product(name: string): Locator {

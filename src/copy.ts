@@ -1,3 +1,4 @@
+import type { Sort } from './server/browse.ts';
 import type { Category } from './server/types.ts';
 
 export const copy = {
@@ -46,6 +47,18 @@ export const copy = {
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',
   categories: ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'] as Category[],
+  labelNavigation: 'Labels',
+  sortLabel: 'Sorteren',
+  sorts: { standaard: 'Standaard', 'prijs-op': 'Prijs oplopend', 'prijs-af': 'Prijs aflopend', naam: 'Naam A-Z' } as Record<Sort, string>,
+  productCount: (n: number): string => `${n} ${n === 1 ? 'product' : 'producten'}`,
+  pageNavigation: 'Paginas',
+  previousPage: 'Vorige',
+  nextPage: 'Volgende',
+  pageOf: (page: number, pages: number): string => `Pagina ${page} van ${pages}`,
+  toFirstPage: 'Naar pagina 1',
+  eggTitle: "I got 99 problems, but a bug ain't one.",
+  eggText: 'Jij bent verder gekomen dan de kaart reikt.',
+  eggCode: 'Codewoord: ',
   noProducts: 'Er zijn geen producten gevonden',
   backToCatalogue: 'Verder winkelen',
 

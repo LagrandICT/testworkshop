@@ -1,7 +1,15 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export class SearchPage {
-  constructor(readonly page: Page) {}
+  readonly cards: Locator;
+  readonly cardLabels: Locator;
+  readonly pagination: Locator;
+
+  constructor(readonly page: Page) {
+    this.cards = page.getByRole('main').getByRole('listitem');
+    this.cardLabels = this.cards.getByTestId('card-label');
+    this.pagination = page.getByRole('navigation', { name: 'Paginas' });
+  }
 
   async goto(term: string): Promise<this> {
     await this.page.goto(`/#/zoeken?q=${term}`);

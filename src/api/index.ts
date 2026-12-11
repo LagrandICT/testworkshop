@@ -1,5 +1,6 @@
-import type { Category, CartLine, DeliveryDetails, Order, Outcome, Product, Result, Size, Totals } from '../server/types.ts';
+import type { CartLine, DeliveryDetails, Order, Outcome, Product, Result, Size, Totals } from '../server/types.ts';
 import type { startCheckout, validateDelivery } from '../server/orders.ts';
+import type { Browse, CataloguePage } from '../server/browse.ts';
 import { apiBase } from './base.ts';
 
 type CheckoutResult = ReturnType<typeof startCheckout>;
@@ -74,7 +75,15 @@ async function orNull<T>(path: string): Promise<T | null> {
 const enc = encodeURIComponent;
 
 export const api = {
-  products: async (category?: Category): Promise<Product[]> => (await ok<{ products: Product[] }>('GET', 'producten', undefined, category ? { categorie: category } : undefined)).products,
+  async catalogue(q: { categorie?: string; label?: string; sortering?: string; pagina?: string }): Promise<Browse> {
+    const query = Object.fromEntries(Object.entries(q).filter((e): e is [string, string] => e[1] !== undefined));
+    const s = await send('GET', 'producten', undefined, query);
+    if (s.status === 404 && isRouterBody(s.body)) return { kind: 'missing' };
+    if (s.status < 200 || s.status > 299) return fail(s);
+    const egg = (s.body as { egg?: unknown } | undefined)?.egg;
+    if (typeof egg === 'string') return { kind: 'egg', word: egg };
+    return { kind: 'page', page: s.body as CataloguePage };
+  },
   allProducts: (): Promise<Product[]> => ok('GET', 'producten/alle'),
   product: (id: string): Promise<Product | null> => orNull(`producten/${enc(id)}`),
   search: (term: string): Promise<Product[]> => ok('GET', 'zoeken', undefined, { q: term }),

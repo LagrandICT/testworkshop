@@ -23,9 +23,10 @@ describe('api', () => {
   });
 
   it('filters products by category', async () => {
-    const list = await api.products('Kamperen');
-    expect(list.length).toBeGreaterThan(0);
-    expect(list.every((p) => p.category === 'Kamperen')).toBe(true);
+    const found = await api.catalogue({ categorie: 'Kamperen' });
+    if (found.kind !== 'page') throw new Error('expected a page');
+    expect(found.page.products.length).toBeGreaterThan(0);
+    expect(found.page.products.every((p) => p.category === 'Kamperen')).toBe(true);
   });
 
   it('returns the whole catalogue through allProducts', async () => {
@@ -70,5 +71,12 @@ describe('api', () => {
     const [order] = await api.orders();
     expect(order.id).toBe(started.orderId);
     expect(order.label.length).toBeGreaterThan(0);
+  });
+});
+
+describe('api.catalogue', () => {
+  it('maps a page beyond the last to missing and page 99 to the egg', async () => {
+    expect(await api.catalogue({ pagina: '5' })).toEqual({ kind: 'missing' });
+    expect((await api.catalogue({ pagina: '99' })).kind).toBe('egg');
   });
 });

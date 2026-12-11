@@ -11,7 +11,7 @@ const productsResponse = (page: Page) =>
 async function expectRealProducts(page: Page, action: () => Promise<unknown>): Promise<void> {
   const [response] = await Promise.all([productsResponse(page), action()]);
   expect(response.headers()['content-type']).toContain('application/json');
-  expect(await response.json()).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'jas-fjord' })]));
+  expect((await response.json()).products).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'jas-fjord' })]));
   await expect(new HomePage(page).product('Jas Fjord')).toBeVisible();
 }
 
