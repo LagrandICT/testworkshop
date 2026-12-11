@@ -290,7 +290,7 @@
   focus: Producten zoeken en bladeren
   poWish: Filter en sortering blijven staan bij het bladeren.
   repro:
-    - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Prijs oplopend.
+    - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Naam A-Z.
     - Kies het label Populair, zodat de lijst op meer dan één pagina past.
     - Ga naar pagina 2 en lees het gekozen label en de lijst.
   expected: Op pagina 2 staat het label Populair nog gekozen en de lijst blijft op dat label gefilterd.

@@ -7,7 +7,7 @@ import type { BugId } from './flags.ts';
 import { BUILDS_DIR, FIXED_IN_BUILD2 } from './start-proof.ts';
 
 // Bugs that have code behind them; each bug task appends its ids.
-export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7', 'R1', 'P1', 'P2', 'P4'];
+export const IMPLEMENTED: BugId[] = ['M3', 'D1', 'D2', 'M1', 'M2', 'D3', 'S1', 'S2', 'M4', 'B1', 'B2', 'B3', 'B4', 'B8', 'B5', 'B6', 'B7', 'R1', 'P1', 'P2', 'P3', 'P4'];
 
 const BUILD_ID = 'verify';
 const BUILD2_BUGS: BugId[] = ['S2', 'M2', 'M3', 'D1', 'D2', 'R1', 'B1', 'B2', 'B8', 'P2'];

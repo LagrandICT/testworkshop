@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BugId } from './flags';
 
-export const uiBugs: string[] = ['S1', 'S2', 'M4', 'B5', 'B6', 'B7'];
+export const uiBugs: string[] = ['S1', 'S2', 'M4', 'B5', 'B6', 'B7', 'P3'];
 
 export const BUILDS_DIR = '.builds';
 export const unitProof = (id: string): string => join('test', 'bugs', `${id}.test.ts`);

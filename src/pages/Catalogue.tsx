@@ -56,6 +56,7 @@ export function Catalogue() {
 
   function hrefFor(page: number): string {
     const next = new URLSearchParams(params);
+    if (__BUG_P3__ && page > 1) next.delete('label');
     if (page > 1) next.set('pagina', String(page));
     else next.delete('pagina');
     const query = next.toString();
