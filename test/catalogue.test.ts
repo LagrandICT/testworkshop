@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { products } from '../src/server/catalogue.ts';
 import { variantKey } from '../src/server/types.ts';
+import type { Label } from '../src/server/types.ts';
 
 const fixed = [
   ['jas-fjord', 'Jas Fjord', 'Jassen', 12900, 150],
@@ -17,10 +18,27 @@ const fixed = [
 ] as const;
 
 describe('catalogue', () => {
-  it('has 18 to 22 products with unique ids', () => {
-    expect(products.length).toBeGreaterThanOrEqual(18);
-    expect(products.length).toBeLessThanOrEqual(22);
-    expect(new Set(products.map((p) => p.id)).size).toBe(products.length);
+  it('has 40 products with unique ids', () => {
+    expect(products).toHaveLength(40);
+    expect(new Set(products.map((p) => p.id)).size).toBe(40);
+  });
+
+  it('holds at most 12 products per category', () => {
+    const counts: Record<string, number> = {};
+    for (const p of products) counts[p.category] = (counts[p.category] ?? 0) + 1;
+    expect(counts).toEqual({ Jassen: 8, 'Truien en shirts': 8, Accessoires: 12, Kamperen: 12 });
+  });
+
+  it('keeps the first 20 products in their current order', () => {
+    expect(products.slice(0, 20).map((p) => p.id)).toEqual([
+      'jas-fjord', 'jas-storm', 'jas-bries', 'trui-heide', 'shirt-duin', 'trui-mist', 'shirt-strand', 'muts-ijs', 'sokken-pad', 'handschoenen-vorst',
+      'buff-wind', 'tent-horizon', 'slaapzak-noorderlicht', 'mok-kampvuur', 'lamp-lichtpunt', 'matje-veld', 'stoel-rustpunt', 'pannenset-bivak', 'fles-bron', 'kookstel-vlam',
+    ]);
+  });
+
+  it('defines 104 variants', () => {
+    const keys = products.flatMap((p) => (p.sizes ? p.sizes.map((s) => variantKey(p.id, s)) : [variantKey(p.id)]));
+    expect(new Set(keys).size).toBe(104);
   });
 
   it('covers every category', () => {
@@ -49,8 +67,8 @@ describe('catalogue', () => {
     expect(shapes.size).toBe(products.length);
   });
 
-  it('keeps the search corpus of name, description and category unchanged', () => {
-    const corpus = products.map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
+  it('keeps the search corpus of the first 20 products unchanged', () => {
+    const corpus = products.slice(0, 20).map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
     expect(createHash('sha256').update(corpus).digest('hex')).toBe('59337e782e52d143c9b47e3ed1c8717f93df60f668d5bbbfeba53cd74d085199');
   });
 
@@ -73,10 +91,19 @@ describe('catalogue', () => {
     for (const t of texts) expect(t).not.toMatch(/korting|actie|gratis|sale|—|–|€/i);
   });
 
-  it('labels a few products as new or popular', () => {
-    const labelled = products.filter((p) => p.badge);
-    expect(labelled.length).toBeGreaterThanOrEqual(2);
-    expect(labelled.length).toBeLessThanOrEqual(5);
+  it('labels 14 products nieuw and 14 populair, 4 both', () => {
+    const has = (l: Label) => products.filter((p) => p.labels.includes(l));
+    expect(has('nieuw')).toHaveLength(14);
+    expect(has('populair')).toHaveLength(14);
+    expect(products.filter((p) => p.labels.length === 2)).toHaveLength(4);
+  });
+
+  it('keeps the labels of the four earlier badges', () => {
+    const label = (id: string) => products.find((p) => p.id === id)!.labels;
+    expect(label('jas-bries')).toContain('nieuw');
+    expect(label('fles-bron')).toContain('nieuw');
+    expect(label('trui-heide')).toContain('populair');
+    expect(label('tent-horizon')).toContain('populair');
   });
 
   it('builds variant keys', () => {

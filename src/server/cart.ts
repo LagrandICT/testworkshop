@@ -35,7 +35,7 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
 }
 
 function clampBulk(state: ServerState, key: string, requested: number): number {
-  const ceiling = MAX_QUANTITY - Math.floor((Object.keys(state.stock).length * 2) / 3);
+  const ceiling = 67;
   return requested > ceiling && (state.stock[key] ?? 0) > ceiling ? ceiling : requested;
 }
 

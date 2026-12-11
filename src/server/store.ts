@@ -22,7 +22,7 @@ export function readState(): { state: ServerState; recovered: boolean } {
     const raw = localStorage.getItem(KEY);
     if (raw === null) return { state: fresh(), recovered: false };
     const parsed: unknown = JSON.parse(raw);
-    if (isState(parsed)) return { state: parsed, recovered: false };
+    if (isState(parsed)) return { state: { ...parsed, stock: { ...initialStock(), ...parsed.stock } }, recovered: false };
   } catch {
     // falls through to fresh state
   }

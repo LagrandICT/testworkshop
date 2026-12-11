@@ -2,8 +2,8 @@ export type Size = 'S'|'M'|'L'|'XL'|'XXL';
 export type Category = 'Jassen'|'Truien en shirts'|'Kamperen'|'Accessoires';
 export interface Review { name: string; rating: number; text: string }
 export interface Specs { material: string; weight: string }
-export type Badge = 'new'|'popular';
-export interface ProductDetails { features: string[]; specs: Specs; reviews: Review[]; badge?: Badge }
+export type Label = 'nieuw'|'populair';
+export interface ProductDetails { features: string[]; specs: Specs; reviews: Review[]; labels: Label[] }
 export interface Product extends ProductDetails { id: string; name: string; category: Category; description: string; price: number; sizes?: Size[]; image: string }
 export interface CartLine { productId: string; size?: Size; quantity: number }
 export interface Totals { lines: { key: string; unitPrice: number; quantity: number; lineTotal: number }[]; subtotal: number; discount: number; goodsTotal: number; shipping: number; total: number; vat: number; units: number }

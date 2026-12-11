@@ -41,7 +41,7 @@ export const copy = {
 
   heroTitle: 'Klaar voor het kampeerseizoen',
   heroText: 'Jassen, truien en alles voor een fijne tijd buiten, van tent tot mok.',
-  badges: { new: 'Nieuw', popular: 'Populair' },
+  labels: { nieuw: 'Nieuw', populair: 'Populair' },
   catalogueTitle: 'Alle producten',
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',

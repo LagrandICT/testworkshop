@@ -162,6 +162,103 @@ const ART: Record<string, (c: string) => string> = {
     '<path d="M70 78 H110 L104 90 H76 Z" fill="#9aa196"/>' +
     line('M64 78 L58 68 M116 78 L122 68 M90 78 V70', 3) +
     '<path d="M90 30 Q106 48 98 66 Q96 74 90 76 Q84 74 82 66 Q74 48 90 30 Z" fill="#f0a23a"/>' + '<path d="M90 48 Q98 60 94 70 Q90 74 86 70 Q82 60 90 48 Z" fill="#ffe27a" stroke="none"/>',
+  'jas-polder': (c) =>
+    jacket(
+      line('M90 42 V152', 3) + fill('M60 96 H84 V120 H60 Z', c) + fill('M96 96 H120 V120 H96 Z', c) + line('M60 104 H84 M96 104 H120') +
+        shade('M52 140 H128 V146 Q128 152 122 152 H58 Q52 152 52 146 Z'),
+      false,
+    ),
+  'jas-rots': (c) =>
+    jacket(
+      fill('M52 56 L128 56 L128 78 L52 78 Z', c) + line('M90 42 V152', 3) + line('M62 100 L80 100 M100 100 L118 100', 3) +
+        dots([[58, 66], [122, 66]], 2.5, INK) + shade('M52 140 H128 V146 Q128 152 122 152 H58 Q52 152 52 146 Z'),
+      true,
+    ),
+  'jas-nevel': (c) =>
+    jacket(
+      line('M90 42 V152', 3) + line('M52 74 H128 M52 98 H128 M52 122 H128', 2.5) + fill('M62 60 H78 V70 H62 Z', c) +
+        shade('M58 44 L72 36 Q90 44 108 36 L122 44 L122 52 Q90 62 58 52 Z', 0.25),
+      false,
+    ),
+  'jas-berg': (c) =>
+    jacket(
+      line('M90 42 V152', 3) + line('M52 66 Q90 76 128 66 M52 88 Q90 98 128 88 M52 110 Q90 120 128 110 M52 132 Q90 142 128 132', 2.5) +
+        fill('M118 62 L118 78 L106 78 Z', c) + shade('M58 44 L72 36 Q90 44 108 36 L122 44 Q128 48 128 56 L128 62 Q90 72 52 62 L52 56 Q52 48 58 44 Z', 0.3),
+      true,
+    ),
+  'jas-zeil': (c) =>
+    jacket(
+      line('M90 42 V152', 3) + fill('M52 118 L128 118 L128 134 L52 134 Z', c) + line('M62 118 V134 M118 118 V134', 2) +
+        line('M64 66 L80 60 M116 66 L100 60') + `<circle cx="90" cy="86" r="4" fill="${INK}"/>`,
+      false,
+    ),
+  'trui-veen': (c) =>
+    top(
+      CREW + fill('M50 100 H130 V114 H50 Z', c) + line('M50 100 H130 M50 114 H130', 2) +
+        shade('M50 136 H130 V148 H50 Z') + line('M58 137 V147 M72 137 V147 M86 137 V147 M100 137 V147 M114 137 V147 M124 137 V147', 1.5),
+    ),
+  'trui-golf': (c) =>
+    top(
+      fill('M70 38 Q90 50 110 38 L110 28 Q90 36 70 28 Z', c) + line('M70 28 Q90 36 110 28') +
+        line('M60 70 Q72 62 84 70 T108 70 T120 70 M60 90 Q72 82 84 90 T108 90 T120 90 M60 110 Q72 102 84 110 T108 110 T120 110', 2) +
+        shade('M50 136 H130 V148 H50 Z'),
+    ),
+  'shirt-heuvel': (c) =>
+    top(
+      CREW + fill('M50 92 H130 V104 H50 Z', c) + fill('M50 118 H130 V130 H50 Z', c) +
+        light('M56 56 Q56 50 62 47 L62 140 L56 140 Z', 0.1),
+    ),
+  'shirt-bos': (c) =>
+    tee(
+      shade('M70 38 Q90 52 110 38 L110 50 Q90 64 70 50 Z', 0.3) + line('M90 52 V76', 2.5) + dots([[90, 60], [90, 70]], 2, INK) +
+        fill('M64 100 H82 V120 H64 Z', c) + line('M64 106 H82'),
+    ),
+  'pet-zon': (c) =>
+    '<path d="M44 96 C44 56 64 40 90 40 C116 40 136 56 136 96 Z"/>' +
+    `<path d="M120 90 Q150 90 162 106 Q164 112 156 112 L110 112 Z" fill="${c}"/>` +
+    light('M54 88 C54 64 66 52 80 46 C70 58 64 72 64 88 Z', 0.35) + line('M90 40 V96') + '<circle cx="90" cy="38" r="5"/>' +
+    shade('M44 90 H136 V96 H44 Z', 0.25),
+  'sjaal-noord': (c) =>
+    '<path d="M44 52 Q90 32 136 52 L136 74 Q90 56 44 74 Z"/>' + '<path d="M100 66 L134 70 L138 142 L106 146 Z"/>' +
+    fill('M104 120 L137 116 L138 142 L106 146 Z', c) + line('M110 142 V154 M118 142 V156 M126 141 V154 M134 140 V152', 2) +
+    line('M52 62 Q90 44 128 62 M110 84 L128 82 M110 100 L128 98', 2),
+  'riem-wandel': (c) =>
+    `<rect x="24" y="76" width="132" height="22" rx="4" fill="${c}"/>` + '<rect x="100" y="70" width="30" height="34" rx="5" fill="#d7dcd3"/>' +
+    '<rect x="108" y="78" width="14" height="18" rx="3" fill="none"/>' + dots([[44, 87], [56, 87], [68, 87], [80, 87]], 2.5, INK) +
+    light('M28 80 H96 V84 H28 Z', 0.35) + shade('M24 92 H156 V98 H24 Z', 0.2),
+  'kompas-richting': (c) =>
+    '<circle cx="90" cy="92" r="54"/>' + `<circle cx="90" cy="92" r="42" fill="#f4f1ea"/>` +
+    `<path d="M90 56 L100 92 L90 128 L80 92 Z" fill="${c}"/>` + '<path d="M90 56 L100 92 L80 92 Z" fill="#fff"/>' +
+    line('M90 48 V54 M90 130 V136 M44 92 H50 M130 92 H136', 3) + '<rect x="80" y="28" width="20" height="10" rx="3"/>' +
+    light('M56 74 Q62 58 78 50 Q64 62 60 78 Z', 0.5),
+  'hoofdlamp-straal': (c) =>
+    `<path d="M20 70 Q90 50 160 70 L160 88 Q90 70 20 88 Z" fill="${c}"/>` + line('M20 80 Q90 62 160 80', 2) +
+    '<rect x="64" y="64" width="52" height="44" rx="10"/>' + '<circle cx="90" cy="86" r="14" fill="#fff3c4"/><circle cx="90" cy="86" r="6" fill="#ffe27a" stroke="none"/>' +
+    line('M52 86 H38 M128 86 H142 M60 62 L52 50 M120 62 L128 50', 2.5, ' stroke="#e0a91a"') + light('M70 70 H84 V76 H70 Z', 0.45),
+  'rugzak-dag': (c) =>
+    '<path d="M54 56 Q54 34 90 34 Q126 34 126 56 L132 142 Q132 154 120 154 L60 154 Q48 154 48 142 Z"/>' +
+    fill('M60 104 H120 V140 Q120 146 114 146 H66 Q60 146 60 140 Z', c) + line('M60 104 H120 M90 104 V146', 2) +
+    line('M70 62 H110', 3) + line('M54 70 Q40 90 44 126 M126 70 Q140 90 136 126', 4) + light('M56 60 Q60 44 76 40 Q64 52 62 70 Z', 0.35) +
+    '<rect x="84" y="24" width="12" height="12" rx="6"/>',
+  'zonnebril-zeewind': (c) =>
+    `<rect x="26" y="68" width="56" height="42" rx="18" fill="${c}"/><rect x="98" y="68" width="56" height="42" rx="18" fill="${c}"/>` +
+    line('M82 82 Q90 74 98 82', 4) + line('M26 80 L10 72 M154 80 L170 72', 4) + light('M34 76 Q42 70 54 72 Q44 76 40 90 Z', 0.5) + light('M106 76 Q114 70 126 72 Q116 76 112 90 Z', 0.5),
+  'bandana-kust': (c) =>
+    '<path d="M24 52 Q90 40 156 52 L98 146 Q90 156 82 146 Z"/>' + fill('M48 56 Q90 48 132 56 L128 64 Q90 56 52 64 Z', c) +
+    dots([[90, 84], [74, 70], [106, 70], [90, 108]], 4, '#f4f1ea') + light('M32 54 Q50 50 66 50 L88 140 Z', 0.25) + line('M24 52 L8 44 M156 52 L172 44', 3),
+  'hangmat-boom': (c) =>
+    line('M18 24 V152 M162 24 V152', 6, ' stroke="#6b4a2a"') + '<path d="M20 50 Q90 150 160 50 Q90 110 20 50 Z"/>' +
+    fill('M20 50 Q90 150 160 50 Q90 128 20 50 Z', c) + line('M20 50 Q90 118 160 50', 2) + line('M22 40 L24 52 M158 40 L156 52', 3) +
+    light('M44 62 Q64 90 90 96 Q60 86 40 60 Z', 0.35),
+  'pan-braad': (c) =>
+    '<ellipse cx="78" cy="96" rx="52" ry="14" fill="#9aa196"/>' + '<path d="M28 96 L32 126 Q36 140 78 140 Q120 140 124 126 L128 96 Z"/>' +
+    '<ellipse cx="78" cy="96" rx="46" ry="11" fill="#3b2f22"/>' + `<path d="M126 90 L168 78 Q174 78 174 84 L126 102 Z" fill="${c}"/>` +
+    light('M36 104 L38 124 Q42 132 54 134 Q44 126 42 104 Z', 0.35) + shade('M100 120 Q124 126 128 98 L124 128 Q112 140 90 140 Z', 0.2) +
+    dots([[64, 94], [86, 98], [100, 92]], 3, '#e0a91a'),
+  'tafel-vouw': (c) =>
+    `<rect x="22" y="62" width="136" height="14" rx="4" fill="${c}"/>` + shade('M22 70 H158 V76 H22 Z', 0.25) +
+    line('M44 76 L36 148 M136 76 L144 148 M44 76 L130 148 M136 76 L50 148', 4, ' stroke="#5b6159"') +
+    light('M28 64 H88 V68 H28 Z', 0.4) + '<rect x="58" y="44" width="28" height="18" rx="4"/>' + line('M62 50 H82', 1.5),
 };
 
 const BACKDROP = '<rect width="180" height="180" fill="#eef2ee"/><circle cx="90" cy="88" r="70" fill="#e2e9e1"/><ellipse cx="90" cy="158" rx="58" ry="6" fill="#000" fill-opacity=".08"/>';

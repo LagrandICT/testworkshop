@@ -24,6 +24,18 @@ describe('store', () => {
     expect(Object.keys(state.stock).sort()).toEqual(keys.sort());
   });
 
+  it('fills stock for products missing from a stored state', () => {
+    const { state: fresh } = readState();
+    const old = Object.fromEntries(Object.entries(fresh.stock).filter(([k]) => products.slice(0, 20).some((p) => k === p.id || k.startsWith(`${p.id}:`))));
+    expect(Object.keys(old)).toHaveLength(48);
+    old[variantKey('jas-fjord', 'XL')] = 7;
+    localStorage.setItem('server:state', JSON.stringify({ ...fresh, stock: old }));
+    const { state, recovered } = readState();
+    expect(recovered).toBe(false);
+    expect(Object.keys(state.stock)).toHaveLength(104);
+    expect(state.stock[variantKey('jas-fjord', 'XL')]).toBe(7);
+  });
+
   it('recovers from invalid JSON', () => {
     localStorage.setItem('server:state', '{oops');
     const r = readState();

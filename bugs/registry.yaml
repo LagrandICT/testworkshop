@@ -54,7 +54,7 @@
     - Lees het aantal, het regeltotaal en het getal in de kop af.
     - Vul als aantal 100 in en druk op Enter.
   expected: Het aantal 99 wordt geaccepteerd (regeltotaal € 1.979,01). Het aantal 100 wordt geweigerd met de melding dat je maximaal 99 stuks kunt bestellen.
-  actual: Het aantal 99 wordt zonder melding 67 (regeltotaal € 1.339,33); in het veld en in de kop staat daarna 67. Het aantal 100 wordt ook zonder melding 67 in plaats van geweigerd. De grens van 67 volgt uit het aantal varianten in het assortiment (nu 48); komen er producten of maten bij, dan verandert dit getal.
+  actual: Het aantal 99 wordt zonder melding 67 (regeltotaal € 1.339,33); in het veld en in de kop staat daarna 67. Het aantal 100 wordt ook zonder melding 67 in plaats van geweigerd.
 - id: M3
   set: start
   title: Gratis verzending op het bedrag vóór korting
