@@ -122,7 +122,7 @@ test('header links, size options and the footer link are at least 44 px tall at 
   const header = new Header(page);
   const headerLinks = header.banner.getByRole('link');
   const sizes = detail.sizeOptions;
-  await expect(headerLinks).toHaveCount(3);
+  await expect(headerLinks).toHaveCount(5);
   await expect(sizes).toHaveCount(5);
   const targets = [...(await headerLinks.all()), ...(await sizes.all()), new Footer(page).startOverLink];
   for (const target of targets) {

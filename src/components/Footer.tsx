@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useBasket } from '../basket-context.tsx';
 import { clearCheckout } from '../checkout-store.ts';
@@ -29,6 +29,10 @@ export function Footer() {
     <footer className="site-footer">
       {failed && <Notice kind="error">{copy.apiFailed}</Notice>}
       <p>{copy.shopName}</p>
+      <p className="footer-links">
+        <Link to="/blog">{copy.blogLink}</Link>
+        <Link to="/contact">{copy.contactLink}</Link>
+      </p>
       <p>
         <a href="#/" onClick={(e) => void reset(e)}>
           {copy.resetShop}

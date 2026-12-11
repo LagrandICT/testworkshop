@@ -1,6 +1,7 @@
 import { copy } from '../copy.ts';
 import { browse, parseBrowse } from './browse.ts';
 import * as cart from './cart.ts';
+import { CONTACT_FIELDS, sendContact, type ContactMessage } from './contact.ts';
 import { products } from './catalogue.ts';
 import { now } from './clock.ts';
 import * as orders from './orders.ts';
@@ -28,6 +29,7 @@ const fromResult = (r: { ok: boolean }): ApiResponse => json(r.ok ? 200 : 422, r
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isSize = (v: unknown): v is Size => typeof v === 'string' && (SIZES as string[]).includes(v);
 const isDelivery = (v: unknown): v is DeliveryDetails => isObject(v) && DELIVERY_FIELDS.every((f) => typeof v[f] === 'string');
+const isContact = (v: unknown): v is ContactMessage => isObject(v) && CONTACT_FIELDS.every((f) => typeof v[f] === 'string');
 
 function isPostedLine(v: unknown): v is PostedLine {
   return isObject(v) && typeof v.productId === 'string' && (v.size === undefined || isSize(v.size)) &&
@@ -104,6 +106,7 @@ const routes: Route[] = [
     return order ? json(200, order) : notFound();
   } },
   { method: 'POST', pattern: /^bestellingen\/([^/]+)\/betaling$/, run: payRoute },
+  { method: 'POST', pattern: /^contact$/, run: (_p, req) => (isContact(req.body) ? fromResult(sendContact(req.body)) : badRequest()) },
   { method: 'POST', pattern: /^reset$/, run: () => { orders.resetShop(); return noContent(); } },
 ];
 

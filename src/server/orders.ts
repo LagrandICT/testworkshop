@@ -14,7 +14,7 @@ type CheckoutResult = { ok: true; orderId: string } | { ok: false; errors: Field
 const MINUTE = 60_000;
 const FIELDS: (keyof DeliveryDetails)[] = ['name', 'street', 'postcode', 'city', 'email', 'deliveryDate'];
 
-function validEmail(email: string): boolean {
+export function validEmail(email: string): boolean {
   const parts = email.split('@');
   return parts.length === 2 && parts[0].length > 0 && parts[1].length > 0;
 }

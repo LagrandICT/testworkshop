@@ -1,6 +1,7 @@
 import type { CartLine, DeliveryDetails, Order, Outcome, Product, Result, Size, Totals } from '../server/types.ts';
 import type { startCheckout, validateDelivery } from '../server/orders.ts';
 import type { Browse, CataloguePage } from '../server/browse.ts';
+import type { ContactMessage, sendContact } from '../server/contact.ts';
 import { apiBase } from './base.ts';
 
 type CheckoutResult = ReturnType<typeof startCheckout>;
@@ -95,6 +96,7 @@ export const api = {
   applyCode: (input: string): Promise<Result> => orRefusal('PUT', 'mandje/kortingscode', { input }),
   removeCode: async (): Promise<void> => void (await ok('DELETE', 'mandje/kortingscode')),
   validateDelivery: (d: DeliveryDetails): Promise<Validation> => orRefusal('POST', 'bezorging/controle', d),
+  contact: (m: ContactMessage): Promise<ReturnType<typeof sendContact>> => orRefusal('POST', 'contact', m),
   order: (orderId: string): Promise<Order | null> => orNull(`bestellingen/${enc(orderId)}`),
 
   async startCheckout(d: DeliveryDetails): Promise<CheckoutResult> {

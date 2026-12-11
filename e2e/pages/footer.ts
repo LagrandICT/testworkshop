@@ -1,13 +1,19 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { BlogPage } from './blog-page.ts';
+import { ContactPage } from './contact-page.ts';
 import { HomePage } from './home-page.ts';
 
 export class Footer {
   readonly contentinfo: Locator;
   readonly startOverLink: Locator;
+  readonly blogLink: Locator;
+  readonly contactLink: Locator;
 
   constructor(readonly page: Page) {
     this.contentinfo = page.getByRole('contentinfo');
     this.startOverLink = this.contentinfo.getByRole('link', { name: 'Shop opnieuw beginnen' });
+    this.blogLink = this.contentinfo.getByRole('link', { name: 'Blog', exact: true });
+    this.contactLink = this.contentinfo.getByRole('link', { name: 'Contact', exact: true });
   }
 
   version(id: string): Locator {
@@ -20,5 +26,19 @@ export class Footer {
     const home = new HomePage(this.page);
     await expect(home.heading).toBeVisible();
     return home;
+  }
+
+  async viewBlog(): Promise<BlogPage> {
+    await this.blogLink.click();
+    const blog = new BlogPage(this.page);
+    await expect(blog.heading).toBeVisible();
+    return blog;
+  }
+
+  async viewContact(): Promise<ContactPage> {
+    await this.contactLink.click();
+    const contact = new ContactPage(this.page);
+    await expect(contact.heading).toBeVisible();
+    return contact;
   }
 }

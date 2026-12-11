@@ -144,4 +144,14 @@ export const copy = {
   pageMissing: 'Deze pagina bestaat niet',
   apiNotFound: 'Dit onderdeel bestaat niet',
   apiFailed: 'Er ging iets mis. Probeer het later opnieuw.',
+
+  blogLink: 'Blog',
+  blogTitle: 'Blog',
+  backToBlog: 'Terug naar de blog',
+  contactLink: 'Contact',
+  contactTitle: 'Contact',
+  contactIntro: 'Heb je een vraag over een product of over je bestelling? Stuur ons een bericht.',
+  fieldMessage: 'Bericht',
+  sendMessage: 'Versturen',
+  contactThanks: 'Bedankt voor je bericht. We reageren binnen twee werkdagen.',
 };

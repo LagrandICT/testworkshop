@@ -8,8 +8,11 @@ import { copy } from './copy.ts';
 import { usePageTitle } from './page-title.ts';
 import { Basket } from './pages/Basket.tsx';
 import { Bank } from './pages/Bank.tsx';
+import { Blog } from './pages/Blog.tsx';
+import { BlogPost } from './pages/BlogPost.tsx';
 import { Catalogue } from './pages/Catalogue.tsx';
 import { Confirmation } from './pages/Confirmation.tsx';
+import { Contact } from './pages/Contact.tsx';
 import { Delivery } from './pages/Delivery.tsx';
 import { Orders } from './pages/Orders.tsx';
 import { ProductPage } from './pages/ProductPage.tsx';
@@ -53,6 +56,9 @@ function Layout() {
           <Route path="/bank/:orderId" element={<Bank />} />
           <Route path="/bevestiging/:orderId" element={<Confirmation />} />
           <Route path="/bestellingen" element={<Orders />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:id" element={<BlogPost />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
