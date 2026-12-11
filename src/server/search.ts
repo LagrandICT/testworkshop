@@ -11,6 +11,7 @@ function looseHits(pattern: string, text: string, from = 0, start = 0): number {
 }
 
 function byRelevance(hits: Product[], needle: string): Product[] {
+  // The relevance corpus is the original 20 products, not the extended catalogue.
   const corpus = products.slice(0, 20).map((q) => `${q.name} ${q.description} ${q.category}`).join(' ');
   const grams = Array.from({ length: Math.max(needle.length - 3, 1) }, (_, i) => needle.slice(i, i + 4));
   const stem = grams.find((g) => corpus.toLowerCase().includes(g)) ?? grams[0];

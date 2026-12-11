@@ -12,6 +12,11 @@ export interface BuildInfo { buildId: string; active: BugId[]; builtAt: string }
 
 const MISSING = '(nog in te vullen)';
 const PO_ANSWER = 'Goede vraag, die staat op de wensenlijst, maar niet voor deze release.';
+const EGG = [
+  'Op `#/?pagina=99` staat een easter egg: een pagina met het codewoord `Luchtballon`. Elk filter of elke sortering met `pagina=99` toont dezelfde pagina.',
+  'Het is geen fout; een team dat dit meldt als bevinding krijgt er geen punten voor.',
+  'Het team dat het codewoord als eerste persoonlijk bij de jury meldt, krijgt ter plekke een groot paasei.',
+].join('\n\n');
 const COLUMNS = ['Mandje', 'Subtotaal', 'Korting', 'Verzending', 'Totaal', 'Btw'];
 
 function amounts(t: Totals): string[] {
@@ -90,6 +95,8 @@ export async function generateKey(builds: { one: BuildInfo; two: BuildInfo }, ar
     tables.join('\n\n'),
     '## Vragen aan de PO',
     `Vraagt een team om iets dat niet op de wensenlijst staat, dan is het antwoord van de PO:\n\n> ${PO_ANSWER}`,
+    '## Easter egg',
+    EGG,
     artefacts.trim(),
     '',
   ].join('\n\n');

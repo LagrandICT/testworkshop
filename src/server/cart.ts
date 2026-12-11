@@ -34,9 +34,11 @@ export function addToCart(productId: string, size?: Size, quantity = 1): Result 
   return ok;
 }
 
+// The quantity M2 caps a bulk order at.
+const BULK_CEILING = 67;
+
 function clampBulk(state: ServerState, key: string, requested: number): number {
-  const ceiling = 67;
-  return requested > ceiling && (state.stock[key] ?? 0) > ceiling ? ceiling : requested;
+  return requested > BULK_CEILING && (state.stock[key] ?? 0) > BULK_CEILING ? BULK_CEILING : requested;
 }
 
 export function setQuantity(key: string, input: string): Result {

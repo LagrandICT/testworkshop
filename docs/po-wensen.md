@@ -18,6 +18,13 @@ Dit is de lijst waaraan je beoordeelt of iets in de Koninklijke Kampert Shop een
 - Je kunt niet meer bestellen dan er op voorraad is.
 - Een postcode moet een geldige Nederlandse postcode zijn.
 
+## Producten zoeken en bladeren
+
+- Elk product staat precies één keer in de lijst.
+- Sorteren op prijs gaat op het bedrag.
+- Filter en sortering blijven staan bij het bladeren.
+- Het aantal producten hoort bij het gekozen filter.
+
 ## Mobiel gebruik en toegankelijkheid
 
 - De shop werkt op een telefoon.

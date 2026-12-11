@@ -307,4 +307,4 @@
     - Lees het aantal producten bij het overzicht en tel de producten op de pagina's.
     - Kies daarna een categorie, bijvoorbeeld Jassen, en lees het aantal opnieuw.
   expected: Het aantal producten is gelijk aan het aantal producten dat het label Nieuw heeft, en het aantal bij Jassen met Nieuw hoort bij die combinatie.
-  actual: Bij het label Nieuw staat het aantal van alle 40 producten, terwijl er minder producten met dat label zijn. Het aantal pagina's klopt wel.
+  actual: Bij het label Nieuw staat het aantal van alle 40 producten, terwijl er 14 producten dat label hebben. Bij Jassen met Nieuw staat 8, het aantal Jassen, terwijl er 3 producten bij die combinatie horen. Het aantal pagina's klopt wel.

@@ -14,3 +14,5 @@ Deze verschijnselen horen bij de opzet van de oefenwebshop en zijn geen fout. Te
 - **Terug vanaf het overzicht:** wie met de knop Terug van de browser van Overzicht en betalen naar Bezorging gaat, ziet lege bezorgvelden.
 - **Verder winkelen in de afrekenstap:** Overzicht en betalen heeft geen knop Verder winkelen. Antwoord van de PO: "Bewust: in de afrekenstap houden we de klant bij het betalen; via het logo kom je terug in de winkel."
 - **Bestellingen en mandje na de omschakeling:** na de overgang naar de tweede versie van de winkel blijven bestellingen en mandje uit de eerste versie bestaan en houden ze wat de eerste versie ermee deed, bijvoorbeeld een geannuleerde betaling die als betaald is opgeslagen. Dat is geen nieuwe fout in de tweede versie.
+- **Nieuw en Populair:** dit zijn labels die de shop aan een product geeft; ze volgen niet uit een datum of verkoopcijfers.
+- **Pagina 99:** pagina 99 van de catalogus is een easter egg, geen fout.

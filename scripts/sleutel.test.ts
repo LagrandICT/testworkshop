@@ -240,3 +240,15 @@ describe('reading both builds', () => {
     expect(readBuilds(r).one.buildId).toBe('aaa111');
   });
 });
+
+describe('easter egg in the key', () => {
+  it('has a section Easter egg with the address, the codeword, "geen fout" and the in-person rule', async () => {
+    const key = await generateKey(both, artefacts);
+    const egg = key.split('## ').find((s) => s.startsWith('Easter egg')) ?? '';
+    expect(egg).toContain('#/?pagina=99');
+    expect(egg).toContain('Luchtballon');
+    expect(egg).toContain('geen fout');
+    expect(egg).toContain('groot paasei');
+    expect(egg).toContain('persoonlijk');
+  });
+});
