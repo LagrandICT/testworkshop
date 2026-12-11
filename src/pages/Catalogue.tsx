@@ -32,6 +32,7 @@ export function Catalogue() {
   useEffect(() => {
     let current = true;
     setFailed(false);
+    setResult(undefined);
     api.catalogue({ categorie, label: labelParam, sortering, pagina }).then(
       (found) => {
         if (current) setResult(found);

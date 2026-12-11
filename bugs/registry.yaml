@@ -92,8 +92,8 @@
   focus: Winkelmandje en prijzen
   poWish: WELKOM10 is de enige actie.
   repro:
-    - Open de startpagina, kies de categorie Kamperen en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
-    - Zet een Sokken Pad (€ 12,50), een Shirt Duin maat S (€ 24,95) en een Muts IJs (€ 19,99) in het winkelmandje.
+    - Open de startpagina en zet een Sokken Pad (€ 12,50), een Shirt Duin maat S (€ 24,95) en een Muts IJs (€ 19,99) in het winkelmandje.
+    - Kies de categorie Kamperen en zet een Mok Kampvuur (€ 9,95) in het winkelmandje.
     - 'Open het winkelmandje en tel de regeltotalen op: samen € 67,39.'
     - Vergelijk die som met het subtotaal.
   expected: Het subtotaal is € 67,39, gelijk aan de som van de regeltotalen.

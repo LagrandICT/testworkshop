@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { eggWord } from '../src/server/browse.ts';
 import { products } from '../src/server/catalogue.ts';
 import { Header } from './pages/header.ts';
 import { HomePage } from './pages/home-page.ts';
@@ -106,7 +105,7 @@ test('pagina=99 shows the easter egg with the codeword', async ({ page }) => {
   await expect(heading).toBeVisible();
   await expect(heading).toHaveAttribute('lang', 'en');
   await expect(page.getByText('Jij bent verder gekomen dan de kaart reikt.')).toBeVisible();
-  await expect(page.getByText(`Codewoord: ${eggWord()}`)).toBeVisible();
+  await expect(page.getByText('Codewoord: Luchtballon')).toBeVisible();
   await expect(page.getByTestId('egg-art')).toBeAttached();
   await expect(page.getByText(apiFailed)).toHaveCount(0);
 });
