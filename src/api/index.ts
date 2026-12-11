@@ -75,6 +75,7 @@ const enc = encodeURIComponent;
 
 export const api = {
   products: async (category?: Category): Promise<Product[]> => (await ok<{ products: Product[] }>('GET', 'producten', undefined, category ? { categorie: category } : undefined)).products,
+  allProducts: (): Promise<Product[]> => ok('GET', 'producten/alle'),
   product: (id: string): Promise<Product | null> => orNull(`producten/${enc(id)}`),
   search: (term: string): Promise<Product[]> => ok('GET', 'zoeken', undefined, { q: term }),
   cart: (): Promise<{ lines: CartLine[]; code?: string; totals: Totals; recovered: boolean }> => ok('GET', 'mandje'),

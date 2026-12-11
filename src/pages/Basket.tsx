@@ -26,7 +26,7 @@ export function Basket() {
   usePageTitle(copy.basketTitle);
 
   useEffect(() => {
-    api.products().then(setCatalogue, () => setCatalogueFailed(true));
+    api.allProducts().then(setCatalogue, () => setCatalogueFailed(true));
     void refresh();
   }, [refresh]);
 

@@ -24,7 +24,7 @@ export function Review() {
   usePageTitle(copy.reviewTitle);
 
   useEffect(() => {
-    api.products().then(setCatalogue, () => setCallFailed(true));
+    api.allProducts().then(setCatalogue, () => setCallFailed(true));
   }, []);
 
   if ((!cart && failed) || (!catalogue && callFailed)) return <Notice kind="error">{copy.apiFailed}</Notice>;

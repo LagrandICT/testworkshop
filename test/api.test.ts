@@ -28,6 +28,10 @@ describe('api', () => {
     expect(list.every((p) => p.category === 'Kamperen')).toBe(true);
   });
 
+  it('returns the whole catalogue through allProducts', async () => {
+    expect(await api.allProducts()).toHaveLength(40);
+  });
+
   it('@B6 finds products through search', async () => {
     expect((await api.search('tent')).map((p) => p.id)).toContain('tent-horizon');
   });

@@ -45,6 +45,13 @@ describe('http router', () => {
     }
   });
 
+  it('lists every product on producten/alle and does not treat alle as an id', () => {
+    const r = send('GET', 'producten/alle');
+    expect(r.status).toBe(200);
+    expect(r.body as unknown[]).toHaveLength(40);
+    expect((r.body as { id: string }[])[0].id).toBe('jas-fjord');
+  });
+
   it('returns one product and 404 for an unknown one', () => {
     const r = send('GET', 'producten/mok-kampvuur');
     expect(r.status).toBe(200);

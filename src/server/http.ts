@@ -73,6 +73,7 @@ function browseRoute(req: ApiRequest): ApiResponse {
 
 const routes: Route[] = [
   { method: 'GET', pattern: /^producten$/, run: (_p, req) => browseRoute(req) },
+  { method: 'GET', pattern: /^producten\/alle$/, run: () => json(200, [...products]) },
   { method: 'GET', pattern: /^producten\/([^/]+)$/, run: ([id]) => {
     const product = products.find((p) => p.id === id);
     return product ? json(200, product) : notFound();
