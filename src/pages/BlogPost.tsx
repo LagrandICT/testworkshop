@@ -7,9 +7,14 @@ import { usePageTitle } from '../page-title.ts';
 function paragraphs(body: BlogPart[]): ReactNode[][] {
   const result: ReactNode[][] = [[]];
   body.forEach((part, i) => {
-    if (part.kind === 'break') result.push([]);
-    else if (part.kind === 'text') result[result.length - 1].push(part.text);
-    else result[result.length - 1].push(<Link key={i} to={`/product/${part.productId}`}>{part.text}</Link>);
+    if (part.kind === 'product') {
+      result[result.length - 1].push(<Link key={i} to={`/product/${part.productId}`}>{part.text}</Link>);
+      return;
+    }
+    part.text.split('\n\n').forEach((piece, j) => {
+      if (j > 0) result.push([]);
+      if (piece) result[result.length - 1].push(piece);
+    });
   });
   return result;
 }

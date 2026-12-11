@@ -52,6 +52,10 @@ test('the contact form asks for every empty field and thanks after sending', asy
   await contact.fill();
   await contact.sendButton.click();
   await expect(contact.thanks).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+  await new Header(page).contactLink.click();
+  await expect(contact.name).toHaveValue('');
+  await expect(contact.thanks).toHaveCount(0);
 });
 
 test('a failed contact call shows the failure notice', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { Notice } from '../components/Notice.tsx';
 import { copy } from '../copy.ts';
@@ -11,7 +12,12 @@ const FIELDS: { name: keyof ContactMessage; label: string; type: string; autoCom
   { name: 'bericht', label: copy.fieldMessage, type: 'textarea' },
 ];
 
+// A new visit to /contact, also from the page itself, starts with an empty form.
 export function Contact() {
+  return <ContactForm key={useLocation().key} />;
+}
+
+function ContactForm() {
   const [values, setValues] = useState<ContactMessage>({ naam: '', email: '', bericht: '' });
   const [errors, setErrors] = useState<ContactErrors>({});
   const [failed, setFailed] = useState(false);
@@ -19,6 +25,10 @@ export function Contact() {
   const [busy, setBusy] = useState(false);
   const [focusTick, setFocusTick] = useState(0);
   usePageTitle(copy.contactTitle);
+
+  useEffect(() => {
+    if (sent) document.getElementById('main')?.focus();
+  }, [sent]);
 
   useEffect(() => {
     if (focusTick === 0) return;
