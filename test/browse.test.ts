@@ -23,11 +23,11 @@ function pagesOf(q: { category?: Category; label?: Label; sort: Sort }) {
 }
 
 describe('browse', () => {
-  it('pages Alle into 12, 12, 12 and 4', () => {
+  it('@P1 pages Alle into 12, 12, 12 and 4', () => {
     expect(pagesOf({ sort: 'standaard' }).map((p) => p.products.length)).toEqual([12, 12, 12, 4]);
   });
 
-  it('every product appears exactly once across the pages', () => {
+  it('@P1 every product appears exactly once across the pages', () => {
     for (const q of combos) {
       const expected = products.filter((p) => (!q.category || p.category === q.category) && (!q.label || p.labels.includes(q.label)));
       const ids = pagesOf(q).flatMap((p) => p.products.map((x) => x.id));
@@ -36,11 +36,37 @@ describe('browse', () => {
     }
   });
 
-  it('prijs-op puts the cheapest first and the most expensive last', () => {
+  it('@P2 prijs-op puts the cheapest first and sorts on the amount', () => {
     const prices = pagesOf({ sort: 'prijs-op' }).flatMap((p) => p.products.map((x) => x.price));
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
     expect(prices[0]).toBe(Math.min(...products.map((p) => p.price)));
-    expect(prices[prices.length - 1]).toBe(Math.max(...products.map((p) => p.price)));
+  });
+
+  it('@P1 prijs-op lists the most expensive product', () => {
+    const prices = pagesOf({ sort: 'prijs-op' }).flatMap((p) => p.products.map((x) => x.price));
+    expect(Math.max(...prices)).toBe(Math.max(...products.map((p) => p.price)));
+  });
+
+  it('@P2 prijs-af puts the most expensive first', () => {
+    const prices = pagesOf({ sort: 'prijs-af' }).flatMap((p) => p.products.map((x) => x.price));
+    expect(prices).toEqual([...prices].sort((a, b) => b - a));
+    expect(prices[0]).toBe(Math.max(...products.map((p) => p.price)));
+  });
+
+  it('@P1 naam sorts A to Z with Dutch collation', () => {
+    const names = pagesOf({ sort: 'naam' }).flatMap((p) => p.products.map((x) => x.name));
+    expect(names).toEqual(products.map((p) => p.name).sort((a, b) => a.localeCompare(b, 'nl')));
+    expect(names[0]).toBe('Bandana Kust');
+  });
+
+  it('products with the same price keep catalogue order', () => {
+    const order = products.map((p) => p.id);
+    for (const sort of ['prijs-op', 'prijs-af'] as const) {
+      const list = pagesOf({ sort }).flatMap((p) => p.products);
+      for (let i = 1; i < list.length; i++) {
+        if (list[i].price === list[i - 1].price) expect(order.indexOf(list[i].id), sort).toBeGreaterThanOrEqual(order.indexOf(list[i - 1].id));
+      }
+    }
   });
 
   it('combines a category and a label', () => {

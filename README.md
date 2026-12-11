@@ -15,8 +15,8 @@ Node.js and npm. Install once with `npm install`; the e2e tests also need a Play
 ## Bug sets
 
 - The bugs live in `bugs/registry.yaml` (text, steps to reproduce, expected and actual behaviour); the active set lives in `bugs/active.yaml`.
-- The start set has 9 bugs: S1, S2, M1, M2, M3, M4, D1, D2, D3.
-- The reserve set has 8 bugs: B1 to B8. B7 (price taken from the client) needs the network layer of step B: the shop posts the unit prices and the fake server can be switched to trust them.
+- The start set has 10 bugs: S1, S2, M1, M2, M3, M4, D1, D2, D3, P1.
+- The reserve set has 11 bugs: B1 to B8 and P2 to P4. B7 (price taken from the client) needs the network layer of step B: the shop posts the unit prices and the fake server can be switched to trust them.
 - M2 caps the quantity at 67, whatever the size of the catalogue.
 
 ## Build with a profile
@@ -45,7 +45,7 @@ This writes `out/antwoordsleutel.md` (Dutch, for the jury only) from the registr
 - `npm run test:matrix`: runs the unit tests per bug and for the `start` and `build2` profiles.
 - `npm run e2e`: the full Playwright suite against a build with no bugs.
 - `npm run e2e:matrix`: runs Playwright per profile. Every profile builds into its own `.builds/e2e-<profile>` directory, removed when the run ends, and uses its own port. Each run has a 10-minute `globalTimeout`.
-  - `none`, `start` and `build2`: the full suite (the tests that an active bug legitimately breaks are skipped; for `build2`, tests tagged `@S1`, `@M4`, `@D3` and `@M1` must run and pass).
+  - `none`, `start` and `build2`: the full suite (the tests that an active bug legitimately breaks are skipped; for `build2`, tests tagged `@S1`, `@M4`, `@D3`, `@M1` and `@P1` must run and pass).
   - Per UI-bug profile: only the `@smoke` tests plus that bug's `e2e/bugs/<id>.spec.ts`.
 - `npm run verify-dist`: builds each profile and checks that the bundle contains exactly the active bugs, and that a build without bugs contains none.
 

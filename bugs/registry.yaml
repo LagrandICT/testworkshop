@@ -254,3 +254,57 @@
     - Open het winkelmandje.
   expected: Trui Heide maat XL staat als regel in het winkelmandje en het getal in de kop gaat met 1 omhoog.
   actual: De bevestiging Toegevoegd verschijnt, maar het winkelmandje blijft leeg en het getal in de kop verandert niet. Andere maten van deze trui en andere producten werken wel.
+- id: P1
+  set: start
+  title: Bladeren herhaalt een product op elke pagina en mist het laatste product
+  category: functioneel
+  severity: middel
+  focus: Producten zoeken en bladeren
+  poWish: Elk product staat precies één keer in de lijst.
+  repro:
+    - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Prijs oplopend.
+    - Noteer het onderste product van pagina 1 (Shirt Heuvel) en ga naar pagina 2.
+    - Noteer het onderste product van pagina 2 (Pannenset Bivak) en ga naar pagina 3, en daarna naar pagina 4.
+    - Lees de laatste pagina en zoek Tent Horizon, het duurste product.
+  expected: Elk product staat precies één keer in de lijst. Pagina 1 tot en met 4 samen tonen alle 40 producten, en Tent Horizon staat als laatste op pagina 4.
+  actual: Het onderste product van elke pagina staat ook bovenaan de volgende pagina (Shirt Heuvel, Pannenset Bivak en Jas Polder). Het laatste product van de gekozen volgorde ontbreekt, bij Prijs oplopend is dat Tent Horizon. Een lijst met maar één pagina is wel in orde.
+- id: P2
+  set: reserve
+  title: Sorteren op prijs gaat op de tekst van het bedrag
+  category: functioneel
+  severity: middel
+  focus: Producten zoeken en bladeren
+  poWish: Sorteren op prijs gaat op het bedrag.
+  repro:
+    - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Prijs oplopend.
+    - Lees de prijzen van boven naar beneden, over alle pagina's.
+    - Zoek Mok Kampvuur van € 9,95 en lees welke producten ervoor staan.
+    - Kies Prijs aflopend en kijk welk product bovenaan staat.
+  expected: Mok Kampvuur van € 9,95 staat bij Prijs oplopend bovenaan, en bij Prijs aflopend staat Tent Horizon van € 249,00 bovenaan.
+  actual: Bij Prijs oplopend staat Mok Kampvuur van € 9,95 vlak voor het einde, na onder meer Slaapzak Noorderlicht van € 89,00 en Jas Bries van € 89,95, en staat Jas Polder van € 119,95 bovenaan. Bij Prijs aflopend staat Jas Zeil van € 94,95 bovenaan. De volgorde volgt de cijfers van links naar rechts, niet de waarde.
+- id: P3
+  set: reserve
+  title: Het label verdwijnt bij het bladeren naar pagina 2
+  category: functioneel
+  severity: laag
+  focus: Producten zoeken en bladeren
+  poWish: Filter en sortering blijven staan bij het bladeren.
+  repro:
+    - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Prijs oplopend.
+    - Kies het label Populair, zodat de lijst op meer dan één pagina past.
+    - Ga naar pagina 2 en lees het gekozen label en de lijst.
+  expected: Op pagina 2 staat het label Populair nog gekozen en de lijst blijft op dat label gefilterd.
+  actual: Op pagina 2 staat het label niet meer gekozen en de lijst toont producten zonder dat label.
+- id: P4
+  set: reserve
+  title: Het aantal producten klopt niet bij een gekozen label
+  category: functioneel
+  severity: laag
+  focus: Producten zoeken en bladeren
+  poWish: Het aantal producten hoort bij het gekozen filter.
+  repro:
+    - Open de startpagina en kies in het overzicht Alle producten het label Nieuw.
+    - Lees het aantal producten bij het overzicht en tel de producten op de pagina's.
+    - Kies daarna een categorie, bijvoorbeeld Jassen, en lees het aantal opnieuw.
+  expected: Het aantal producten is gelijk aan het aantal producten dat het label Nieuw heeft, en het aantal bij Jassen met Nieuw hoort bij die combinatie.
+  actual: Bij het label Nieuw staat het aantal van alle 40 producten, terwijl er minder producten met dat label zijn. Het aantal pagina's klopt wel.

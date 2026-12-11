@@ -22,7 +22,7 @@ function run(label: string, bugs: string, skip: string[], report?: string): bool
 }
 
 // Mirror tests that skipIf the bug is on; they are the only skips a proof file may have in a profile.
-const MIRRORS: Record<string, string[]> = { R1: ['adds Trui Heide XL'], B1: ['refuses WELKOM10 on a state with the code used'] };
+const MIRRORS: Record<string, string[]> = { P1: ['lists every product exactly once across the pages of Alle'], R1: ['adds Trui Heide XL'], B1: ['refuses WELKOM10 on a state with the code used'] };
 
 type Assertion = { fullName?: string; title?: string; status: string };
 const failed: string[] = [];

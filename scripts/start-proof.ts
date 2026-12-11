@@ -8,7 +8,7 @@ export const BUILDS_DIR = '.builds';
 export const unitProof = (id: string): string => join('test', 'bugs', `${id}.test.ts`);
 export const e2eProof = (id: string): string => join('e2e', 'bugs', `${id}.spec.ts`);
 
-export const FIXED_IN_BUILD2: BugId[] = ['S1', 'M4', 'D3', 'M1'];
+export const FIXED_IN_BUILD2: BugId[] = ['S1', 'M4', 'D3', 'M1', 'P1'];
 
 export function profileProofProblems(ids: BugId[]): { id: string; message: string }[] {
   return ids.flatMap((id) => {

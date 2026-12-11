@@ -3,7 +3,8 @@ import { parse } from 'yaml';
 
 export type BugId =
   | 'S1' | 'S2' | 'M1' | 'M2' | 'M3' | 'M4' | 'D1' | 'D2' | 'D3' | 'R1'
-  | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6' | 'B7' | 'B8';
+  | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6' | 'B7' | 'B8'
+  | 'P1' | 'P2' | 'P3' | 'P4';
 
 export interface BugEntry {
   id: BugId;
