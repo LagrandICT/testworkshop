@@ -26,16 +26,16 @@ export function Header() {
           <input id="site-search" type="search" value={term} placeholder={copy.searchPlaceholder} onChange={(e) => setTerm(e.target.value)} />
           <button type="submit">{copy.searchButton}</button>
         </form>
-        <Link to="/blog" className="basket-link">
+        <Link to="/blog" className="header-link">
           {copy.blogLink}
         </Link>
-        <Link to="/contact" className="basket-link">
+        <Link to="/contact" className="header-link">
           {copy.contactLink}
         </Link>
-        <Link to="/bestellingen" className="basket-link">
+        <Link to="/bestellingen" className="header-link">
           {copy.ordersLink}
         </Link>
-        <Link to="/mandje" className="basket-link">
+        <Link to="/mandje" className="header-link">
           {copy.basketLink}
           <span className="badge" data-testid="basket-count">{units}</span>
           <span className="visually-hidden">{copy.articles(units)}</span>
