@@ -283,7 +283,7 @@ export const DETAILS: Record<string, ProductDetails> = {
     ],
   },
   'riem-wandel': {
-    features: ['Verstelbaar zonder gaatjes', 'Metalen gesp', 'Rekbaar band', 'Past tot taille 120 cm'],
+    features: ['Verstelbaar zonder gaatjes', 'Metalen gesp', 'Rekbare band', 'Past tot taille 120 cm'],
     specs: { material: 'Geweven nylon met metalen gesp', weight: '90 g' },
     labels: [],
     reviews: [
@@ -337,7 +337,7 @@ export const DETAILS: Record<string, ProductDetails> = {
     ],
   },
   'hangmat-boom': {
-    features: ['Voor een persoon', 'Met boomvriendelijke banden', 'Draagvermogen 150 kg', 'Opgevouwen in een eigen zak'],
+    features: ['Voor één persoon', 'Met boomvriendelijke banden', 'Draagvermogen 150 kg', 'Opgevouwen in een eigen zak'],
     specs: { material: 'Ripstop nylon met polyester banden', weight: '560 g' },
     labels: ['nieuw', 'populair'],
     reviews: [
@@ -346,8 +346,8 @@ export const DETAILS: Record<string, ProductDetails> = {
     ],
   },
   'pan-braad': {
-    features: ['Antiaanleg laag', 'Opklapbare steel', 'Geschikt voor gas en vuur', 'Diameter 24 cm'],
-    specs: { material: 'Aluminium met antiaanleglaag', weight: '420 g' },
+    features: ['Antiaanbaklaag', 'Opklapbare steel', 'Geschikt voor gas en vuur', 'Diameter 24 cm'],
+    specs: { material: 'Aluminium met antiaanbaklaag', weight: '420 g' },
     labels: ['populair'],
     reviews: [
       { name: 'Vera L.', rating: 4, text: 'Bakt gelijkmatig en de steel klapt stevig op.' },

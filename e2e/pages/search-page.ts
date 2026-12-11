@@ -8,7 +8,7 @@ export class SearchPage {
   constructor(readonly page: Page) {
     this.cards = page.getByRole('main').getByRole('listitem');
     this.cardLabels = this.cards.getByTestId('card-label');
-    this.pagination = page.getByRole('navigation', { name: 'Paginas' });
+    this.pagination = page.getByRole('navigation', { name: "Pagina's" });
   }
 
   async goto(term: string): Promise<this> {

@@ -51,7 +51,7 @@ export const copy = {
   sortLabel: 'Sorteren',
   sorts: { standaard: 'Standaard', 'prijs-op': 'Prijs oplopend', 'prijs-af': 'Prijs aflopend', naam: 'Naam A-Z' } as Record<Sort, string>,
   productCount: (n: number): string => `${n} ${n === 1 ? 'product' : 'producten'}`,
-  pageNavigation: 'Paginas',
+  pageNavigation: "Pagina's",
   previousPage: 'Vorige',
   nextPage: 'Volgende',
   pageOf: (page: number, pages: number): string => `Pagina ${page} van ${pages}`,

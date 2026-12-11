@@ -50,7 +50,7 @@ export const products: Product[] = [
   make('zonnebril-zeewind', 'Zonnebril Zeewind', 'Accessoires', 4495, 'Zonnebril met gepolariseerde glazen en een veerkrachtig montuur.', '#2a2a2a'),
   make('bandana-kust', 'Bandana Kust', 'Accessoires', 995, 'Zachte katoenen bandana die je op veel manieren kunt dragen.', '#c24a4a'),
   make('hangmat-boom', 'Hangmat Boom', 'Kamperen', 3995, 'Lichte hangmat voor één persoon, met boomvriendelijke banden.', '#d9803a'),
-  make('pan-braad', 'Pan Braad', 'Kamperen', 2995, 'Koekenpan met antiaanleglaag en een opklapbare steel.', '#555555'),
+  make('pan-braad', 'Pan Braad', 'Kamperen', 2995, 'Koekenpan met antiaanbaklaag en een opklapbare steel.', '#555555'),
   make('tafel-vouw', 'Tafel Vouw', 'Kamperen', 5995, 'Opvouwbare kampeertafel van aluminium met een draagtas.', '#3a7a9a'),
 ];
 

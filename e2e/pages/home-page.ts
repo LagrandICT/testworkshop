@@ -24,7 +24,7 @@ export class HomePage {
     this.sorting = page.getByLabel('Sorteren');
     this.count = page.getByText(/^\d+ producten?$/);
     this.cards = page.getByRole('main').getByRole('listitem');
-    this.pagination = page.getByRole('navigation', { name: 'Paginas' });
+    this.pagination = page.getByRole('navigation', { name: "Pagina's" });
     this.pageOf = this.pagination.getByText(/^Pagina \d+ van \d+$/);
     this.missing = page.getByText('Deze pagina bestaat niet');
   }

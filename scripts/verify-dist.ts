@@ -79,7 +79,7 @@ function registryTexts(): { source: string; text: string }[] {
 const HOOK_TRACES = ['__failNext', 'Injected failure'];
 export const hookTraces = (text: string): string[] => HOOK_TRACES.filter((t) => text.includes(t));
 
-export const eggTraces = (text: string): boolean => /luchtballon/i.test(text);
+export const hasEggWord = (text: string): boolean => /luchtballon/i.test(text);
 
 const failures: string[] = [];
 function report(check: string, bug: string, file: string, ok: boolean, detail = ''): void {
@@ -143,7 +143,7 @@ function main(): void {
     report('d', b.label, b.dir, found.length === 0, found[0] ?? '');
   }
   for (const b of builds) {
-    const found = [...b.files].filter(([, text]) => eggTraces(text)).map(([name]) => name);
+    const found = [...b.files].filter(([, text]) => hasEggWord(text)).map(([name]) => name);
     report('g', b.label, b.dir, found.length === 0, found[0] ? `codeword in ${found[0]}` : '');
   }
   const hooked = build('hooks', 'none', '1');
