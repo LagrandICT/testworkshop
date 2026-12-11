@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { browse, eggWord, parseBrowse } from '../src/server/browse.ts';
+import type { Sort } from '../src/server/browse.ts';
+import { products } from '../src/server/catalogue.ts';
+import type { Category, Label } from '../src/server/types.ts';
+
+const categories: (Category | undefined)[] = [undefined, 'Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
+const labels: (Label | undefined)[] = [undefined, 'nieuw', 'populair'];
+const sorts: Sort[] = ['standaard', 'prijs-op', 'prijs-af', 'naam'];
+
+const combos = categories.flatMap((category) => labels.flatMap((label) => sorts.map((sort) => ({ category, label, sort }))));
+
+function pagesOf(q: { category?: Category; label?: Label; sort: Sort }) {
+  const first = browse({ ...q, page: 1 });
+  if (first.kind !== 'page') throw new Error('page 1 missing');
+  const all = [first.page];
+  for (let n = 2; n <= first.page.pages; n++) {
+    const next = browse({ ...q, page: n });
+    if (next.kind !== 'page') throw new Error(`page ${n} missing`);
+    all.push(next.page);
+  }
+  return all;
+}
+
+describe('browse', () => {
+  it('pages Alle into 12, 12, 12 and 4', () => {
+    expect(pagesOf({ sort: 'standaard' }).map((p) => p.products.length)).toEqual([12, 12, 12, 4]);
+  });
+
+  it('every product appears exactly once across the pages', () => {
+    for (const q of combos) {
+      const expected = products.filter((p) => (!q.category || p.category === q.category) && (!q.label || p.labels.includes(q.label)));
+      const ids = pagesOf(q).flatMap((p) => p.products.map((x) => x.id));
+      expect(ids.length, JSON.stringify(q)).toBe(expected.length);
+      expect(new Set(ids), JSON.stringify(q)).toEqual(new Set(expected.map((p) => p.id)));
+    }
+  });
+
+  it('prijs-op puts the cheapest first and the most expensive last', () => {
+    const prices = pagesOf({ sort: 'prijs-op' }).flatMap((p) => p.products.map((x) => x.price));
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    expect(prices[0]).toBe(Math.min(...products.map((p) => p.price)));
+    expect(prices[prices.length - 1]).toBe(Math.max(...products.map((p) => p.price)));
+  });
+
+  it('combines a category and a label', () => {
+    const result = browse({ category: 'Jassen', label: 'nieuw', sort: 'standaard', page: 1 });
+    if (result.kind !== 'page') throw new Error('no page');
+    expect(result.page.products.length).toBeGreaterThan(0);
+    expect(result.page.products.every((p) => p.category === 'Jassen' && p.labels.includes('nieuw'))).toBe(true);
+  });
+
+  it('returns the egg on page 99 for any filter', () => {
+    for (const q of combos) expect(browse({ ...q, page: 99 })).toEqual({ kind: 'egg', word: 'Luchtballon' });
+  });
+
+  it('returns missing for page 0, -1, abc and one past the last', () => {
+    const q = new URLSearchParams();
+    expect(parseBrowse(new URLSearchParams('pagina=0'))).toBeNull();
+    expect(parseBrowse(new URLSearchParams('pagina=-1'))).toBeNull();
+    expect(parseBrowse(new URLSearchParams('pagina=abc'))).toBeNull();
+    expect(parseBrowse(q)?.page).toBe(1);
+    expect(browse({ sort: 'standaard', page: 5 })).toEqual({ kind: 'missing' });
+  });
+
+  it('ignores unknown category, label and sort values', () => {
+    expect(parseBrowse(new URLSearchParams('categorie=Boten&label=nep&sortering=wild'))).toEqual({ sort: 'standaard', page: 1 });
+  });
+
+  it('eggWord() is Luchtballon', () => {
+    expect(eggWord()).toBe('Luchtballon');
+  });
+
+  it('no list size breaks the P1 rule', () => {
+    for (const q of combos) {
+      const pages = pagesOf(q);
+      const n = pages[0].total;
+      expect(n, JSON.stringify(q)).toBeLessThanOrEqual(11 * Math.ceil(n / 12) + 2);
+    }
+  });
+});

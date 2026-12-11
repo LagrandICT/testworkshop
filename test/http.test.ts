@@ -27,12 +27,22 @@ beforeEach(() => {
 });
 
 describe('http router', () => {
-  it('lists products, filtered by category', () => {
+  it('lists a page of products, filtered by category', () => {
     const all = send('GET', 'producten');
     expect(all.status).toBe(200);
+    expect((all.body as { products: unknown[] }).products).toHaveLength(12);
     const kamperen = send('GET', 'producten?categorie=Kamperen');
-    expect((kamperen.body as { category: string }[]).every((p) => p.category === 'Kamperen')).toBe(true);
-    expect((kamperen.body as unknown[]).length).toBeLessThan((all.body as unknown[]).length);
+    const page = kamperen.body as { products: { category: string }[]; total: number };
+    expect(page.products.every((p) => p.category === 'Kamperen')).toBe(true);
+    expect(page.total).toBeLessThan((all.body as { total: number }).total);
+  });
+
+  it('returns the egg on page 99 and 404 for other missing pages', () => {
+    const egg = send('GET', 'producten?pagina=99');
+    expect(egg).toEqual({ status: 200, body: { egg: 'Luchtballon' } });
+    for (const pagina of ['0', 'abc', '5']) {
+      expect(send('GET', `producten?pagina=${pagina}`)).toEqual({ status: 404, body: { ok: false, message: copy.pageMissing } });
+    }
   });
 
   it('returns one product and 404 for an unknown one', () => {

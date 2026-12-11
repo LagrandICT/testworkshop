@@ -74,7 +74,7 @@ async function orNull<T>(path: string): Promise<T | null> {
 const enc = encodeURIComponent;
 
 export const api = {
-  products: (category?: Category): Promise<Product[]> => ok('GET', 'producten', undefined, category ? { categorie: category } : undefined),
+  products: async (category?: Category): Promise<Product[]> => (await ok<{ products: Product[] }>('GET', 'producten', undefined, category ? { categorie: category } : undefined)).products,
   product: (id: string): Promise<Product | null> => orNull(`producten/${enc(id)}`),
   search: (term: string): Promise<Product[]> => ok('GET', 'zoeken', undefined, { q: term }),
   cart: (): Promise<{ lines: CartLine[]; code?: string; totals: Totals; recovered: boolean }> => ok('GET', 'mandje'),

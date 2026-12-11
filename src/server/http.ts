@@ -1,4 +1,5 @@
 import { copy } from '../copy.ts';
+import { browse, parseBrowse } from './browse.ts';
 import * as cart from './cart.ts';
 import { products } from './catalogue.ts';
 import { now } from './clock.ts';
@@ -62,11 +63,16 @@ function payRoute([id]: Params, req: ApiRequest): ApiResponse {
   return json(200, orders.completePayment(id, b.outcome as Outcome));
 }
 
+function browseRoute(req: ApiRequest): ApiResponse {
+  const query = parseBrowse(req.query);
+  const result = query && browse(query);
+  if (result?.kind === 'page') return json(200, result.page);
+  if (result?.kind === 'egg') return json(200, { egg: result.word });
+  return json(404, { ok: false, message: copy.pageMissing });
+}
+
 const routes: Route[] = [
-  { method: 'GET', pattern: /^producten$/, run: (_p, req) => {
-    const category = req.query.get('categorie');
-    return json(200, category ? products.filter((p) => p.category === category) : [...products]);
-  } },
+  { method: 'GET', pattern: /^producten$/, run: (_p, req) => browseRoute(req) },
   { method: 'GET', pattern: /^producten\/([^/]+)$/, run: ([id]) => {
     const product = products.find((p) => p.id === id);
     return product ? json(200, product) : notFound();
