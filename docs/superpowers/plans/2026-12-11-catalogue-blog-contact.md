@@ -29,7 +29,7 @@
 2. A hand-typed URL with junk (`pagina=abc`, `pagina=0`, `pagina=-1`, `sortering=x`, `label=x`) must not show the general failure notice: junk page shows "Deze pagina bestaat niet", junk sort or label falls back to standaard or no label. Tests in Tasks 2 and 4.
 3. Changing filter or sort while on page 3 must land on page 1, not on an empty or missing page. Test in Task 4.
 4. Header with two extra links at 320 and 360 px must not scroll sideways and links stay at least 44 px tall (existing checks in `e2e/browse.spec.ts`). Covered by running them in Task 6.
-5. Search results show labels too and are not paginated. Test in Task 4.
+5. Search results show labels too and are not paginated, also for a one-letter term that hits almost every product (Martijn, 2026-12-11: teams may suggest search pagination as a feature). Test in Task 4.
 
 ---
 
@@ -37,18 +37,19 @@
 
 **Files:**
 - Modify: `src/server/types.ts`, `src/server/catalogue.ts`, `src/server/details.ts`, `src/server/store.ts`, `src/components/ProductCard.tsx`, `src/copy.ts`
-- Modify: `bugs/registry.yaml` (M2 entry), `e2e/bugs/M2.spec.ts`, any M2 unit test
+- Modify: `src/server/cart.ts` (`clampBulk`), `bugs/registry.yaml` (M2 entry), `README.md` (M2 note)
 - Test: `test/catalogue.test.ts`, `test/store.test.ts`
 
 **Interfaces:**
 - Produces: `type Label = 'nieuw' | 'populair'`; `ProductDetails.labels: Label[]` (replaces `badge`); `copy.labels: Record<Label, string>` = `{ nieuw: 'Nieuw', populair: 'Populair' }`; `products` with 40 entries.
 
-Category counts after the change: Jassen 8 (+5, sized), Truien en shirts 8 (+4, sized), Accessoires 12 (+8), Kamperen 12 (+3). That gives 104 variants, so the M2 cap becomes 99 - floor(104 * 2 / 3) = 30. Labels: 14 products carry `nieuw`, 14 carry `populair`, 4 of them carry both; the four current badges keep their label. Names follow the current style and are placeholders until Martijn's list arrives.
+Category counts after the change: Jassen 8 (+5, sized), Truien en shirts 8 (+4, sized), Accessoires 12 (+8), Kamperen 12 (+3). That gives 104 variants. M2 stays at 67 (Martijn, 2026-12-11): `clampBulk` in `src/server/cart.ts` uses a fixed ceiling of 67 instead of deriving it from the variant count, and the M2 registry text and the README drop the sentence about variants. Labels: 14 products carry `nieuw`, 14 carry `populair`, 4 of them carry both; the four current badges keep their label. Names follow the current style and are placeholders until Martijn's list arrives.
 
 - [ ] **Step 1: Write failing tests** in `test/catalogue.test.ts`: `has 40 products with unique ids`; `holds at most 12 products per category` with the counts above; `labels 14 products nieuw and 14 populair, 4 both`; `keeps the first 20 products in their current order` (ids listed); `defines 104 variants`. In `test/store.test.ts`: `fills stock for products missing from a stored state` (store a state with only the old 48 keys and one changed value, read it, expect 104 keys and the changed value kept).
 - [ ] **Step 2: Run** `npx vitest run test/catalogue.test.ts test/store.test.ts`; expected FAIL on counts and stock fill.
 - [ ] **Step 3: Implement**: add the 20 products with details (features, specs, two reviews each), replace `badge` by `labels`, render one `card-label` sticker per label in `ProductCard`, and in `readState` fill keys missing from `stock` with `initialStock()` values.
-- [ ] **Step 4: Update M2** to the cap of 30: registry `actual` ("wordt zonder melding 30 (regeltotaal € 599,70)", variant count 104), the M2 unit and e2e proofs. Run `npx cross-env BUGS=M2 npx vitest run` and `npx vitest run`; expected PASS.
+- [ ] **Step 4: Fix the M2 ceiling at 67** and remove the variant sentence from its registry `actual` and the README. Run `npx cross-env BUGS=M2 npx vitest run` and `npx vitest run`; expected PASS with the M2 proofs unchanged (still 67).
+- [ ] **Step 4b: Check B6 still ends.** Its relevance sort grows with the corpus; run `npx cross-env BUGS=B6 npx playwright test e2e/bugs/B6.spec.ts` and, if a search for a term with tent in it now takes more than about 10 s or hangs, trim the corpus that `byRelevance` reads so the delay stays as it is today.
 - [ ] **Step 5: Commit** `feat: grow the catalogue to 40 products with labels`.
 
 ### Task 2: Server-side browsing
@@ -119,7 +120,7 @@ Registry entries, Dutch, focus `Producten zoeken en bladeren`, category `functio
 
 UI: category row as now; a second row `Nieuw`, `Populair` (`aria-pressed`, one at a time, click again to clear); a `<select>` labelled `Sorteren` with Standaard, Prijs oplopend, Prijs aflopend, Naam A-Z; above the list `40 producten`; below it a `nav` labelled `Paginas` with Vorige, page numbers (`aria-current="page"`), Volgende and `Pagina 2 van 4`. Changing filter or sort drops `pagina`. Missing page: `Deze pagina bestaat niet` with a link `Naar pagina 1`. The page title stays `Alle producten`. Specs that open a Kamperen product from home filter on Kamperen first (all categories are one page).
 
-- [ ] **Step 1: Write failing e2e tests** in `e2e/catalogue.spec.ts`: `pages Alle into four pages with twelve, twelve, twelve and four cards @P1`; `sorts by price ascending and descending @P2`; `filters on Nieuw and combines it with a category @P4`; `keeps the label on page 2 @P3`; `a new filter or sort goes back to page 1`; `pagina=abc, 0 and 5 show Deze pagina bestaat niet without the failure notice`; `unknown sortering and label fall back to the full list`; `pagina=99 shows the easter egg with the codeword`; `search shows labels and all hits on one page`.
+- [ ] **Step 1: Write failing e2e tests** in `e2e/catalogue.spec.ts`: `pages Alle into four pages with twelve, twelve, twelve and four cards @P1`; `sorts by price ascending and descending @P2`; `filters on Nieuw and combines it with a category @P4`; `keeps the label on page 2 @P3`; `a new filter or sort goes back to page 1`; `pagina=abc, 0 and 5 show Deze pagina bestaat niet without the failure notice`; `unknown sortering and label fall back to the full list`; `pagina=99 shows the easter egg with the codeword`; `search shows labels and all hits on one page, also for the term e`.
 - [ ] **Step 2: Run** `npx playwright test e2e/catalogue.spec.ts`; expected FAIL.
 - [ ] **Step 3: Implement** the client and page objects; fix the existing specs that the pagination moves products for.
 - [ ] **Step 4: Run** `npm run e2e`; expected PASS.
