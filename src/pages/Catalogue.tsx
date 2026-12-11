@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { EggPage } from '../components/EggPage.tsx';
@@ -22,6 +22,8 @@ export function Catalogue() {
   const sort = sorts.find(([value]) => value === params.get('sortering'))?.[0] ?? 'standaard';
   const [result, setResult] = useState<Browse>();
   const [failed, setFailed] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const mounted = useRef(false);
   usePageTitle(copy.catalogueTitle);
 
   const categorie = params.get('categorie') ?? undefined;
@@ -44,6 +46,11 @@ export function Catalogue() {
     return () => {
       current = false;
     };
+  }, [categorie, labelParam, sortering, pagina]);
+
+  useEffect(() => {
+    if (mounted.current) heading.current?.focus();
+    mounted.current = true;
   }, [categorie, labelParam, sortering, pagina]);
 
   function change(name: string, value?: string): void {
@@ -69,7 +76,7 @@ export function Catalogue() {
   return (
     <section>
       <Hero />
-      <h1>{copy.catalogueTitle}</h1>
+      <h1 ref={heading} tabIndex={-1}>{copy.catalogueTitle}</h1>
       <nav className="filters" aria-label={copy.categoryNavigation}>
         <button type="button" aria-pressed={!category} onClick={() => change('categorie')}>
           {copy.categoryAll}

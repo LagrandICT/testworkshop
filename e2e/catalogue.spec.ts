@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { products } from '../src/server/catalogue.ts';
 import { Header } from './pages/header.ts';
 import { HomePage } from './pages/home-page.ts';
@@ -119,4 +119,37 @@ test('search shows labels and all hits on one page, also for the term e', async 
   const labelled = products.find((p) => p.labels.length > 0 && /e/i.test(p.name));
   if (!labelled) throw new Error('no labelled product matches e');
   await expect(results.product(labelled.name)).toBeVisible();
+});
+
+async function expectStickersApart(stickers: Locator): Promise<void> {
+  await expect(stickers).toHaveText(['Nieuw', 'Populair']);
+  const [first, second] = await Promise.all([stickers.nth(0).boundingBox(), stickers.nth(1).boundingBox()]);
+  if (!first || !second) throw new Error('a sticker has no box');
+  const apart = first.x + first.width <= second.x || second.x + second.width <= first.x || first.y + first.height <= second.y || second.y + second.height <= first.y;
+  expect(apart).toBe(true);
+}
+
+test('shows both stickers of Jas Rots next to each other on the grid and on the search results', async ({ page }) => {
+  const home = await new HomePage(page).goto();
+  await home.goToPage(Math.floor(products.findIndex((p) => p.name === 'Jas Rots') / 12) + 1);
+  await expectStickersApart(home.label('Jas Rots'));
+  const results = await new Header(page).search('Jas Rots');
+  await expectStickersApart(results.cardLabels);
+});
+
+test('moves focus to the heading after a page link, a filter and a sort', async ({ page }) => {
+  const home = await new HomePage(page).goto();
+  const focused = (): Promise<string> => page.evaluate(() => document.activeElement?.tagName ?? '');
+  await home.pageLink(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(home.pageOf).toHaveText('Pagina 2 van 4');
+  await expect(home.heading).toBeFocused();
+  await home.labelFilter('Nieuw').focus();
+  await page.keyboard.press('Enter');
+  await expect(home.labelFilter('Nieuw')).toHaveAttribute('aria-pressed', 'true');
+  await expect(home.heading).toBeFocused();
+  await home.sorting.focus();
+  await home.sortBy('Prijs oplopend');
+  await expect(home.heading).toBeFocused();
+  expect(await focused()).toBe('H1');
 });
