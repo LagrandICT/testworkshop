@@ -24,7 +24,8 @@ export function Catalogue() {
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(false);
-  usePageTitle(copy.catalogueTitle);
+  const title = copy.catalogueTitle(category, label);
+  usePageTitle(title);
 
   const categorie = params.get('categorie') ?? undefined;
   const labelParam = params.get('label') ?? undefined;
@@ -76,7 +77,7 @@ export function Catalogue() {
   return (
     <section>
       <Hero />
-      <h1 ref={heading} tabIndex={-1}>{copy.catalogueTitle}</h1>
+      <h1 ref={heading} tabIndex={-1}>{title}</h1>
       <nav className="filters" aria-label={copy.categoryNavigation}>
         <button type="button" aria-pressed={!category} onClick={() => change('categorie')}>
           {copy.categoryAll}

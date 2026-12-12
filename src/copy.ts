@@ -1,5 +1,5 @@
 import type { Sort } from './server/browse.ts';
-import type { Category } from './server/types.ts';
+import type { Category, Label } from './server/types.ts';
 
 export const copy = {
   quantityInvalid: 'Kies een heel aantal vanaf 1',
@@ -43,7 +43,12 @@ export const copy = {
   heroTitle: 'Klaar voor het kampeerseizoen',
   heroText: 'Jassen, truien en alles voor een fijne tijd buiten, van tent tot mok.',
   labels: { nieuw: 'Nieuw', populair: 'Populair' },
-  catalogueTitle: 'Alle producten',
+  catalogueTitle: (category?: Category, label?: Label): string => {
+    if (category && label) return `${label === 'nieuw' ? 'Nieuw' : 'Populair'} in ${category}`;
+    if (category) return category;
+    if (label) return label === 'nieuw' ? 'Nieuwe producten' : 'Populaire producten';
+    return 'Alle producten';
+  },
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',
   categories: ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'] as Category[],

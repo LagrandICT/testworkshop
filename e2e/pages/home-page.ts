@@ -16,7 +16,7 @@ export class HomePage {
   readonly missing: Locator;
 
   constructor(readonly page: Page) {
-    this.heading = page.getByRole('heading', { name: 'Alle producten', level: 1 });
+    this.heading = page.getByRole('heading', { level: 1 });
     this.heroText = page.getByText('Klaar voor het kampeerseizoen');
     this.categories = page.getByRole('navigation', { name: 'Categorieën' });
     this.heroArt = page.getByTestId('hero-art');
@@ -31,8 +31,12 @@ export class HomePage {
 
   async goto(): Promise<this> {
     await this.page.goto('/');
-    await expect(this.heading).toBeVisible();
+    await expect(this.titled('Alle producten')).toBeVisible();
     return this;
+  }
+
+  titled(name: string): Locator {
+    return this.page.getByRole('heading', { name, level: 1, exact: true });
   }
 
   category(name: string): Locator {

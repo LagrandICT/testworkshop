@@ -153,3 +153,26 @@ test('moves focus to the heading after a page link, a filter and a sort', async 
   await expect(home.heading).toBeFocused();
   expect(await focused()).toBe('H1');
 });
+
+test('the heading and the page title follow the filter', async ({ page }) => {
+  const home = await new HomePage(page).goto();
+  const expectTitle = async (heading: string): Promise<void> => {
+    await expect(home.titled(heading)).toBeVisible();
+    await expect(page).toHaveTitle(`${heading} - Koninklijke Kampert Shop`);
+  };
+  await expectTitle('Alle producten');
+  await home.filterBy('Truien en shirts');
+  await expectTitle('Truien en shirts');
+  await home.filterBy('Alle');
+  await home.labelFilter('Populair').click();
+  await expectTitle('Populaire producten');
+  await home.labelFilter('Populair').click();
+  await home.labelFilter('Nieuw').click();
+  await expectTitle('Nieuwe producten');
+  await home.filterBy('Jassen');
+  await expectTitle('Nieuw in Jassen');
+  await home.labelFilter('Nieuw').click();
+  await home.labelFilter('Populair').click();
+  await home.filterBy('Kamperen');
+  await expectTitle('Populair in Kamperen');
+});
