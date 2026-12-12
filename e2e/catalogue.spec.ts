@@ -55,6 +55,7 @@ test('keeps the label on page 2 @P1 @P3', async ({ page }) => {
   await home.labelFilter('Populair').click();
   await home.goToPage(2);
   await expect(home.labelFilter('Populair')).toHaveAttribute('aria-pressed', 'true');
+  await expect(home.titled('Populaire producten')).toBeVisible();
   await expect(home.sorting).toHaveValue('naam');
   await expect(home.cards).toHaveCount(populair.length - 10);
   await expect(home.cards).toContainText(names(populair.slice(10)));

@@ -5,12 +5,14 @@ export class BlogPage {
   readonly postLinks: Locator;
   readonly productLinks: Locator;
   readonly backLink: Locator;
+  readonly separator: Locator;
   readonly shopLink: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Blog', level: 1 });
     this.postLinks = page.getByRole('main').getByRole('article').getByRole('link');
     this.productLinks = page.getByTestId('blog-body').getByRole('link');
+    this.separator = page.getByRole('main').locator('span[aria-hidden="true"]');
     this.backLink = page.getByRole('link', { name: 'Terug naar de blog' });
     this.shopLink = page.getByRole('link', { name: 'Naar de shop voor meer inspiratie' });
   }

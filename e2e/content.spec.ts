@@ -21,6 +21,9 @@ test('the header and footer link to Blog and Contact', async ({ page }) => {
   await footer.viewContact();
   await footer.viewShop();
   await expect(footer.copyright).toBeVisible();
+  const [version, copyright] = await Promise.all([footer.contentinfo.getByText(/^Versie /).boundingBox(), footer.copyright.boundingBox()]);
+  if (!version || !copyright) throw new Error('a footer line has no box');
+  expect(copyright.y).toBeGreaterThan(version.y);
 });
 
 test('the blog lists one post and opens /blog/blog-1', async ({ page }) => {
@@ -47,6 +50,7 @@ test('every product link in the post opens its product', async ({ page }) => {
 test('the post ends with links back to the blog and on to the shop', async ({ page }) => {
   const blog = new BlogPage(page);
   await blog.gotoPost('blog-1', postTitle);
+  await expect(blog.separator).toHaveText('|');
   await blog.shopLink.click();
   await expect(new HomePage(page).titled('Alle producten')).toBeVisible();
   await blog.gotoPost('blog-1', postTitle);
