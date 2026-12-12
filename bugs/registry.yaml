@@ -294,7 +294,7 @@
     - Kies het label Populair, zodat de lijst op meer dan één pagina past.
     - Ga naar pagina 2 en lees het gekozen label en de lijst.
   expected: Op pagina 2 staat het label Populair nog gekozen en de lijst blijft op dat label gefilterd.
-  actual: Op pagina 2 staat het label niet meer gekozen en de lijst toont producten zonder dat label.
+  actual: Op pagina 2 staat het label niet meer gekozen en de lijst toont producten zonder dat label. De kop en de titel van het tabblad worden Alle producten.
 - id: P4
   set: reserve
   title: Het aantal producten klopt niet bij een gekozen label
