@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browse, eggWord, parseBrowse } from '../src/server/browse.ts';
+import { PAGE_SIZE, browse, eggWord, parseBrowse } from '../src/server/browse.ts';
 import type { Sort } from '../src/server/browse.ts';
 import { products } from '../src/server/catalogue.ts';
 import type { Category, Label } from '../src/server/types.ts';
@@ -101,7 +101,7 @@ describe('browse', () => {
     for (const q of combos) {
       const pages = pagesOf(q);
       const n = pages[0].total;
-      expect(n, JSON.stringify(q)).toBeLessThanOrEqual(9 * Math.ceil(n / 10) + 2);
+      expect(n, JSON.stringify(q)).toBeLessThanOrEqual((PAGE_SIZE - 1) * Math.ceil(n / PAGE_SIZE) + 2);
     }
   });
 });
