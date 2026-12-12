@@ -26,6 +26,17 @@ test('the header and footer link to Blog and Contact', async ({ page }) => {
   expect(copyright.y).toBeGreaterThan(version.y);
 });
 
+test('the footer Shop link on the unfiltered catalogue scrolls to the top and focuses the heading', async ({ page }) => {
+  const home = await new HomePage(page).goto();
+  await expect(home.cards).toHaveCount(10);
+  const footer = new Footer(page);
+  await footer.shopLink.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await footer.shopLink.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(home.heading).toBeFocused();
+});
+
 test('the blog lists one post and opens /blog/blog-1', async ({ page }) => {
   const blog = await new BlogPage(page).goto();
   await expect(blog.postLinks).toHaveCount(1);
