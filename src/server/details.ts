@@ -130,7 +130,7 @@ export const DETAILS: Record<string, ProductDetails> = {
     ],
   },
   'lamp-lichtpunt': {
-    features: ['Oplaadbaar via usb', 'Drie lichtstanden', 'Hengsel om op te hangen'],
+    features: ['Oplaadbaar via usb', 'Drie lichtstanden', 'Hengsel om op te hangen', 'Timer die de lamp vanzelf uitzet'],
     specs: { material: 'Kunststof met ledverlichting', weight: '180 g' },
     labels: ['nieuw'],
     reviews: [

@@ -153,10 +153,12 @@ export const copy = {
   blogLink: 'Blog',
   blogTitle: 'Blog',
   backToBlog: 'Terug naar de blog',
+  blogToShop: 'Naar de shop voor meer inspiratie',
   contactLink: 'Contact',
   contactTitle: 'Contact',
   contactIntro: 'Heb je een vraag over een product of over je bestelling? Stuur ons een bericht.',
   fieldMessage: 'Bericht',
   sendMessage: 'Versturen',
+  contactToShop: 'Terug naar de shop',
   contactThanks: 'Bedankt voor je bericht. We reageren binnen twee werkdagen.',
 };
