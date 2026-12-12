@@ -1,6 +1,8 @@
 import type { Sort } from './server/browse.ts';
 import type { Category, Label } from './server/types.ts';
 
+const LABELS: Record<Label, string> = { nieuw: 'Nieuw', populair: 'Populair' };
+
 export const copy = {
   quantityInvalid: 'Kies een heel aantal vanaf 1',
   quantityMax: 'Je kunt maximaal 99 stuks bestellen',
@@ -42,9 +44,9 @@ export const copy = {
 
   heroTitle: 'Klaar voor het kampeerseizoen',
   heroText: 'Jassen, truien en alles voor een fijne tijd buiten, van tent tot mok.',
-  labels: { nieuw: 'Nieuw', populair: 'Populair' },
+  labels: LABELS,
   catalogueTitle: (category?: Category, label?: Label): string => {
-    if (category && label) return `${label === 'nieuw' ? 'Nieuw' : 'Populair'} in ${category}`;
+    if (category && label) return `${LABELS[label]} in ${category}`;
     if (category) return category;
     if (label) return label === 'nieuw' ? 'Nieuwe producten' : 'Populaire producten';
     return 'Alle producten';
