@@ -19,6 +19,8 @@ test('the header and footer link to Blog and Contact', async ({ page }) => {
   await expect(page).toHaveTitle('Contact - Koninklijke Kampert Shop');
   await footer.viewBlog();
   await footer.viewContact();
+  await footer.viewShop();
+  await expect(footer.copyright).toBeVisible();
 });
 
 test('the blog lists one post and opens /blog/blog-1', async ({ page }) => {

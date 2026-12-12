@@ -30,6 +30,7 @@ export function Footer() {
       {failed && <Notice kind="error">{copy.apiFailed}</Notice>}
       <p>{copy.shopName}</p>
       <p className="footer-links">
+        <Link to="/">{copy.shopLink}</Link>
         <Link to="/blog">{copy.blogLink}</Link>
         <Link to="/contact">{copy.contactLink}</Link>
       </p>
@@ -39,6 +40,7 @@ export function Footer() {
         </a>
       </p>
       <p className="version">{copy.version(__BUILD_ID__)}</p>
+      <p className="copyright">{copy.copyright}</p>
     </footer>
   );
 }

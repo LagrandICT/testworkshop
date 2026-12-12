@@ -150,6 +150,8 @@ export const copy = {
   apiNotFound: 'Dit onderdeel bestaat niet',
   apiFailed: 'Er ging iets mis. Probeer het later opnieuw.',
 
+  shopLink: 'Shop',
+  copyright: '© 2026-2027 Quality At Speed',
   blogLink: 'Blog',
   blogTitle: 'Blog',
   backToBlog: 'Terug naar de blog',
