@@ -7,7 +7,7 @@ export interface CataloguePage { products: Product[]; total: number; page: numbe
 export type Browse = { kind: 'page'; page: CataloguePage } | { kind: 'egg'; word: string } | { kind: 'missing' };
 export interface BrowseQuery { category?: Category; label?: Label; sort: Sort; page: number }
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 10;
 export const EGG_PAGE = 99;
 
 const CATEGORIES: Category[] = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];

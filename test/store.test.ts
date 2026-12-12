@@ -32,7 +32,7 @@ describe('store', () => {
     localStorage.setItem('server:state', JSON.stringify({ ...fresh, stock: old }));
     const { state, recovered } = readState();
     expect(recovered).toBe(false);
-    expect(Object.keys(state.stock)).toHaveLength(104);
+    expect(Object.keys(state.stock)).toHaveLength(102);
     expect(state.stock[variantKey('jas-fjord', 'XL')]).toBe(7);
   });
 

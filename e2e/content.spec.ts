@@ -19,6 +19,22 @@ test('the header and footer link to Blog and Contact', async ({ page }) => {
   await expect(page).toHaveTitle('Contact - Koninklijke Kampert Shop');
   await footer.viewBlog();
   await footer.viewContact();
+  await footer.viewShop();
+  await expect(footer.copyright).toBeVisible();
+  const [version, copyright] = await Promise.all([footer.contentinfo.getByText(/^Versie /).boundingBox(), footer.copyright.boundingBox()]);
+  if (!version || !copyright) throw new Error('a footer line has no box');
+  expect(copyright.y).toBeGreaterThan(version.y);
+});
+
+test('the footer Shop link on the unfiltered catalogue scrolls to the top and focuses the heading', async ({ page }) => {
+  const home = await new HomePage(page).goto();
+  await expect(home.cards).toHaveCount(10);
+  const footer = new Footer(page);
+  await footer.shopLink.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await footer.shopLink.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(home.heading).toBeFocused();
 });
 
 test('the blog lists one post and opens /blog/blog-1', async ({ page }) => {
@@ -33,13 +49,33 @@ test('every product link in the post opens its product', async ({ page }) => {
   const blog = new BlogPage(page);
   await blog.gotoPost('blog-1', postTitle);
   const names = await blog.productLinks.allInnerTexts();
-  expect(names.length).toBeGreaterThanOrEqual(6);
+  expect(names).toHaveLength(9);
   for (const name of names) {
     await blog.productLink(name).click();
     await expect(new DetailPage(page).title(name)).toBeVisible();
     await page.goBack();
     await expect(blog.postHeading(postTitle)).toBeVisible();
   }
+});
+
+test('the post ends with links back to the blog and on to the shop', async ({ page }) => {
+  const blog = new BlogPage(page);
+  await blog.gotoPost('blog-1', postTitle);
+  await expect(blog.separator).toHaveText('|');
+  await blog.shopLink.click();
+  await expect(new HomePage(page).titled('Alle producten')).toBeVisible();
+  await blog.gotoPost('blog-1', postTitle);
+  await blog.backLink.click();
+  await expect(blog.heading).toBeVisible();
+});
+
+test('the thank-you page links back to the shop', async ({ page }) => {
+  const contact = await new ContactPage(page).goto();
+  await contact.fill();
+  await contact.sendButton.click();
+  await expect(contact.thanks).toBeVisible();
+  await contact.shopLink.click();
+  await expect(new HomePage(page).titled('Alle producten')).toBeVisible();
 });
 
 test('the contact form asks for every empty field and thanks after sending', async ({ page }) => {

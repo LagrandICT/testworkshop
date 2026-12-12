@@ -30,7 +30,7 @@ describe('http router', () => {
   it('lists a page of products, filtered by category', () => {
     const all = send('GET', 'producten');
     expect(all.status).toBe(200);
-    expect((all.body as { products: unknown[] }).products).toHaveLength(12);
+    expect((all.body as { products: unknown[] }).products).toHaveLength(10);
     const kamperen = send('GET', 'producten?categorie=Kamperen');
     const page = kamperen.body as { products: { category: string }[]; total: number };
     expect(page.products.every((p) => p.category === 'Kamperen')).toBe(true);
@@ -48,7 +48,7 @@ describe('http router', () => {
   it('lists every product on producten/alle and does not treat alle as an id', () => {
     const r = send('GET', 'producten/alle');
     expect(r.status).toBe(200);
-    expect(r.body as unknown[]).toHaveLength(40);
+    expect(r.body as unknown[]).toHaveLength(38);
     expect((r.body as { id: string }[])[0].id).toBe('jas-fjord');
   });
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { Notice } from '../components/Notice.tsx';
 import { copy } from '../copy.ts';
@@ -64,6 +64,9 @@ function ContactForm() {
       <section>
         <h1>{copy.contactTitle}</h1>
         <Notice>{copy.contactThanks}</Notice>
+        <p>
+          <Link to="/">{copy.contactToShop}</Link>
+        </p>
       </section>
     );
   }

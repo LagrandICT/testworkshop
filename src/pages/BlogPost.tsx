@@ -35,6 +35,8 @@ export function BlogPost() {
       </div>
       <p>
         <Link to="/blog">{copy.backToBlog}</Link>
+        <span aria-hidden="true"> | </span>
+        <Link to="/">{copy.blogToShop}</Link>
       </p>
     </article>
   );

@@ -30,7 +30,7 @@ describe('api', () => {
   });
 
   it('returns the whole catalogue through allProducts', async () => {
-    expect(await api.allProducts()).toHaveLength(40);
+    expect(await api.allProducts()).toHaveLength(38);
   });
 
   it('@B6 finds products through search', async () => {

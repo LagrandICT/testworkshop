@@ -7,6 +7,7 @@ export class ContactPage {
   readonly message: Locator;
   readonly sendButton: Locator;
   readonly thanks: Locator;
+  readonly shopLink: Locator;
 
   constructor(readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Contact', level: 1 });
@@ -14,6 +15,7 @@ export class ContactPage {
     this.email = page.getByLabel('E-mailadres');
     this.message = page.getByLabel('Bericht');
     this.sendButton = page.getByRole('button', { name: 'Versturen' });
+    this.shopLink = page.getByRole('link', { name: 'Terug naar de shop' });
     this.thanks = page.getByRole('status').filter({ hasText: 'Bedankt voor je bericht. We reageren binnen twee werkdagen.' });
   }
 

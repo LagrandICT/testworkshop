@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { browse, eggWord, parseBrowse } from '../src/server/browse.ts';
+import { PAGE_SIZE, browse, eggWord, parseBrowse } from '../src/server/browse.ts';
 import type { Sort } from '../src/server/browse.ts';
 import { products } from '../src/server/catalogue.ts';
 import type { Category, Label } from '../src/server/types.ts';
@@ -23,8 +23,8 @@ function pagesOf(q: { category?: Category; label?: Label; sort: Sort }) {
 }
 
 describe('browse', () => {
-  it('@P1 pages Alle into 12, 12, 12 and 4', () => {
-    expect(pagesOf({ sort: 'standaard' }).map((p) => p.products.length)).toEqual([12, 12, 12, 4]);
+  it('@P1 pages Alle into 10, 10, 10 and 8', () => {
+    expect(pagesOf({ sort: 'standaard' }).map((p) => p.products.length)).toEqual([10, 10, 10, 8]);
   });
 
   it('@P1 every product appears exactly once across the pages', () => {
@@ -56,7 +56,7 @@ describe('browse', () => {
   it('@P1 naam sorts A to Z with Dutch collation', () => {
     const names = pagesOf({ sort: 'naam' }).flatMap((p) => p.products.map((x) => x.name));
     expect(names).toEqual(products.map((p) => p.name).sort((a, b) => a.localeCompare(b, 'nl')));
-    expect(names[0]).toBe('Bandana Kust');
+    expect(names[0]).toBe('Buff Wind');
   });
 
   it('products with the same price keep catalogue order', () => {
@@ -101,7 +101,7 @@ describe('browse', () => {
     for (const q of combos) {
       const pages = pagesOf(q);
       const n = pages[0].total;
-      expect(n, JSON.stringify(q)).toBeLessThanOrEqual(11 * Math.ceil(n / 12) + 2);
+      expect(n, JSON.stringify(q)).toBeLessThanOrEqual((PAGE_SIZE - 1) * Math.ceil(n / PAGE_SIZE) + 2);
     }
   });
 });

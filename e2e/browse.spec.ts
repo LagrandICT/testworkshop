@@ -14,7 +14,7 @@ const categories = ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'];
 test('the catalogue shows every category and filters by one @smoke', async ({ page }) => {
   const home = await new HomePage(page).goto();
   for (const name of categories) await expect(home.category(name)).toBeVisible();
-  await expect(home.product('Tent Horizon')).toBeVisible();
+  await expect(home.product('Muts IJs')).toBeVisible();
   await expect(home.product('Jas Fjord')).toBeVisible();
   await home.filterBy('Kamperen');
   await expect(home.product('Tent Horizon')).toBeVisible();

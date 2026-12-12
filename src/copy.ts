@@ -1,5 +1,7 @@
 import type { Sort } from './server/browse.ts';
-import type { Category } from './server/types.ts';
+import type { Category, Label } from './server/types.ts';
+
+const LABELS: Record<Label, string> = { nieuw: 'Nieuw', populair: 'Populair' };
 
 export const copy = {
   quantityInvalid: 'Kies een heel aantal vanaf 1',
@@ -42,8 +44,13 @@ export const copy = {
 
   heroTitle: 'Klaar voor het kampeerseizoen',
   heroText: 'Jassen, truien en alles voor een fijne tijd buiten, van tent tot mok.',
-  labels: { nieuw: 'Nieuw', populair: 'Populair' },
-  catalogueTitle: 'Alle producten',
+  labels: LABELS,
+  catalogueTitle: (category?: Category, label?: Label): string => {
+    if (category && label) return `${LABELS[label]} in ${category}`;
+    if (category) return category;
+    if (label) return label === 'nieuw' ? 'Nieuwe producten' : 'Populaire producten';
+    return 'Alle producten';
+  },
   categoryNavigation: 'Categorieën',
   categoryAll: 'Alle',
   categories: ['Jassen', 'Truien en shirts', 'Kamperen', 'Accessoires'] as Category[],
@@ -145,13 +152,17 @@ export const copy = {
   apiNotFound: 'Dit onderdeel bestaat niet',
   apiFailed: 'Er ging iets mis. Probeer het later opnieuw.',
 
+  shopLink: 'Shop',
+  copyright: '© 2026-2027 Quality At Speed',
   blogLink: 'Blog',
   blogTitle: 'Blog',
   backToBlog: 'Terug naar de blog',
+  blogToShop: 'Naar de shop voor meer inspiratie',
   contactLink: 'Contact',
   contactTitle: 'Contact',
   contactIntro: 'Heb je een vraag over een product of over je bestelling? Stuur ons een bericht.',
   fieldMessage: 'Bericht',
   sendMessage: 'Versturen',
+  contactToShop: 'Terug naar de shop',
   contactThanks: 'Bedankt voor je bericht. We reageren binnen twee werkdagen.',
 };
