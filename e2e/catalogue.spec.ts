@@ -9,12 +9,12 @@ const byPrice = (up: boolean): Product[] => [...products].sort((a, b) => (up ? a
 const withLabel = (label: Label): Product[] => products.filter((p) => p.labels.includes(label));
 const apiFailed = 'Er ging iets mis. Probeer het later opnieuw.';
 
-test('pages Alle into four pages with twelve, twelve, twelve and four cards @P1', async ({ page }) => {
+test('pages Alle into four pages with ten, ten, ten and eight cards @P1', async ({ page }) => {
   const home = await new HomePage(page).goto();
-  await expect(home.count).toHaveText('40 producten');
+  await expect(home.count).toHaveText('38 producten');
   await expect(home.pageOf).toHaveText('Pagina 1 van 4');
-  await expect(home.cards).toContainText(names(products.slice(0, 12)));
-  for (const [n, from, to] of [[2, 12, 24], [3, 24, 36], [4, 36, 40]] as const) {
+  await expect(home.cards).toContainText(names(products.slice(0, 10)));
+  for (const [n, from, to] of [[2, 10, 20], [3, 20, 30], [4, 30, 38]] as const) {
     await home.goToPage(n);
     await expect(home.pageOf).toHaveText(`Pagina ${n} van 4`);
     await expect(home.cards).toHaveCount(to - from);
@@ -25,9 +25,9 @@ test('pages Alle into four pages with twelve, twelve, twelve and four cards @P1'
 test('sorts by price ascending and descending @P2', async ({ page }) => {
   const home = await new HomePage(page).goto();
   await home.sortBy('Prijs oplopend');
-  await expect(home.cards).toContainText(names(byPrice(true).slice(0, 12)));
+  await expect(home.cards).toContainText(names(byPrice(true).slice(0, 10)));
   await home.sortBy('Prijs aflopend');
-  await expect(home.cards).toContainText(names(byPrice(false).slice(0, 12)));
+  await expect(home.cards).toContainText(names(byPrice(false).slice(0, 10)));
 });
 
 test('filters on Nieuw and combines it with a category @P4', async ({ page }) => {
@@ -37,7 +37,7 @@ test('filters on Nieuw and combines it with a category @P4', async ({ page }) =>
   await expect(home.labelFilter('Nieuw')).toHaveAttribute('aria-pressed', 'true');
   await expect(home.count).toHaveText(`${nieuw.length} producten`);
   await expect(home.pageOf).toHaveText('Pagina 1 van 2');
-  await expect(home.cards).toHaveCount(12);
+  await expect(home.cards).toHaveCount(10);
   await home.filterBy('Jassen');
   const jassen = nieuw.filter((p) => p.category === 'Jassen');
   await expect(home.count).toHaveText(`${jassen.length} producten`);
@@ -56,15 +56,15 @@ test('keeps the label on page 2 @P1 @P3', async ({ page }) => {
   await home.goToPage(2);
   await expect(home.labelFilter('Populair')).toHaveAttribute('aria-pressed', 'true');
   await expect(home.sorting).toHaveValue('naam');
-  await expect(home.cards).toHaveCount(populair.length - 12);
-  await expect(home.cards).toContainText(names(populair.slice(12)));
+  await expect(home.cards).toHaveCount(populair.length - 10);
+  await expect(home.cards).toContainText(names(populair.slice(10)));
 });
 
 test('a new filter or sort goes back to page 1', async ({ page }) => {
   const home = await new HomePage(page).goto();
   await home.goToPage(2);
   await home.filterBy('Kamperen');
-  await expect(home.pageOf).toHaveText('Pagina 1 van 1');
+  await expect(home.pageOf).toHaveText('Pagina 1 van 2');
   await expect(page).not.toHaveURL(/pagina/);
   await home.filterBy('Alle');
   await home.goToPage(2);
@@ -86,15 +86,15 @@ for (const value of ['abc', '0', '5']) {
     await expect(home.cards).toHaveCount(0);
     await page.getByRole('link', { name: 'Naar pagina 1' }).click();
     await expect(home.pageOf).toHaveText('Pagina 1 van 4');
-    await expect(home.cards).toHaveCount(12);
+    await expect(home.cards).toHaveCount(10);
   });
 }
 
 test('unknown sortering and label fall back to the full list', async ({ page }) => {
   const home = new HomePage(page);
   await page.goto('/#/?sortering=zomaar&label=blauw');
-  await expect(home.count).toHaveText('40 producten');
-  await expect(home.cards).toContainText(names(products.slice(0, 12)));
+  await expect(home.count).toHaveText('38 producten');
+  await expect(home.cards).toContainText(names(products.slice(0, 10)));
   await expect(home.sorting).toHaveValue('standaard');
   for (const name of ['Nieuw', 'Populair']) await expect(home.labelFilter(name)).toHaveAttribute('aria-pressed', 'false');
 });
@@ -114,7 +114,7 @@ test('search shows labels and all hits on one page, also for the term e', async 
   await new HomePage(page).goto();
   const results = await new Header(page).search('e');
   await expect(results.cardLabels.first()).toBeVisible();
-  await expect.poll(() => results.cards.count()).toBeGreaterThan(12);
+  await expect.poll(() => results.cards.count()).toBeGreaterThan(10);
   await expect(results.pagination).toHaveCount(0);
   const labelled = products.find((p) => p.labels.length > 0 && /e/i.test(p.name));
   if (!labelled) throw new Error('no labelled product matches e');
@@ -131,7 +131,7 @@ async function expectStickersApart(stickers: Locator): Promise<void> {
 
 test('shows both stickers of Jas Rots next to each other on the grid and on the search results', async ({ page }) => {
   const home = await new HomePage(page).goto();
-  await home.goToPage(Math.floor(products.findIndex((p) => p.name === 'Jas Rots') / 12) + 1);
+  await home.goToPage(Math.floor(products.findIndex((p) => p.name === 'Jas Rots') / 10) + 1);
   await expectStickersApart(home.label('Jas Rots'));
   const results = await new Header(page).search('Jas Rots');
   await expectStickersApart(results.cardLabels);

@@ -105,8 +105,8 @@
   severity: hoog
   focus: Winkelmandje en prijzen
   repro:
-    - Open de startpagina en zet een Tent Horizon (€ 249,00) in het winkelmandje.
-    - Kies de categorie Kamperen en zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
+    - Open de startpagina, kies de categorie Kamperen en zet een Tent Horizon (€ 249,00) in het winkelmandje.
+    - Zet een Slaapzak Noorderlicht (€ 89,00) in het winkelmandje.
     - Open het winkelmandje, vul bij Slaapzak Noorderlicht als aantal -1 in en druk op Enter.
     - Lees het subtotaal en het totaal af.
   expected: Het aantal -1 wordt geweigerd met de melding dat je een heel aantal vanaf 1 moet kiezen.
@@ -264,10 +264,10 @@
   repro:
     - Open de startpagina en kies in het overzicht Alle producten bij Sorteren de optie Prijs oplopend.
     - Noteer het onderste product van pagina 1 (Shirt Heuvel) en ga naar pagina 2.
-    - Noteer het onderste product van pagina 2 (Pannenset Bivak) en ga naar pagina 3, en daarna naar pagina 4.
+    - Noteer het onderste product van pagina 2 (Matje Veld) en ga naar pagina 3. Noteer het onderste product van pagina 3 (Rugzak Dag) en ga naar pagina 4.
     - Lees de laatste pagina en zoek Tent Horizon, het duurste product.
-  expected: Elk product staat precies één keer in de lijst. Pagina 1 tot en met 4 samen tonen alle 40 producten, en Tent Horizon staat als laatste op pagina 4.
-  actual: Het onderste product van elke pagina staat ook bovenaan de volgende pagina (Shirt Heuvel, Pannenset Bivak en Jas Polder). Het laatste product van de gekozen volgorde ontbreekt, bij Prijs oplopend is dat Tent Horizon. Een lijst met maar één pagina is wel in orde.
+  expected: Elk product staat precies één keer in de lijst. Pagina 1 tot en met 4 samen tonen alle 38 producten, en Tent Horizon staat als laatste op pagina 4.
+  actual: Het onderste product van elke pagina staat ook bovenaan de volgende pagina (Shirt Heuvel, Matje Veld en Rugzak Dag). Het laatste product van de gekozen volgorde ontbreekt, bij Prijs oplopend is dat Tent Horizon. Een lijst met maar één pagina is wel in orde.
 - id: P2
   set: reserve
   title: Sorteren op prijs gaat op de tekst van het bedrag
@@ -307,4 +307,4 @@
     - Lees het aantal producten bij het overzicht en tel de producten op de pagina's.
     - Kies daarna een categorie, bijvoorbeeld Jassen, en lees het aantal opnieuw.
   expected: Het aantal producten is gelijk aan het aantal producten dat het label Nieuw heeft, en het aantal bij Jassen met Nieuw hoort bij die combinatie.
-  actual: Bij het label Nieuw staat het aantal van alle 40 producten, terwijl er 14 producten dat label hebben. Bij Jassen met Nieuw staat 8, het aantal Jassen, terwijl er 3 producten bij die combinatie horen. Het aantal pagina's klopt wel.
+  actual: Bij het label Nieuw staat het aantal van alle 38 producten, terwijl er 14 producten dat label hebben. Bij Jassen met Nieuw staat 8, het aantal Jassen, terwijl er 3 producten bij die combinatie horen. Het aantal pagina's klopt wel.

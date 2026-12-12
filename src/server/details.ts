@@ -282,15 +282,6 @@ export const DETAILS: Record<string, ProductDetails> = {
       { name: 'Gijs R.', rating: 4, text: 'Warm genoeg voor de winter aan de kust.' },
     ],
   },
-  'riem-wandel': {
-    features: ['Verstelbaar zonder gaatjes', 'Metalen gesp', 'Rekbare band', 'Past tot taille 120 cm'],
-    specs: { material: 'Geweven nylon met metalen gesp', weight: '90 g' },
-    labels: [],
-    reviews: [
-      { name: 'Dirk S.', rating: 4, text: 'Zit comfortabel en schuift niet.' },
-      { name: 'Nina P.', rating: 4, text: 'Handige riem, ook onder een jas goed te dragen.' },
-    ],
-  },
   'kompas-richting': {
     features: ['Draaibare kompasring', 'Vloeistofgedempte naald', 'Liniaal in de rand', 'Met draagkoord'],
     specs: { material: 'Kunststof met glazen kap', weight: '45 g' },
@@ -325,15 +316,6 @@ export const DETAILS: Record<string, ProductDetails> = {
     reviews: [
       { name: 'Roos T.', rating: 5, text: 'Scherp zicht op het water, zonder gedoe met reflecties.' },
       { name: 'Peter H.', rating: 4, text: 'Zit stevig op mijn neus en is licht van gewicht.' },
-    ],
-  },
-  'bandana-kust': {
-    features: ['Zacht katoen', 'Driehoekige vorm', 'Veelzijdig te dragen', 'Wasbaar op 40 graden'],
-    specs: { material: 'Biologisch katoen', weight: '40 g' },
-    labels: [],
-    reviews: [
-      { name: 'Merel C.', rating: 4, text: 'Gebruik hem als haarband en als nekdoek.' },
-      { name: 'Joost E.', rating: 5, text: 'Dun en zacht, precies wat ik zocht voor warme dagen.' },
     ],
   },
   'hangmat-boom': {

@@ -23,7 +23,7 @@ Node.js and npm. Install once with `npm install`; the e2e tests also need a Play
 
 ## The shop
 
-- The catalogue has 40 products on pages of 12, with a label filter (Nieuw, Populair), a category filter and four sort orders, all kept in the address.
+- The catalogue has 38 products on pages of 10, with a label filter (Nieuw, Populair), a category filter and four sort orders, all kept in the address.
 - Page 99 (`#/?pagina=99`, with any filter or sort) is an easter egg showing a codeword. It is not a bug; the key has a section "Easter egg", and `verify-dist` fails when any built file contains the codeword.
 - The shop has a blog (`#/blog`) and a contact page (`#/contact`).
 

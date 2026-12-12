@@ -8,7 +8,7 @@ The championship has drawn good reactions, and Rotaform asked for more products.
 
 ## Goals
 
-- About 40 products, 12 per page, with page navigation.
+- 38 products (Martijn, 2026-12-12), 10 per page (Martijn, 2026-12-12), with page navigation.
 - A sort menu: standaard, prijs oplopend, prijs aflopend, naam A-Z.
 - Labels instead of a single badge: a product can be "nieuw", "populair", both or neither; "Nieuw" and "Populair" become filters.
 - A blog with one post, "Kamperen aan de Oostveense plassen", in both builds.
@@ -51,7 +51,7 @@ With prijs oplopend or aflopend the server sorts on the formatted price ("€ 9,
 ### P3 and P4 (reserve)
 
 - P3: the page links drop the label from the URL, so going to page 2 of "Nieuw" shows page 2 of all products and the Nieuw button is no longer selected. The bug lives in the browser, with an e2e proof (Claude's call).
-- P4: the count above the list ("40 producten") is the count without the label filter.
+- P4: the count above the list ("38 producten") is the count without the label filter.
 
 Both get registry entries with Dutch text and proofs, as the other reserve bugs have.
 
@@ -68,7 +68,7 @@ Both get registry entries with Dutch text and proofs, as the other reserve bugs 
 - **Labels:** `badge?: Badge` becomes `labels: Label[]` (`'nieuw' | 'populair'`). The card shows each label as a sticker. Enough products carry each label that "Nieuw" and "Populair" each span two pages, so P1 shows within a label filter too.
 - **Filters:** the category row stays; a second row holds Nieuw and Populair. A category and a label combine.
 - **Sorting:** a select with standaard (catalogue order), prijs oplopend, prijs aflopend, naam A-Z (Dutch collation).
-- **Pages:** 12 per page. Navigation shows Vorige, the page numbers, Volgende and "Pagina 2 van 4". Changing the filter or sort goes back to page 1.
+- **Pages:** 10 per page (Martijn, 2026-12-12). Navigation shows Vorige, the page numbers, Volgende and "Pagina 2 van 4". Changing the filter or sort goes back to page 1.
 - **URL:** filter, sort and page live in the query string next to `categorie`, so a team can paste a link into a report.
 - **Out of range:** page 0, a negative or non-numeric page, or a page beyond the last (except 99) shows "Deze pagina bestaat niet" with a link to page 1.
 - **M2:** its cap follows the variant count (now 48). New sized products change it; update the M2 registry entry and its tests to the new number.

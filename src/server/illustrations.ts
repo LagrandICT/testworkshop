@@ -225,10 +225,6 @@ const ART: Record<string, (c: string) => string> = {
     '<path d="M44 52 Q90 32 136 52 L136 74 Q90 56 44 74 Z"/>' + '<path d="M100 66 L134 70 L138 142 L106 146 Z"/>' +
     fill('M104 120 L137 116 L138 142 L106 146 Z', c) + line('M110 142 V154 M118 142 V156 M126 141 V154 M134 140 V152', 2) +
     line('M52 62 Q90 44 128 62 M110 84 L128 82 M110 100 L128 98', 2),
-  'riem-wandel': (c) =>
-    `<rect x="24" y="76" width="132" height="22" rx="4" fill="${c}"/>` + '<rect x="100" y="70" width="30" height="34" rx="5" fill="#d7dcd3"/>' +
-    '<rect x="108" y="78" width="14" height="18" rx="3" fill="none"/>' + dots([[44, 87], [56, 87], [68, 87], [80, 87]], 2.5, INK) +
-    light('M28 80 H96 V84 H28 Z', 0.35) + shade('M24 92 H156 V98 H24 Z', 0.2),
   'kompas-richting': (c) =>
     '<circle cx="90" cy="92" r="54"/>' + `<circle cx="90" cy="92" r="42" fill="#f4f1ea"/>` +
     `<path d="M90 56 L100 92 L90 128 L80 92 Z" fill="${c}"/>` + '<path d="M90 56 L100 92 L80 92 Z" fill="#fff"/>' +
@@ -246,9 +242,6 @@ const ART: Record<string, (c: string) => string> = {
   'zonnebril-zeewind': (c) =>
     `<rect x="26" y="68" width="56" height="42" rx="18" fill="${c}"/><rect x="98" y="68" width="56" height="42" rx="18" fill="${c}"/>` +
     line('M82 82 Q90 74 98 82', 4) + line('M26 80 L10 72 M154 80 L170 72', 4) + light('M34 76 Q42 70 54 72 Q44 76 40 90 Z', 0.5) + light('M106 76 Q114 70 126 72 Q116 76 112 90 Z', 0.5),
-  'bandana-kust': (c) =>
-    '<path d="M24 52 Q90 40 156 52 L98 146 Q90 156 82 146 Z"/>' + fill('M48 56 Q90 48 132 56 L128 64 Q90 56 52 64 Z', c) +
-    dots([[90, 84], [74, 70], [106, 70], [90, 108]], 4, '#f4f1ea') + light('M32 54 Q50 50 66 50 L88 140 Z', 0.25) + line('M24 52 L8 44 M156 52 L172 44', 3),
   'hangmat-boom': (c) =>
     line('M18 24 V152 M162 24 V152', 6, ' stroke="#6b4a2a"') + '<path d="M20 50 Q90 150 160 50 Q90 110 20 50 Z"/>' +
     fill('M20 50 Q90 150 160 50 Q90 128 20 50 Z', c) + line('M20 50 Q90 118 160 50', 2) + line('M22 40 L24 52 M158 40 L156 52', 3) +

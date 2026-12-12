@@ -18,15 +18,15 @@ const fixed = [
 ] as const;
 
 describe('catalogue', () => {
-  it('has 40 products with unique ids', () => {
-    expect(products).toHaveLength(40);
-    expect(new Set(products.map((p) => p.id)).size).toBe(40);
+  it('has 38 products with unique ids', () => {
+    expect(products).toHaveLength(38);
+    expect(new Set(products.map((p) => p.id)).size).toBe(38);
   });
 
   it('holds at most 12 products per category', () => {
     const counts: Record<string, number> = {};
     for (const p of products) counts[p.category] = (counts[p.category] ?? 0) + 1;
-    expect(counts).toEqual({ Jassen: 8, 'Truien en shirts': 8, Accessoires: 12, Kamperen: 12 });
+    expect(counts).toEqual({ Jassen: 8, 'Truien en shirts': 8, Accessoires: 10, Kamperen: 12 });
   });
 
   it('keeps the first 20 products in their current order', () => {
@@ -36,9 +36,9 @@ describe('catalogue', () => {
     ]);
   });
 
-  it('defines 104 variants', () => {
+  it('defines 102 variants', () => {
     const keys = products.flatMap((p) => (p.sizes ? p.sizes.map((s) => variantKey(p.id, s)) : [variantKey(p.id)]));
-    expect(new Set(keys).size).toBe(104);
+    expect(new Set(keys).size).toBe(102);
   });
 
   it('covers every category', () => {
