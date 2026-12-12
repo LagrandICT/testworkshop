@@ -24,7 +24,7 @@ export class Footer {
     this.page.once('dialog', (dialog) => void dialog.accept());
     await this.startOverLink.click();
     const home = new HomePage(this.page);
-    await expect(home.heading).toBeVisible();
+    await expect(home.titled('Alle producten')).toBeVisible();
     return home;
   }
 
