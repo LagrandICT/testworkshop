@@ -42,7 +42,7 @@ Behaviour (Martijn, 2026-12-11): whenever a list spans more than one page, every
 
 A plain shift of one place loses nothing when the last page is not full, so the builder writes the bug so that the behaviour above holds for every combination of category, label and sort, and proves that with a test over all combinations. The code reads as an ordinary off-by-one mistake. The bug lives in the fake server, so the duplicate is visible in the response in the Network tab.
 
-The product count and "Pagina X van Y" stay correct under P1; only the slicing is wrong (Claude's call, for Martijn to check). With one duplicate per boundary, P pages show at most 11P+1 different products, so the rule holds only for list sizes N with N ≤ 11P+2, where P = ceil(N/12): sizes 36, 47 and 48 break it. The product counts and label assignments avoid those sizes for every category and label combination, and the all-combinations test guards against them.
+The product count and "Pagina X van Y" stay correct under P1; only the slicing is wrong (Claude's call, for Martijn to check). With one duplicate per boundary, P pages show at most 9P+1 different products, so the rule holds only for N ≤ 9P+2, where P = ceil(N/10): sizes 30, 39 and 40 break it (Martijn, 2026-12-12). The product counts and label assignments avoid those sizes for every category and label combination, and the all-combinations test guards against them.
 
 ### P2: price sorted as text
 
